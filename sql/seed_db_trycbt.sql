@@ -1,0 +1,113 @@
+-- ============================================================
+-- SEED DATA AWAL DATABASE db_trycbt
+-- Password akun uji coba (sudah di-hash dengan bcrypt):
+--   - admin     -> admin123
+--   - guru_pbo  -> guru123
+--   - guru_bd   -> guru123
+--   - 2026001   -> siswa123
+--   - 2026002   -> siswa123
+-- ============================================================
+
+USE db_trycbt;
+
+START TRANSACTION;
+
+-- Kosongkan data lama agar script aman dijalankan ulang saat testing
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE jawaban_siswa;
+TRUNCATE TABLE hasil_ujian;
+TRUNCATE TABLE jadwal_ujian;
+TRUNCATE TABLE opsi_jawaban;
+TRUNCATE TABLE soal;
+TRUNCATE TABLE admin;
+TRUNCATE TABLE guru;
+TRUNCATE TABLE siswa;
+TRUNCATE TABLE mapel;
+TRUNCATE TABLE `user`;
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- 1. Data User (Admin, Guru, Siswa)
+INSERT INTO `user` (id_user, username, password_hash, nama, role, is_active) VALUES
+(1, 'admin',    '$2b$12$rn9VZc7UcRN7p1S585Z84.sU/IXrLebJeIYWuFH8pI.KPqxK.HM2C', 'Administrator TryCBT', 'Admin', 1),
+(2, 'guru_pbo', '$2b$12$bvXYSbMyr5pyK3R1xfTuO.0FTPkTAhnr/uANHeCgvKKz5vVXb9P7C', 'Budi Santoso, S.Kom',  'Guru',  1),
+(3, 'guru_bd',  '$2b$12$bvXYSbMyr5pyK3R1xfTuO.0FTPkTAhnr/uANHeCgvKKz5vVXb9P7C', 'Siti Aminah, M.Kom',   'Guru',  1),
+(4, '2026001',  '$2b$12$motrScxhfusb/DsfhV8hsOyJfykqXTBjwNbf9oTrKRYx//dagb4dC', 'Andi Pratama',         'Siswa', 1),
+(5, '2026002',  '$2b$12$motrScxhfusb/DsfhV8hsOyJfykqXTBjwNbf9oTrKRYx//dagb4dC', 'Dewi Lestari',         'Siswa', 1);
+
+-- 2. Data Admin
+INSERT INTO admin (id_admin, level_akses) VALUES
+(1, 'superadmin');
+
+-- 3. Data Mata Pelajaran
+INSERT INTO mapel (id_mapel, kode_mapel, nama_mapel, kkm) VALUES
+(1, 'PBO-11', 'Pemrograman Berorientasi Objek', 75.00),
+(2, 'BD-11',  'Basis Data',                     75.00);
+
+-- 4. Data Guru
+INSERT INTO guru (id_guru, nip, id_mapel) VALUES
+(2, '198501012010011001', 1),
+(3, '198803152012022002', 2);
+
+-- 5. Data Siswa
+INSERT INTO siswa (id_siswa, nis, kelas) VALUES
+(4, '2026001', 'XI RPL 1'),
+(5, '2026002', 'XI RPL 1');
+
+-- 6. Data Bank Soal (mencakup PG, PG_KOMPLEKS, BENAR_SALAH)
+INSERT INTO soal (id_soal, id_mapel, jenis_soal, pertanyaan, bobot, pembahasan) VALUES
+(1, 1, 'PG',
+ 'Konsep PBO yang bertujuan menyembunyikan detail implementasi internal objek dan membatasi akses langsung ke atribut disebut...',
+ 25.00,
+ 'Encapsulation (enkapsulasi) membungkus data dan method dalam satu kelas serta membatasi akses menggunakan access modifier.'),
+(2, 1, 'PG_KOMPLEKS',
+ 'Manakah di bawah ini yang termasuk pilar utama dalam Pemrograman Berorientasi Objek (pilih semua yang benar)?',
+ 50.00,
+ 'Empat pilar utama PBO adalah Encapsulation, Inheritance, Polymorphism, dan Abstraction.'),
+(3, 1, 'BENAR_SALAH',
+ 'Kelas abstrak (abstract class) di Python dapat diinstansiasi secara langsung menjadi objek tanpa subclass.',
+ 25.00,
+ 'Salah. Abstract class yang memiliki abstract method tidak dapat diinstansiasi langsung dan harus diturunkan ke subclass.'),
+(4, 2, 'PG',
+ 'Perintah SQL yang digunakan untuk mengambil data dari satu atau lebih tabel adalah...',
+ 100.00,
+ 'SELECT digunakan untuk membaca/mengambil data dari tabel di database relasional.');
+
+-- 7. Data Opsi Jawaban
+INSERT INTO opsi_jawaban (id_opsi, id_soal, label_opsi, teks_opsi, is_kunci) VALUES
+-- Opsi Soal 1 (PG)
+(1,  1, 'A', 'Inheritance',   0),
+(2,  1, 'B', 'Encapsulation', 1),
+(3,  1, 'C', 'Polymorphism',  0),
+(4,  1, 'D', 'Overloading',   0),
+-- Opsi Soal 2 (PG_KOMPLEKS -> kunci: A, B, D)
+(5,  2, 'A', 'Inheritance',   1),
+(6,  2, 'B', 'Polymorphism',  1),
+(7,  2, 'C', 'Normalization', 0),
+(8,  2, 'D', 'Encapsulation', 1),
+-- Opsi Soal 3 (BENAR_SALAH -> kunci: B)
+(9,  3, 'A', 'Benar', 0),
+(10, 3, 'B', 'Salah', 1),
+-- Opsi Soal 4 (PG -> kunci: A)
+(11, 4, 'A', 'SELECT', 1),
+(12, 4, 'B', 'INSERT', 0),
+(13, 4, 'C', 'UPDATE', 0),
+(14, 4, 'D', 'DELETE', 0);
+
+-- 8. Data Jadwal Ujian
+-- Jadwal 1 dibuat aktif relatif terhadap NOW() agar langsung bisa diuji siswa (2026001)
+-- Jadwal 2 dibuat terjadwal untuk besok
+INSERT INTO jadwal_ujian (id_jadwal, id_mapel, nama_ujian, waktu_mulai, waktu_selesai, durasi_menit, token) VALUES
+(1, 1, 'Ujian Tengah Semester PBO',       DATE_SUB(NOW(), INTERVAL 1 HOUR), DATE_ADD(NOW(), INTERVAL 7 DAY), 60, 'PBO123'),
+(2, 2, 'Ujian Akhir Semester Basis Data', DATE_ADD(NOW(), INTERVAL 1 DAY),  DATE_ADD(NOW(), INTERVAL 8 DAY), 90, 'BD2026');
+
+-- 9. Contoh Data Hasil Ujian (1 siswa sudah mengerjakan agar menu Riwayat & Cetak PDF bisa langsung diuji)
+INSERT INTO hasil_ujian (id_hasil, id_jadwal, id_siswa, nilai_akhir, total_benar, total_salah, status_kelulusan, status_ujian, waktu_selesai) VALUES
+(1, 1, 5, 75.00, 2, 1, 'LULUS', 'SELESAI', NOW());
+
+-- 10. Contoh Detail Jawaban Siswa (untuk id_hasil = 1 / Dewi Lestari)
+INSERT INTO jawaban_siswa (id_jawaban, id_hasil, id_soal, jawaban_siswa, is_benar, skor_diperoleh, waktu_dijawab) VALUES
+(1, 1, 1, 'B',     1, 25.00, NOW()),
+(2, 1, 2, 'A,B,D', 1, 50.00, NOW()),
+(3, 1, 3, 'A',     0,  0.00, NOW());
+
+COMMIT;
