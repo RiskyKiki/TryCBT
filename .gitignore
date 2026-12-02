@@ -1,0 +1,46 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables & konfigurasi sensitif lokal
+.env
+.env.*
+!.env.example
+
+# File output laporan PDF yang digenerate sistem
+output/*.pdf
+
+# Logs & file sementara
+*.log
+*.tmp
+*.bak
+~$*
+
+# IDE & Editor
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# OS (Windows / macOS)
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Materi kuliah
+PBO/

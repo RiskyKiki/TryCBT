@@ -1,0 +1,555 @@
+<mxfile host="65bd71144e">
+    <diagram id="seq_login" name="1. Melakukan Login (User)">
+        <mxGraphModel dx="2270" dy="1333" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=16;fontColor=#263238;" value="SEQUENCE DIAGRAM – 1. Melakukan Login (Siswa / Guru / Admin)" vertex="1">
+                    <mxGeometry height="36" width="1000" x="300" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="lh_user" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0288D1;fontColor=#01579B;fontSize=12;fontStyle=1;" value="&lt;b&gt;Pengguna&lt;/b&gt;&lt;br/&gt;(Siswa / Guru / Admin)" vertex="1">
+                    <mxGeometry height="60" width="160" x="80" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="lh_sistem" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#388E3C;fontColor=#1B5E20;fontSize=12;fontStyle=1;" value="&lt;b&gt;Sistem&lt;/b&gt;&lt;br/&gt;(Aplikasi CBT)" vertex="1">
+                    <mxGeometry height="60" width="160" x="380" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="lh_userdao" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#FB8C00;fontColor=#E65100;fontSize=12;fontStyle=1;" value="&lt;b&gt;UserDAO&lt;/b&gt;&lt;br/&gt;&lt;&lt;dao&gt;&gt;" vertex="1">
+                    <mxGeometry height="60" width="160" x="680" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="lh_db" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#607D8B;fontColor=#263238;fontSize=12;fontStyle=1;" value="&lt;b&gt;DatabaseConnection&lt;/b&gt;&lt;br/&gt;&lt;&lt;singleton&gt;&gt;" vertex="1">
+                    <mxGeometry height="60" width="180" x="980" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="lh_usermodel" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#607D8B;fontColor=#263238;fontSize=12;fontStyle=1;" value="&lt;b&gt;User&lt;/b&gt;&lt;br/&gt;&lt;&lt;model&gt;&gt;" vertex="1">
+                    <mxGeometry height="60" width="160" x="1260" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="ll_user" edge="1" parent="1" source="lh_user" style="edgeStyle=none;dashed=1;endArrow=none;strokeColor=#0288D1;strokeWidth=1.5;" value="">
+                    <mxGeometry relative="1" x="0.8873" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="160" y="800"/>
+                        </Array>
+                        <mxPoint x="160" y="840" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ll_sistem" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=none;strokeColor=#388E3C;strokeWidth=1.5;innerLoopWaypoints=1;" target="lh_sistem" value="">
+                    <mxGeometry relative="1" x="0.1859" as="geometry">
+                        <mxPoint x="460" y="840" as="sourcePoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ll_userdao" edge="1" parent="1" source="lh_userdao" style="edgeStyle=none;dashed=1;endArrow=none;strokeColor=#FB8C00;strokeWidth=1.5;" value="">
+                    <mxGeometry relative="1" x="0.8873" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="760" y="800"/>
+                        </Array>
+                        <mxPoint x="760" y="840" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ll_db" edge="1" parent="1" source="lh_db" style="edgeStyle=none;dashed=1;endArrow=none;strokeColor=#607D8B;strokeWidth=1.5;" value="">
+                    <mxGeometry relative="1" x="0.8873" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1070" y="800"/>
+                        </Array>
+                        <mxPoint x="1070" y="840" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ll_usermodel" edge="1" parent="1" source="lh_usermodel" style="edgeStyle=none;dashed=1;endArrow=none;strokeColor=#607D8B;strokeWidth=1.5;" value="">
+                    <mxGeometry relative="1" x="0.8873" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1340" y="800"/>
+                        </Array>
+                        <mxPoint x="1340" y="840" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#01579B;strokeWidth=1.8;fontSize=11;fontStyle=1;align=center;" value="1. input(username, password) + klik Login">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="160" y="180" as="sourcePoint"/>
+                        <mxPoint x="460" y="180" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="alt_incomplete" parent="1" style="text;html=1;strokeColor=#E53935;fillColor=#FFEBEE;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontColor=#B71C1C;fontSize=10;" value="[Tidak Lengkap] Tampilkan pesan error: &#39;Nama &amp; Password wajib diisi&#39;" vertex="1">
+                    <mxGeometry height="36" width="320" x="310" y="250" as="geometry"/>
+                </mxCell>
+                <mxCell id="m3" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#FB8C00;strokeWidth=1.8;fontSize=11;fontStyle=1;align=center;" value="3. login(username, plain_password)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="460" y="310" as="sourcePoint"/>
+                        <mxPoint x="760" y="310" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m4" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;align=center;" value="4. get_connection()">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="760" y="350" as="sourcePoint"/>
+                        <mxPoint x="1070" y="350" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#607D8B;strokeWidth=1.5;fontSize=11;align=center;" value="5. return MySQLConnection">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1070" y="385" as="sourcePoint"/>
+                        <mxPoint x="760" y="385" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m6" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;align=center;" value="6. SELECT * FROM user WHERE username = ?">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="760" y="420" as="sourcePoint"/>
+                        <mxPoint x="1070" y="420" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m7" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#607D8B;strokeWidth=1.5;fontSize=11;align=center;" value="7. return row (id, username, password_hash, role, ...)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1070" y="455" as="sourcePoint"/>
+                        <mxPoint x="760" y="455" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m8" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;align=center;" value="8. new User(id, username, password_hash, nama, role)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="760" y="490" as="sourcePoint"/>
+                        <mxPoint x="1340" y="490" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m9" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#FB8C00;strokeWidth=1.5;fontSize=11;align=center;" value="9. return User object">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="760" y="525" as="sourcePoint"/>
+                        <mxPoint x="460" y="525" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m10" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;align=center;" value="10. verifikasi_password(plain_password)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="460" y="560" as="sourcePoint"/>
+                        <mxPoint x="1340" y="560" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m11" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#607D8B;strokeWidth=1.5;fontSize=11;align=center;" value="11. return True / False">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1340" y="595" as="sourcePoint"/>
+                        <mxPoint x="460" y="595" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="alt_invalid" parent="1" style="text;html=1;strokeColor=#E53935;fillColor=#FFEBEE;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontColor=#B71C1C;fontSize=10;" value="[False] Tampilkan pesan error: &#39;Username atau Password salah&#39;" vertex="1">
+                    <mxGeometry height="36" width="320" x="310" y="610" as="geometry"/>
+                </mxCell>
+                <mxCell id="m13" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#01579B;strokeWidth=1.5;fontSize=11;align=center;" value="13. redirect ke Dashboard (Siswa / Guru / Admin)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="460" y="710" as="sourcePoint"/>
+                        <mxPoint x="160" y="710" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="note_login" parent="1" style="shape=note;whiteSpace=wrap;html=1;fontSize=10;fontColor=#37474F;fillColor=#FFFDE7;strokeColor=#F9A825;align=left;verticalAlign=top;spacingLeft=6;" value="Note: User.verifikasi_password() menggunakan bcrypt.checkpw() untuk membandingkan plain_password dengan password_hash yang tersimpan di database." vertex="1">
+                    <mxGeometry height="50" width="440" x="80" y="745" as="geometry"/>
+                </mxCell>
+                <mxCell id="vmMAvkpHHgUxaB9ZVp2H-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;span style=&quot;color: rgb(0, 0, 0); font-size: 11px; white-space: nowrap; background-color: rgb(255, 255, 255);&quot;&gt;2. validasi kelengkapan form&lt;/span&gt;" vertex="1">
+                    <mxGeometry height="30" width="60" x="430" y="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="vmMAvkpHHgUxaB9ZVp2H-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;span style=&quot;color: rgb(0, 0, 0); font-size: 11px; white-space: nowrap; background-color: rgb(255, 255, 255);&quot;&gt;12. [True] set_session(user) + identifikasi role&lt;/span&gt;" vertex="1">
+                    <mxGeometry height="30" width="60" x="430" y="660" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="seq_ujian" name="2. Mengerjakan Ujian (Siswa)">
+        <mxGraphModel dx="1291" dy="759" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=16;fontColor=#263238;" value="SEQUENCE DIAGRAM – 2. Mengerjakan Ujian (Siswa)" vertex="1">
+                    <mxGeometry height="36" width="1000" x="300" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="u_lh_siswa" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0288D1;fontColor=#01579B;fontSize=12;fontStyle=1;" value="&lt;b&gt;Siswa&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="890" width="120" x="60" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="u_lh_sistem" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#388E3C;fontColor=#1B5E20;fontSize=12;fontStyle=1;" value="&lt;b&gt;Sistem&lt;/b&gt;&lt;br/&gt;(Aplikasi CBT)" vertex="1">
+                    <mxGeometry height="890" width="140" x="260" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="u_lh_jadwaldao" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#FB8C00;fontColor=#E65100;fontSize=12;fontStyle=1;" value="&lt;b&gt;JadwalDAO&lt;/b&gt;&lt;br/&gt;&lt;&lt;dao&gt;&gt;" vertex="1">
+                    <mxGeometry height="890" width="140" x="480" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="u_lh_jadwal" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;fontColor=#E65100;fontSize=12;fontStyle=1;" value="&lt;b&gt;JadwalUjian&lt;/b&gt;&lt;br/&gt;&lt;&lt;model&gt;&gt;" vertex="1">
+                    <mxGeometry height="890" width="140" x="700" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="u_lh_soaldao" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#FB8C00;fontColor=#E65100;fontSize=12;fontStyle=1;" value="&lt;b&gt;SoalDAO&lt;/b&gt;&lt;br/&gt;&lt;&lt;dao&gt;&gt;" vertex="1">
+                    <mxGeometry height="890" width="140" x="920" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="u_lh_db" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#607D8B;fontColor=#263238;fontSize=12;fontStyle=1;" value="&lt;b&gt;DatabaseConnection&lt;/b&gt;&lt;br/&gt;&lt;&lt;singleton&gt;&gt;" vertex="1">
+                    <mxGeometry height="890" width="180" x="1150" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="u_lh_soal" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#5E35B1;fontColor=#311B92;fontSize=12;fontStyle=1;" value="&lt;b&gt;Soal&lt;/b&gt;&lt;br/&gt;&lt;&lt;model&gt;&gt;" vertex="1">
+                    <mxGeometry height="890" width="120" x="1410" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="u_m1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#01579B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="1. pilihUjian(id_jadwal) + masukanToken(token)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="180" as="sourcePoint"/>
+                        <mxPoint x="330" y="180" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m2" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#FB8C00;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="2. find_active()">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="330" y="220" as="sourcePoint"/>
+                        <mxPoint x="550" y="220" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m3" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="3. get_connection()">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="550" y="255" as="sourcePoint"/>
+                        <mxPoint x="1240" y="255" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m4" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#607D8B;strokeWidth=1.5;fontSize=11;" value="4. return MySQLConnection">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1240" y="285" as="sourcePoint"/>
+                        <mxPoint x="550" y="285" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="5. SELECT * FROM jadwal_ujian WHERE waktu_mulai &lt;= NOW() AND waktu_selesai &gt;= NOW()">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="550" y="320" as="sourcePoint"/>
+                        <mxPoint x="1240" y="320" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m6" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#607D8B;strokeWidth=1.5;fontSize=11;" value="6. return rows jadwal">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1240" y="350" as="sourcePoint"/>
+                        <mxPoint x="550" y="350" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m7" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#F57C00;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="7. new JadwalUjian(id, nama, waktu_mulai, durasi, token, ...)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="550" y="385" as="sourcePoint"/>
+                        <mxPoint x="770" y="385" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m8" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#FB8C00;strokeWidth=1.5;fontSize=11;" value="8. return List[JadwalUjian]">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="550" y="415" as="sourcePoint"/>
+                        <mxPoint x="330" y="415" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m9" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#F57C00;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="9. validasi_token(token_input)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="330" y="450" as="sourcePoint"/>
+                        <mxPoint x="770" y="450" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m10" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#F57C00;strokeWidth=1.5;fontSize=11;" value="10. return True (token cocok &amp; jadwal aktif)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="770" y="480" as="sourcePoint"/>
+                        <mxPoint x="330" y="480" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_alt_token" parent="1" style="text;html=1;strokeColor=#E53935;fillColor=#FFEBEE;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontColor=#B71C1C;fontSize=10;" value="[False] Tampilkan error: &#39;Jadwal belum aktif / Token salah&#39; → END" vertex="1">
+                    <mxGeometry height="30" width="380" x="140" y="500" as="geometry"/>
+                </mxCell>
+                <mxCell id="u_m11" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#FB8C00;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="11. [True] find_by_mapel(jadwal.id_mapel)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="330" y="540" as="sourcePoint"/>
+                        <mxPoint x="990" y="540" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m12" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="12. SELECT * FROM soal JOIN opsi_jawaban WHERE id_mapel = ?">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="990" y="575" as="sourcePoint"/>
+                        <mxPoint x="1240" y="575" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m13" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#607D8B;strokeWidth=1.5;fontSize=11;" value="13. return rows soal &amp; opsi">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1240" y="605" as="sourcePoint"/>
+                        <mxPoint x="990" y="605" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m14" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#5E35B1;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="14. new Soal(row) + tambah_opsi(opsi)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="990" y="640" as="sourcePoint"/>
+                        <mxPoint x="1470" y="640" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m15" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#FB8C00;strokeWidth=1.5;fontSize=11;" value="15. return List[Soal]">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="990" y="670" as="sourcePoint"/>
+                        <mxPoint x="330" y="670" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m16" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#01579B;strokeWidth=1.5;fontSize=11;" value="16. tampilkan lembar soal + mulai timer (durasi_menit)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="330" y="710" as="sourcePoint"/>
+                        <mxPoint x="120" y="710" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m17" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#01579B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="17. [loop tiap soal] jawab_soal(id_soal, jawaban_siswa)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="750" as="sourcePoint"/>
+                        <mxPoint x="330" y="750" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_m18" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#01579B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="18. submit_ujian() — selesai atau waktu habis">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="790" as="sourcePoint"/>
+                        <mxPoint x="330" y="790" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="u_note_next" parent="1" style="text;html=1;strokeColor=#388E3C;fillColor=#E8F5E9;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontColor=#1B5E20;fontSize=11;fontStyle=2;" value="→ Lanjut ke Sequence Diagram 3: Menyimpan Jawaban &amp; Nilai Ujian" vertex="1">
+                    <mxGeometry height="36" width="500" x="210" y="820" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="seq_simpan" name="3. Menyimpan Jawaban &amp; Nilai Ujian">
+        <mxGraphModel dx="1362" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title3" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=16;fontColor=#263238;" value="SEQUENCE DIAGRAM – 3. Menyimpan Jawaban &amp; Nilai Ujian (Sistem)" vertex="1">
+                    <mxGeometry height="36" width="1100" x="250" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_lh_siswa" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0288D1;fontColor=#01579B;fontSize=12;fontStyle=1;" value="&lt;b&gt;Siswa&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="730" width="120" x="60" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_lh_sistem" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#388E3C;fontColor=#1B5E20;fontSize=12;fontStyle=1;" value="&lt;b&gt;Sistem&lt;/b&gt;&lt;br/&gt;(TryCBT Evaluator)" vertex="1">
+                    <mxGeometry height="730" width="160" x="260" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_lh_soal" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#5E35B1;fontColor=#311B92;fontSize=12;fontStyle=1;" value="&lt;b&gt;Soal&lt;/b&gt;&lt;br/&gt;&lt;&lt;model&gt;&gt;" vertex="1">
+                    <mxGeometry height="730" width="120" x="510" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_lh_jawaban" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#E0F7FA;strokeColor=#00838F;fontColor=#006064;fontSize=12;fontStyle=1;" value="&lt;b&gt;JawabanSiswa&lt;/b&gt;&lt;br/&gt;&lt;&lt;model&gt;&gt;" vertex="1">
+                    <mxGeometry height="730" width="150" x="720" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_lh_hasil" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontColor=#1B5E20;fontSize=12;fontStyle=1;" value="&lt;b&gt;HasilUjian&lt;/b&gt;&lt;br/&gt;&lt;&lt;model&gt;&gt;" vertex="1">
+                    <mxGeometry height="730" width="150" x="960" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_lh_hasiludao" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#FB8C00;fontColor=#E65100;fontSize=12;fontStyle=1;" value="&lt;b&gt;HasilUjianDAO&lt;/b&gt;&lt;br/&gt;&lt;&lt;dao&gt;&gt;" vertex="1">
+                    <mxGeometry height="730" width="160" x="1200" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_lh_db" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#607D8B;fontColor=#263238;fontSize=12;fontStyle=1;" value="&lt;b&gt;DatabaseConnection&lt;/b&gt;&lt;br/&gt;&lt;&lt;singleton&gt;&gt;" vertex="1">
+                    <mxGeometry height="730" width="140" x="1440" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_m1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#01579B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="1. submit_ujian(list_jawaban: dict{id_soal: jawaban})">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="180" as="sourcePoint"/>
+                        <mxPoint x="340" y="180" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_m3" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#5E35B1;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="3. [loop tiap soal] cek_jawaban(jawaban_siswa)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="340" y="265" as="sourcePoint"/>
+                        <mxPoint x="570" y="265" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_m4" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#5E35B1;strokeWidth=1.5;fontSize=11;" value="4. return is_benar: bool + skor_diperoleh: float">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="570" y="300" as="sourcePoint"/>
+                        <mxPoint x="340" y="300" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_m5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#00838F;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="5. new JawabanSiswa(id_hasil, id_soal, jawaban_siswa, is_benar, skor_diperoleh, waktu_dijawab)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="340" y="340" as="sourcePoint"/>
+                        <mxPoint x="795" y="340" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_m6" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#2E7D32;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="6. new HasilUjian(id_jadwal, id_siswa, ...) + hitung_nilai(kkm)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="340" y="380" as="sourcePoint"/>
+                        <mxPoint x="1035" y="380" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_m7" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#2E7D32;strokeWidth=1.5;fontSize=11;" value="7. return HasilUjian (nilai_akhir: float, status_kelulusan: str)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1035" y="415" as="sourcePoint"/>
+                        <mxPoint x="340" y="415" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_m8" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#FB8C00;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="8. insert(hasil: HasilUjian)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="340" y="455" as="sourcePoint"/>
+                        <mxPoint x="1280" y="455" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_m9" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="9. get_connection()">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1280" y="490" as="sourcePoint"/>
+                        <mxPoint x="1510" y="490" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_m10" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#607D8B;strokeWidth=1.5;fontSize=11;" value="10. return MySQLConnection">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1510" y="520" as="sourcePoint"/>
+                        <mxPoint x="1280" y="520" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_m11" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="11. INSERT INTO hasil_ujian (id_jadwal, id_siswa, nilai_akhir, total_benar, total_salah, status_kelulusan, waktu_selesai)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1280" y="555" as="sourcePoint"/>
+                        <mxPoint x="1510" y="555" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_m12" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="12. INSERT INTO jawaban_siswa (id_hasil, id_soal, jawaban_siswa, is_benar, skor_diperoleh, waktu_dijawab) [batch]">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1280" y="595" as="sourcePoint"/>
+                        <mxPoint x="1510" y="595" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_m13" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#607D8B;strokeWidth=1.5;fontSize=11;" value="13. commit() → success">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1510" y="630" as="sourcePoint"/>
+                        <mxPoint x="1280" y="630" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_alt_fail" parent="1" style="text;html=1;strokeColor=#E53935;fillColor=#FFEBEE;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontColor=#B71C1C;fontSize=10;" value="[Exception] Log error + tampilkan pesan &#39;Gagal menyimpan jawaban&#39;" vertex="1">
+                    <mxGeometry height="30" width="440" x="210" y="650" as="geometry"/>
+                </mxCell>
+                <mxCell id="s_m14" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#FB8C00;strokeWidth=1.5;fontSize=11;" value="14. return True (simpan berhasil)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1280" y="695" as="sourcePoint"/>
+                        <mxPoint x="340" y="695" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="s_m15" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#01579B;strokeWidth=1.5;fontSize=11;" value="15. tampilkan ringkasan: nilai_akhir, total_benar, total_salah, status_kelulusan">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="340" y="735" as="sourcePoint"/>
+                        <mxPoint x="120" y="735" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="BZZslrPsJf2IZ9OBaZQR-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;span style=&quot;color: rgb(0, 0, 0); font-size: 11px; white-space: nowrap; background-color: rgb(255, 255, 255);&quot;&gt;2. validasi_sesi_ujian(id_jadwal, id_siswa)&lt;/span&gt;" vertex="1">
+                    <mxGeometry height="30" width="60" x="320" y="210" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="seq_laporan" name="4. Mencetak Laporan PDF (Guru)">
+        <mxGraphModel dx="1664" dy="978" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="950" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title4" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=16;fontColor=#263238;" value="SEQUENCE DIAGRAM – 4. Mencetak Laporan Hasil Ujian PDF (Guru)" vertex="1">
+                    <mxGeometry height="36" width="1100" x="250" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_lh_guru" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;fontColor=#4A148C;fontSize=12;fontStyle=1;" value="&lt;b&gt;Guru&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="810" width="120" x="60" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_lh_sistem" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#388E3C;fontColor=#1B5E20;fontSize=12;fontStyle=1;" value="&lt;b&gt;Sistem&lt;/b&gt;&lt;br/&gt;(Aplikasi CBT)" vertex="1">
+                    <mxGeometry height="810" width="150" x="260" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_lh_hasiludao" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#FB8C00;fontColor=#E65100;fontSize=12;fontStyle=1;" value="&lt;b&gt;HasilUjianDAO&lt;/b&gt;&lt;br/&gt;&lt;&lt;dao&gt;&gt;" vertex="1">
+                    <mxGeometry height="810" width="160" x="490" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_lh_db" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#607D8B;fontColor=#263238;fontSize=12;fontStyle=1;" value="&lt;b&gt;DatabaseConnection&lt;/b&gt;&lt;br/&gt;&lt;&lt;singleton&gt;&gt;" vertex="1">
+                    <mxGeometry height="810" width="180" x="740" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_lh_hasil" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontColor=#1B5E20;fontSize=12;fontStyle=1;" value="&lt;b&gt;HasilUjian&lt;/b&gt;&lt;br/&gt;&lt;&lt;model&gt;&gt;" vertex="1">
+                    <mxGeometry height="810" width="140" x="1010" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_lh_lapgen" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#E0F2F1;strokeColor=#00695C;fontColor=#004D40;fontSize=12;fontStyle=1;" value="&lt;b&gt;LaporanGenerator&lt;/b&gt;&lt;br/&gt;&lt;&lt;abstract&gt;&gt;" vertex="1">
+                    <mxGeometry height="810" width="160" x="1230" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_lh_lappdf" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#E0F2F1;strokeColor=#00695C;fontColor=#004D40;fontSize=12;fontStyle=1;" value="&lt;b&gt;LaporanNilaiPDF&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="810" width="140" x="1460" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_m1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#4A148C;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="1. cetak_laporan(id_jadwal)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="180" as="sourcePoint"/>
+                        <mxPoint x="335" y="180" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m2" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#FB8C00;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="2. find_by_jadwal(id_jadwal)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="335" y="220" as="sourcePoint"/>
+                        <mxPoint x="570" y="220" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m3" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="3. get_connection()">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="570" y="258" as="sourcePoint"/>
+                        <mxPoint x="830" y="258" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m4" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#607D8B;strokeWidth=1.5;fontSize=11;" value="4. return MySQLConnection">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="830" y="288" as="sourcePoint"/>
+                        <mxPoint x="570" y="288" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="5. SELECT hu.*, js.* FROM hasil_ujian hu JOIN jawaban_siswa js ON hu.id_hasil = js.id_hasil WHERE hu.id_jadwal = ?">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="570" y="325" as="sourcePoint"/>
+                        <mxPoint x="830" y="325" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m6" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#607D8B;strokeWidth=1.5;fontSize=11;" value="6. return rows (hasil + rincian jawaban)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="830" y="358" as="sourcePoint"/>
+                        <mxPoint x="570" y="358" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m7" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#2E7D32;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="7. new HasilUjian(row) + simpan_jawaban(JawabanSiswa)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="570" y="393" as="sourcePoint"/>
+                        <mxPoint x="1080" y="393" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m8" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#FB8C00;strokeWidth=1.5;fontSize=11;" value="8. return List[HasilUjian]">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="570" y="425" as="sourcePoint"/>
+                        <mxPoint x="335" y="425" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_alt_empty" parent="1" style="text;html=1;strokeColor=#E53935;fillColor=#FFEBEE;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontColor=#B71C1C;fontSize=10;" value="[List kosong] Tampilkan info: &#39;Belum ada data ujian untuk jadwal ini&#39;" vertex="1">
+                    <mxGeometry height="30" width="420" x="210" y="445" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_m9" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#2E7D32;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="9. [loop tiap hasil] get_ringkasan()">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="335" y="490" as="sourcePoint"/>
+                        <mxPoint x="1080" y="490" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m10" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#2E7D32;strokeWidth=1.5;fontSize=11;" value="10. return dict {nama_siswa, nilai_akhir, status, ...}">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1080" y="520" as="sourcePoint"/>
+                        <mxPoint x="335" y="520" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m11" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#00695C;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="11. new LaporanNilaiPDF(judul=&#39;Laporan Hasil Ujian – &#39; + nama_ujian)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="335" y="558" as="sourcePoint"/>
+                        <mxPoint x="1530" y="558" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m12" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#00695C;strokeWidth=1.5;fontSize=11;" value="12. super().__init__() — realisasi LaporanGenerator">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1530" y="590" as="sourcePoint"/>
+                        <mxPoint x="1310" y="590" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m13" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#00695C;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="13. generate(data: List[dict], path: str)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="335" y="628" as="sourcePoint"/>
+                        <mxPoint x="1530" y="628" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m14" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#00695C;strokeWidth=1.5;fontSize=11;" value="14. _buat_tabel(data) + _ringkasan_statistik(data)">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1580" y="680"/>
+                            <mxPoint x="1530" y="680"/>
+                        </Array>
+                        <mxPoint x="1530" y="665" as="sourcePoint"/>
+                        <mxPoint x="1580" y="665" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_m15" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#00695C;strokeWidth=1.5;fontSize=11;" value="15. return True (PDF berhasil dibuat &amp; disimpan di path)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1530" y="715" as="sourcePoint"/>
+                        <mxPoint x="335" y="715" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_alt_pdf_fail" parent="1" style="text;html=1;strokeColor=#E53935;fillColor=#FFEBEE;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontColor=#B71C1C;fontSize=10;" value="[False / Exception] Tampilkan pesan error: &#39;Gagal membuat file PDF&#39;" vertex="1">
+                    <mxGeometry height="30" width="430" x="210" y="732" as="geometry"/>
+                </mxCell>
+                <mxCell id="r_m16" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#4A148C;strokeWidth=1.5;fontSize=11;" value="16. tampilkan notifikasi sukses + link unduh PDF">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="335" y="775" as="sourcePoint"/>
+                        <mxPoint x="120" y="775" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r_note" parent="1" style="shape=note;whiteSpace=wrap;html=1;fontSize=10;fontColor=#37474F;fillColor=#FFFDE7;strokeColor=#F9A825;align=left;verticalAlign=top;spacingLeft=6;" value="Note: LaporanNilaiPDF merealisasikan (implements) LaporanGenerator.generate() yang bersifat abstract, sesuai Class Diagram. Metode _buat_tabel() dan _ringkasan_statistik() adalah private helper methods." vertex="1">
+                    <mxGeometry height="50" width="600" x="60" y="800" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
