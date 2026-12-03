@@ -18,15 +18,16 @@ class SoalDAO(BaseDAO):
             (
                 id_soal,
                 opsi.label_opsi.strip().upper(),
-                opsi.teks_opsi.strip(),
+                (opsi.teks_opsi or "").strip(),
+                (opsi.gambar_opsi.strip() if opsi.gambar_opsi and opsi.gambar_opsi.strip() else None),
                 int(bool(opsi.is_kunci)),
             )
             for opsi in opsi_list
         ]
         cursor.executemany(
             """
-            INSERT INTO opsi_jawaban (id_soal, label_opsi, teks_opsi, is_kunci)
-            VALUES (%s, %s, %s, %s)
+            INSERT INTO opsi_jawaban (id_soal, label_opsi, teks_opsi, gambar_opsi, is_kunci)
+            VALUES (%s, %s, %s, %s, %s)
             """,
             params,
         )
@@ -46,6 +47,7 @@ class SoalDAO(BaseDAO):
                     pertanyaan=row["pertanyaan"],
                     bobot=float(row["bobot"]),
                     pembahasan=row.get("pembahasan"),
+                    gambar_soal=row.get("gambar_soal"),
                 )
 
             if row.get("id_opsi") is not None:
@@ -56,22 +58,25 @@ class SoalDAO(BaseDAO):
                         label_opsi=row["label_opsi"],
                         teks_opsi=row["teks_opsi"],
                         is_kunci=bool(row["is_kunci"]),
+                        gambar_opsi=row.get("gambar_opsi"),
                     )
                 )
         return list(soal_map.values())
 
     def insert(self, s: Soal) -> int:
         """Menyimpan butir soal dan opsi jawabannya dalam satu transaksi."""
+        gambar_soal = s.gambar_soal.strip() if s.gambar_soal and s.gambar_soal.strip() else None
         with self._get_cursor(dictionary=True, commit=True) as cursor:
             cursor.execute(
                 """
-                INSERT INTO soal (id_mapel, jenis_soal, pertanyaan, bobot, pembahasan)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO soal (id_mapel, jenis_soal, pertanyaan, gambar_soal, bobot, pembahasan)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 """,
                 (
                     s.id_mapel,
                     s.jenis_soal,
-                    s.pertanyaan.strip(),
+                    (s.pertanyaan or "").strip(),
+                    gambar_soal,
                     float(s.bobot),
                     s.pembahasan,
                 ),
@@ -86,17 +91,19 @@ class SoalDAO(BaseDAO):
         if s.id_soal is None:
             raise ValueError("id_soal wajib diisi untuk operasi update.")
 
+        gambar_soal = s.gambar_soal.strip() if s.gambar_soal and s.gambar_soal.strip() else None
         with self._get_cursor(dictionary=True, commit=True) as cursor:
             cursor.execute(
                 """
                 UPDATE soal
-                SET id_mapel = %s, jenis_soal = %s, pertanyaan = %s, bobot = %s, pembahasan = %s
+                SET id_mapel = %s, jenis_soal = %s, pertanyaan = %s, gambar_soal = %s, bobot = %s, pembahasan = %s
                 WHERE id_soal = %s
                 """,
                 (
                     s.id_mapel,
                     s.jenis_soal,
-                    s.pertanyaan.strip(),
+                    (s.pertanyaan or "").strip(),
+                    gambar_soal,
                     float(s.bobot),
                     s.pembahasan,
                     s.id_soal,
@@ -122,7 +129,7 @@ class SoalDAO(BaseDAO):
         with self._get_cursor(dictionary=True) as cursor:
             cursor.execute(
                 """
-                SELECT s.*, o.id_opsi, o.label_opsi, o.teks_opsi, o.is_kunci
+                SELECT s.*, o.id_opsi, o.label_opsi, o.teks_opsi, o.gambar_opsi, o.is_kunci
                 FROM soal s
                 LEFT JOIN opsi_jawaban o ON s.id_soal = o.id_soal
                 WHERE s.id_mapel = %s
@@ -137,7 +144,7 @@ class SoalDAO(BaseDAO):
         with self._get_cursor(dictionary=True) as cursor:
             cursor.execute(
                 """
-                SELECT s.*, o.id_opsi, o.label_opsi, o.teks_opsi, o.is_kunci
+                SELECT s.*, o.id_opsi, o.label_opsi, o.teks_opsi, o.gambar_opsi, o.is_kunci
                 FROM soal s
                 LEFT JOIN opsi_jawaban o ON s.id_soal = o.id_soal
                 WHERE s.id_soal = %s

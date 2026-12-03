@@ -53,45 +53,49 @@ INSERT INTO siswa (id_siswa, nis, kelas) VALUES
 (4, '2026001', 'XI RPL 1'),
 (5, '2026002', 'XI RPL 1');
 
--- 6. Data Bank Soal (mencakup PG, PG_KOMPLEKS, BENAR_SALAH)
-INSERT INTO soal (id_soal, id_mapel, jenis_soal, pertanyaan, bobot, pembahasan) VALUES
+-- 6. Data Bank Soal (mencakup PG, PG_KOMPLEKS, BENAR_SALAH, serta kolom gambar_soal)
+INSERT INTO soal (id_soal, id_mapel, jenis_soal, pertanyaan, gambar_soal, bobot, pembahasan) VALUES
 (1, 1, 'PG',
  'Konsep PBO yang bertujuan menyembunyikan detail implementasi internal objek dan membatasi akses langsung ke atribut disebut...',
+ NULL,
  25.00,
  'Encapsulation (enkapsulasi) membungkus data dan method dalam satu kelas serta membatasi akses menggunakan access modifier.'),
 (2, 1, 'PG_KOMPLEKS',
  'Manakah di bawah ini yang termasuk pilar utama dalam Pemrograman Berorientasi Objek (pilih semua yang benar)?',
+ NULL,
  50.00,
  'Empat pilar utama PBO adalah Encapsulation, Inheritance, Polymorphism, dan Abstraction.'),
 (3, 1, 'BENAR_SALAH',
  'Kelas abstrak (abstract class) di Python dapat diinstansiasi secara langsung menjadi objek tanpa subclass.',
+ NULL,
  25.00,
  'Salah. Abstract class yang memiliki abstract method tidak dapat diinstansiasi langsung dan harus diturunkan ke subclass.'),
 (4, 2, 'PG',
  'Perintah SQL yang digunakan untuk mengambil data dari satu atau lebih tabel adalah...',
+ NULL,
  100.00,
  'SELECT digunakan untuk membaca/mengambil data dari tabel di database relasional.');
 
 -- 7. Data Opsi Jawaban
-INSERT INTO opsi_jawaban (id_opsi, id_soal, label_opsi, teks_opsi, is_kunci) VALUES
+INSERT INTO opsi_jawaban (id_opsi, id_soal, label_opsi, teks_opsi, gambar_opsi, is_kunci) VALUES
 -- Opsi Soal 1 (PG)
-(1,  1, 'A', 'Inheritance',   0),
-(2,  1, 'B', 'Encapsulation', 1),
-(3,  1, 'C', 'Polymorphism',  0),
-(4,  1, 'D', 'Overloading',   0),
+(1,  1, 'A', 'Inheritance',   NULL, 0),
+(2,  1, 'B', 'Encapsulation', NULL, 1),
+(3,  1, 'C', 'Polymorphism',  NULL, 0),
+(4,  1, 'D', 'Overloading',   NULL, 0),
 -- Opsi Soal 2 (PG_KOMPLEKS -> kunci: A, B, D)
-(5,  2, 'A', 'Inheritance',   1),
-(6,  2, 'B', 'Polymorphism',  1),
-(7,  2, 'C', 'Normalization', 0),
-(8,  2, 'D', 'Encapsulation', 1),
+(5,  2, 'A', 'Inheritance',   NULL, 1),
+(6,  2, 'B', 'Polymorphism',  NULL, 1),
+(7,  2, 'C', 'Normalization', NULL, 0),
+(8,  2, 'D', 'Encapsulation', NULL, 1),
 -- Opsi Soal 3 (BENAR_SALAH -> kunci: B)
-(9,  3, 'A', 'Benar', 0),
-(10, 3, 'B', 'Salah', 1),
+(9,  3, 'A', 'Benar', NULL, 0),
+(10, 3, 'B', 'Salah', NULL, 1),
 -- Opsi Soal 4 (PG -> kunci: A)
-(11, 4, 'A', 'SELECT', 1),
-(12, 4, 'B', 'INSERT', 0),
-(13, 4, 'C', 'UPDATE', 0),
-(14, 4, 'D', 'DELETE', 0);
+(11, 4, 'A', 'SELECT', NULL, 1),
+(12, 4, 'B', 'INSERT', NULL, 0),
+(13, 4, 'C', 'UPDATE', NULL, 0),
+(14, 4, 'D', 'DELETE', NULL, 0);
 
 -- 8. Data Jadwal Ujian
 -- Jadwal 1 dibuat aktif relatif terhadap NOW() agar langsung bisa diuji siswa (2026001)

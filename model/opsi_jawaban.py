@@ -13,6 +13,7 @@ class OpsiJawaban:
     label_opsi: str = ""
     teks_opsi: str = ""
     is_kunci: bool = False
+    gambar_opsi: Optional[str] = None
 
     def is_benar(self) -> bool:
         """Mengembalikan True jika opsi ini merupakan kunci jawaban."""
@@ -21,3 +22,7 @@ class OpsiJawaban:
     def get_teks(self) -> str:
         """Mengembalikan teks opsi jawaban."""
         return self.teks_opsi
+
+    def has_gambar(self) -> bool:
+        """Mengembalikan True jika opsi jawaban memiliki gambar."""
+        return bool(self.gambar_opsi and self.gambar_opsi.strip())

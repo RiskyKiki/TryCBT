@@ -121,6 +121,7 @@ CREATE TABLE `opsi_jawaban` (
   `id_soal` int(11) NOT NULL,
   `label_opsi` varchar(5) NOT NULL,
   `teks_opsi` text NOT NULL,
+  `gambar_opsi` varchar(255) DEFAULT NULL,
   `is_kunci` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -147,6 +148,7 @@ CREATE TABLE `soal` (
   `id_mapel` int(11) NOT NULL,
   `jenis_soal` enum('PG','PG_KOMPLEKS','BENAR_SALAH') NOT NULL DEFAULT 'PG',
   `pertanyaan` text NOT NULL,
+  `gambar_soal` varchar(255) DEFAULT NULL,
   `bobot` decimal(6,2) NOT NULL DEFAULT 1.00,
   `pembahasan` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

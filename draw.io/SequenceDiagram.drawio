@@ -241,19 +241,19 @@
                         <mxPoint x="990" y="540" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="u_m12" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="12. SELECT * FROM soal JOIN opsi_jawaban WHERE id_mapel = ?">
+                <mxCell id="u_m12" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#607D8B;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="12. SELECT s.*, o.* FROM soal s LEFT JOIN opsi_jawaban o WHERE s.id_mapel = ?">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint x="990" y="575" as="sourcePoint"/>
                         <mxPoint x="1240" y="575" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="u_m13" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#607D8B;strokeWidth=1.5;fontSize=11;" value="13. return rows soal &amp; opsi">
+                <mxCell id="u_m13" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#607D8B;strokeWidth=1.5;fontSize=11;" value="13. return rows soal (gambar_soal) &amp; opsi (gambar_opsi)">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint x="1240" y="605" as="sourcePoint"/>
                         <mxPoint x="990" y="605" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="u_m14" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#5E35B1;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="14. new Soal(row) + tambah_opsi(opsi)">
+                <mxCell id="u_m14" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#5E35B1;strokeWidth=1.8;fontSize=11;fontStyle=1;" value="14. new Soal(row, gambar_soal) + tambah_opsi(OpsiJawaban(..., gambar_opsi))">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint x="990" y="640" as="sourcePoint"/>
                         <mxPoint x="1470" y="640" as="targetPoint"/>
@@ -265,7 +265,7 @@
                         <mxPoint x="330" y="670" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="u_m16" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#01579B;strokeWidth=1.5;fontSize=11;" value="16. tampilkan lembar soal + mulai timer (durasi_menit)">
+                <mxCell id="u_m16" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#01579B;strokeWidth=1.5;fontSize=11;" value="16. tampilkan lembar soal (teks &amp; gambar) + mulai timer (durasi_menit)">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint x="330" y="710" as="sourcePoint"/>
                         <mxPoint x="120" y="710" as="targetPoint"/>

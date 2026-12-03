@@ -164,10 +164,10 @@
                 <mxCell id="u_end_err" parent="1" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#D32F2F;" value="" vertex="1">
                     <mxGeometry height="30" width="30" x="410" y="485" as="geometry"/>
                 </mxCell>
-                <mxCell id="u_act_db1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Ambil Data Soal &amp;amp; Kunci Jawaban (UjianDAO)" vertex="1">
+                <mxCell id="u_act_db1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Ambil Data Soal, Gambar &amp;amp; Kunci (SoalDAO)" vertex="1">
                     <mxGeometry height="50" width="160" x="615" y="315" as="geometry"/>
                 </mxCell>
-                <mxCell id="u_act3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Tampilkan Lembar Soal&lt;br&gt;&amp;amp; Mulai Timer Ujian" vertex="1">
+                <mxCell id="u_act3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Tampilkan Lembar Soal, Gambar&lt;br&gt;&amp;amp; Mulai Timer Ujian" vertex="1">
                     <mxGeometry height="50" width="160" x="345" y="520" as="geometry"/>
                 </mxCell>
                 <mxCell id="u_act4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Membaca Soal &amp;amp;&lt;br&gt;Memilih Opsi Jawaban" vertex="1">
@@ -525,19 +525,19 @@
                 <mxCell id="b_act_add2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Tampilkan Form Modal&lt;br&gt;Input Butir Soal" vertex="1">
                     <mxGeometry height="50" width="160" x="345" y="390" as="geometry"/>
                 </mxCell>
-                <mxCell id="b_act_add3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Input Teks Soal, Opsi A-E, Kunci,&lt;br&gt;&amp;amp; Bobot &amp;amp; Klik &#39;Simpan&#39;" vertex="1">
+                <mxCell id="b_act_add3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Input Teks/Upload Gambar Soal,&lt;br&gt;Opsi, Kunci &amp;amp; Bobot lalu Simpan" vertex="1">
                     <mxGeometry height="50" width="160" x="75" y="480" as="geometry"/>
                 </mxCell>
-                <mxCell id="b_act_add4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Validasi Kelengkapan Soal&lt;br&gt;&amp;amp; Kunci Jawaban" vertex="1">
+                <mxCell id="b_act_add4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Validasi Kelengkapan Soal,&lt;br&gt;Format Gambar &amp;amp; Kunci" vertex="1">
                     <mxGeometry height="50" width="160" x="345" y="470" as="geometry"/>
                 </mxCell>
                 <mxCell id="b_dec_add" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#FBC02D;fontSize=11;fontStyle=1;" value="Data Soal&lt;br&gt;Valid?" vertex="1">
                     <mxGeometry height="55" width="120" x="365" y="550" as="geometry"/>
                 </mxCell>
-                <mxCell id="b_err_add" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFEBEE;strokeColor=#E53935;fontSize=10;fontColor=#B71C1C;" value="Tampilkan Pesan Error:&lt;br&gt;Soal &amp;amp; Kunci Wajib Diisi" vertex="1">
+                <mxCell id="b_err_add" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFEBEE;strokeColor=#E53935;fontSize=10;fontColor=#B71C1C;" value="Tampilkan Pesan Error:&lt;br&gt;Soal, Gambar, atau Kunci Invalid" vertex="1">
                     <mxGeometry height="45" width="160" x="345" y="625" as="geometry"/>
                 </mxCell>
-                <mxCell id="b_act_db_add" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Query INSERT INTO soal&lt;br&gt;(pertanyaan, opsi, kunci, bobot)" vertex="1">
+                <mxCell id="b_act_db_add" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Simpan Gambar &amp;amp; INSERT INTO&lt;br&gt;soal (pertanyaan, gambar, ...)" vertex="1">
                     <mxGeometry height="50" width="160" x="615" y="552" as="geometry"/>
                 </mxCell>
                 <mxCell id="b_act_edt1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Pilih Soal &amp;amp; Klik&lt;br&gt;Tombol &#39;Edit&#39;" vertex="1">
@@ -546,10 +546,10 @@
                 <mxCell id="b_act_edt2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Tampilkan Form Edit&lt;br&gt;dengan Data Soal Terpilih" vertex="1">
                     <mxGeometry height="50" width="160" x="345" y="695" as="geometry"/>
                 </mxCell>
-                <mxCell id="b_act_edt3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Ubah Redaksi Soal / Kunci&lt;br&gt;lalu Klik &#39;Update&#39;" vertex="1">
+                <mxCell id="b_act_edt3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Ubah Redaksi, Gambar Soal/Opsi&lt;br&gt;atau Kunci lalu Klik &#39;Update&#39;" vertex="1">
                     <mxGeometry height="50" width="160" x="75" y="775" as="geometry"/>
                 </mxCell>
-                <mxCell id="b_act_edt4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Validasi Perubahan Soal" vertex="1">
+                <mxCell id="b_act_edt4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Validasi Perubahan Soal &amp;amp; Gambar" vertex="1">
                     <mxGeometry height="50" width="160" x="345" y="775" as="geometry"/>
                 </mxCell>
                 <mxCell id="b_dec_edt" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#FBC02D;fontSize=11;fontStyle=1;" value="Perubahan&lt;br&gt;Valid?" vertex="1">
@@ -558,7 +558,7 @@
                 <mxCell id="b_err_edt" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFEBEE;strokeColor=#E53935;fontSize=10;fontColor=#B71C1C;" value="Tampilkan Pesan Error:&lt;br&gt;Perubahan Tidak Lengkap" vertex="1">
                     <mxGeometry height="45" width="160" x="345" y="930" as="geometry"/>
                 </mxCell>
-                <mxCell id="b_act_db_edt" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Query UPDATE soal&lt;br&gt;SET ... WHERE id_soal" vertex="1">
+                <mxCell id="b_act_db_edt" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Update Gambar &amp;amp; Query UPDATE&lt;br&gt;soal SET ... WHERE id_soal" vertex="1">
                     <mxGeometry height="50" width="160" x="615" y="857" as="geometry"/>
                 </mxCell>
                 <mxCell id="b_act_del1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Pilih Soal &amp;amp; Klik&lt;br&gt;Tombol &#39;Hapus&#39;" vertex="1">
@@ -570,7 +570,7 @@
                 <mxCell id="b_dec_del" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#FBC02D;fontSize=11;fontStyle=1;" value="Konfirmasi&lt;br&gt;Hapus?" vertex="1">
                     <mxGeometry height="55" width="120" x="95" y="1065" as="geometry"/>
                 </mxCell>
-                <mxCell id="b_act_db_del" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Query DELETE FROM soal&lt;br&gt;WHERE id_soal" vertex="1">
+                <mxCell id="b_act_db_del" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;" value="Query DELETE FROM soal &amp;amp;&lt;br&gt;Hapus Gambar Terkait" vertex="1">
                     <mxGeometry height="50" width="160" x="615" y="1067" as="geometry"/>
                 </mxCell>
                 <mxCell id="b_act_refresh" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#E8F5E9;strokeColor=#388E3C;fontSize=11;fontStyle=1;fontColor=#1B5E20;" value="Tampilkan Notifikasi Sukses&lt;br&gt;&amp;amp; Refresh Tabel Soal" vertex="1">

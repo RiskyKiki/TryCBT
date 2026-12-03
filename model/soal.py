@@ -17,6 +17,11 @@ class Soal:
     bobot: float = 1.0
     pembahasan: Optional[str] = None
     opsi_jawaban: list[OpsiJawaban] = field(default_factory=list)
+    gambar_soal: Optional[str] = None
+
+    def has_gambar(self) -> bool:
+        """Mengembalikan True jika butir soal memiliki gambar."""
+        return bool(self.gambar_soal and self.gambar_soal.strip())
 
     def tambah_opsi(self, opsi: OpsiJawaban) -> None:
         """Menambahkan satu opsi jawaban ke daftar opsi soal."""
