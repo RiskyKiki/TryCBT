@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Tidak Ditemukan (404) — CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex items-center justify-center p-6">
+  <main class="w-full max-w-lg bg-surface border border-border-subtle rounded-md shadow-sm p-8 flex flex-col gap-5 text-center">
+    <div class="w-14 h-14 mx-auto rounded-md bg-doubt-tint text-on-doubt-tint flex items-center justify-center">
+      <i data-lucide="file-search" class="w-7 h-7" aria-hidden="true"></i>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <span class="font-label text-label-sm text-on-doubt-tint uppercase tracking-wider">HTTP 404 • Data Tidak Ditemukan</span>
+      <h1 class="font-headline text-headline-md text-on-surface">Halaman atau Data Tidak Ditemukan</h1>
+      <p class="font-body text-body-md text-on-surface-muted">
+        {{ error_message or 'Data yang Anda cari tidak tersedia atau telah dihapus.' }}
+      </p>
+    </div>
+    <div class="flex justify-center pt-2">
+      <a href="{{ home_url or url_for('web.index') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-md transition-colors duration-state-change">
+        <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Kembali ke Dashboard</span>
+      </a>
+    </div>
+  </main>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</body></html>

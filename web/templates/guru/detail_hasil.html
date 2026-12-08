@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rincian Jawaban Siswa — Panel Guru CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex">
+
+  {% with active_menu='rekap_nilai' %}{% include 'guru/_sidebar.html' %}{% endwith %}
+
+  <main class="flex-1 p-6 flex flex-col gap-5 min-w-0">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label text-label-md text-on-surface-muted">
+      <a href="{{ url_for('web.guru_rekap_nilai') }}" class="hover:text-primary">Rekap Nilai &amp; PDF</a>
+      <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
+      <span class="text-on-surface">Detail Jawaban: {{ siswa.nama }}</span>
+    </nav>
+
+    <section class="bg-surface border border-border-subtle rounded-md p-6 shadow-sm flex flex-wrap items-center justify-between gap-6">
+      <div class="flex flex-col gap-1">
+        <span class="px-2.5 py-0.5 self-start rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">
+          {{ mapel.nama_mapel if mapel else 'Mapel' }} • {{ jadwal.nama_ujian if jadwal else '' }}
+        </span>
+        <h1 class="font-headline text-headline-md text-on-surface mt-1">{{ siswa.nama }}</h1>
+        <p class="font-body text-body-sm text-on-surface-muted tabular-nums">
+          NIS: {{ siswa.nis }} • Kelas: {{ siswa.kelas }} • Selesai:
+          {{ hasil.waktu_selesai.strftime('%d %b %Y, %H:%M') if hasil.waktu_selesai else '-' }}
+        </p>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="text-right">
+          <span class="block font-label text-label-sm text-on-surface-muted">Nilai Akhir</span>
+          <span class="font-headline text-headline-lg text-primary tabular-nums">{{ '%.2f'|format(hasil.nilai_akhir) }}</span>
+        </div>
+        {% if hasil.status_kelulusan == 'LULUS' %}
+          <span class="px-4 py-2 rounded bg-answered-tint text-on-answered-tint font-label text-label-md">LULUS ({{ hasil.total_benar }} Benar / {{ hasil.total_salah }} Salah)</span>
+        {% else %}
+          <span class="px-4 py-2 rounded bg-warning-tint text-on-warning-tint font-label text-label-md">TIDAK LULUS ({{ hasil.total_benar }} Benar / {{ hasil.total_salah }} Salah)</span>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-3">
+      {% for item in rincian_jawaban %}
+        {% set img_soal = media_url(item.gambar_soal) %}
+        <article class="bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded bg-primary-tint text-on-primary-tint font-headline text-label-sm tabular-nums">No. {{ loop.index }}</span>
+              <span class="px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm">{{ item.jenis_soal }}</span>
+              {% if item.is_benar %}
+                <span class="px-2.5 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">Benar (+{{ '%.1f'|format(item.skor_diperoleh) }})</span>
+              {% else %}
+                <span class="px-2.5 py-0.5 rounded bg-warning-tint text-on-warning-tint font-label text-label-sm">Salah (0.0)</span>
+              {% endif %}
+            </div>
+            <span class="font-label text-label-sm text-on-surface-muted">
+              Jawaban Siswa: <strong class="text-on-surface">{{ item.jawaban_siswa }}</strong>
+            </span>
+          </div>
+
+          {% if img_soal %}
+            <div class="bg-background-main border border-border-subtle rounded p-2 inline-flex max-w-sm">
+              <img src="{{ img_soal }}" alt="Gambar Soal No. {{ loop.index }}" class="max-h-40 object-contain rounded">
+            </div>
+          {% endif %}
+
+          <p class="font-body text-body-md text-on-surface whitespace-pre-line">{{ item.pertanyaan }}</p>
+        </article>
+      {% endfor %}
+    </section>
+
+    <div>
+      <a href="{{ url_for('web.guru_rekap_nilai') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-surface border border-border-subtle text-on-surface hover:bg-status-unanswered font-label text-label-sm">
+        <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Kembali ke Rekap Nilai</span>
+      </a>
+    </div>
+  </main>
+
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+</body></html>

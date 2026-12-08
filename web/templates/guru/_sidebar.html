@@ -1,0 +1,48 @@
+<aside class="w-[240px] shrink-0 bg-surface border-r border-border-subtle flex flex-col justify-between p-4 min-h-screen">
+  <div class="flex flex-col gap-6">
+    <div class="flex items-center gap-3 pb-4 border-b border-border-subtle">
+      <div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center shrink-0">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="3" y="5" width="10" height="18" rx="2.5" fill="#FFFFFF"></rect>
+          <rect x="15" y="5" width="10" height="18" rx="2.5" fill="#C7D2FE"></rect>
+          <path d="M6 10H10M6 14H10M18 10H22M18 14H22" stroke="#2563EB" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <div>
+        <span class="font-headline text-label-lg text-on-surface block leading-tight">CBT SD Modern</span>
+        <span class="font-body text-body-sm text-primary font-semibold">Paramadina Kediri</span>
+      </div>
+    </div>
+
+    <nav aria-label="Menu Panel Guru" class="flex flex-col gap-1.5">
+      <a href="{{ url_for('web.guru_bank_soal') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded {{ 'bg-primary text-on-primary shadow-sm' if active_menu == 'bank_soal' else 'text-on-surface-muted hover:bg-background-main hover:text-on-surface' }} font-label text-label-md transition-colors duration-state-change">
+        <i data-lucide="folder-kanban" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+        <span>Ringkasan Bank Soal</span>
+      </a>
+      <a href="{{ url_for('web.guru_daftar_soal') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded {{ 'bg-primary text-on-primary shadow-sm' if active_menu == 'daftar_soal' else 'text-on-surface-muted hover:bg-background-main hover:text-on-surface' }} font-label text-label-md transition-colors duration-state-change">
+        <i data-lucide="list-checks" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+        <span>Daftar Butir Soal</span>
+      </a>
+      <a href="{{ url_for('web.guru_rekap_nilai') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded {{ 'bg-primary text-on-primary shadow-sm' if active_menu == 'rekap_nilai' else 'text-on-surface-muted hover:bg-background-main hover:text-on-surface' }} font-label text-label-md transition-colors duration-state-change">
+        <i data-lucide="bar-chart-3" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+        <span>Rekap Nilai &amp; PDF</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="pt-4 border-t border-border-subtle flex flex-col gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full bg-secondary-tint text-on-secondary-tint flex items-center justify-center font-headline text-label-sm shrink-0">
+        {{ get_initials(user.nama) }}
+      </div>
+      <div class="min-w-0">
+        <p class="font-label text-label-md text-on-surface truncate">{{ user.nama }}</p>
+        <p class="font-body text-body-sm text-on-surface-muted truncate">Guru • NIP {{ user.nip or user.username }}</p>
+      </div>
+    </div>
+    <a href="{{ url_for('web.logout') }}" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted hover:text-on-warning-tint hover:bg-warning-tint font-label text-label-sm transition-colors duration-state-change">
+      <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+      <span>Keluar Panel</span>
+    </a>
+  </div>
+</aside>

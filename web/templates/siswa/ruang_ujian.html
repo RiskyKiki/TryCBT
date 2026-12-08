@@ -1,0 +1,693 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ jadwal.nama_ujian }} — Ruang Ujian CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Header Ujian Sticky -->
+  <header class="sticky top-0 z-30 bg-surface border-b border-border-subtle px-6 py-3 shadow-sm">
+    <div class="max-w-[1392px] mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="3" y="5" width="10" height="18" rx="2.5" fill="#FFFFFF"></rect>
+            <rect x="15" y="5" width="10" height="18" rx="2.5" fill="#C7D2FE"></rect>
+            <path d="M6 10H10M6 14H10M18 10H22M18 14H22" stroke="#2563EB" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="font-headline text-title-md text-on-surface block">CBT SD Modern Paramadina Kediri</span>
+          <span class="font-body text-body-sm text-primary font-semibold">
+            {{ jadwal.nama_ujian }} ({{ mapel.nama_mapel }}) • {{ user.nama }}{% if user.kelas %} ({{ user.kelas }}){% endif %}
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Indikator Simpan Draf Lokal -->
+        <div id="autosave-indicator" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">
+          <i data-lucide="cloud-check" class="w-4 h-4" aria-hidden="true"></i>
+          <span id="autosave-text">Draf siap disimpan otomatis</span>
+        </div>
+
+        <!-- Pengatur Ukuran Font Interaktif -->
+        <div class="inline-flex items-center gap-1 bg-background-main border border-border-subtle rounded p-1" role="group" aria-label="Pengatur Ukuran Font Soal">
+          <span class="px-2 font-label text-label-sm text-on-surface-muted hidden md:inline">Ukuran Teks:</span>
+          <button type="button" data-font-size="15px" class="font-btn px-2.5 py-1 rounded font-label text-label-sm text-on-surface hover:bg-surface">A-</button>
+          <button type="button" data-font-size="17px" class="font-btn px-2.5 py-1 rounded font-label text-label-sm bg-primary text-on-primary">A</button>
+          <button type="button" data-font-size="20px" class="font-btn px-2.5 py-1 rounded font-label text-label-sm text-on-surface hover:bg-surface">A+</button>
+        </div>
+
+        <!-- Timer Hitung Mundur -->
+        <div id="exam-timer-box" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary-tint text-on-primary-tint border border-border-subtle font-headline text-title-md tabular-nums">
+          <i data-lucide="clock" class="w-5 h-5 text-primary" aria-hidden="true"></i>
+          <span id="exam-timer">--:--</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="max-w-[1392px] w-full mx-auto px-6 pt-4 flex flex-col gap-2">
+        {% for category, message in messages %}
+          <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+            <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+            <p class="font-body text-body-md">{{ message }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <form id="exam-form" method="post" action="{{ url_for('web.siswa_submit_ujian', id_jadwal=jadwal.id_jadwal) }}" class="flex-1 flex flex-col">
+    <!-- Workspace Utama -->
+    <main class="flex-1 max-w-[1392px] w-full mx-auto px-6 py-6 pb-28 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Area Konten Soal -->
+      <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-5">
+        {% for soal in daftar_soal %}
+          {% set idx = loop.index0 %}
+          {% set img_soal = media_url(soal.gambar_soal) %}
+          <article class="question-panel bg-surface border border-border-subtle rounded-md p-6 lg:p-8 shadow-sm {{ 'flex' if loop.first else 'hidden' }} flex-col gap-6" data-qindex="{{ idx }}" data-qid="{{ soal.id_soal }}" data-qtype="{{ soal.jenis_soal }}">
+
+            <!-- Header Nomor & Tipe Soal -->
+            <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border-subtle">
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="px-3.5 py-1.5 rounded bg-primary text-on-primary font-headline text-title-md tabular-nums">
+                  Soal No. {{ loop.index }}
+                </span>
+
+                {% if soal.jenis_soal == 'PG_KOMPLEKS' %}
+                  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-pg-complex-tint text-on-pg-complex-tint font-label text-label-md">
+                    <i data-lucide="check-square" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>PG Kompleks • Pilih Lebih dari 1 Jawaban</span>
+                  </span>
+                {% elif soal.jenis_soal == 'BENAR_SALAH' %}
+                  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-true-false-tint text-on-true-false-tint font-label text-label-md">
+                    <i data-lucide="scale" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>Benar / Salah • Pilih 1 Jawaban</span>
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-primary-tint text-on-primary-tint font-label text-label-md">
+                    <i data-lucide="circle-dot" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>Pilihan Ganda • Pilih 1 Jawaban</span>
+                  </span>
+                {% endif %}
+              </div>
+
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm tabular-nums">
+                <i data-lucide="award" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Bobot: {{ '%.0f'|format(soal.bobot) }} Poin</span>
+              </span>
+            </header>
+
+            <!-- Gambar Soal (Jika Ada) -->
+            {% if img_soal %}
+              <figure class="bg-background-main border border-border-subtle rounded-md p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-muted">
+                    <i data-lucide="image" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+                    <span>Gambar Soal No. {{ loop.index }} — Klik gambar untuk memperbesar</span>
+                  </span>
+                  <button type="button" class="zoom-trigger-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface border border-border-subtle text-on-surface hover:border-primary hover:text-primary font-label text-label-sm transition-colors duration-state-change">
+                    <i data-lucide="zoom-in" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>Perbesar Gambar</span>
+                  </button>
+                </div>
+                <div class="bg-surface border border-border-subtle rounded overflow-hidden flex items-center justify-center p-2">
+                  <img src="{{ img_soal }}" alt="Gambar Soal No. {{ loop.index }}" class="zoomable-img cursor-zoom-in max-w-full max-h-80 object-contain rounded">
+                </div>
+              </figure>
+            {% endif %}
+
+            <!-- Teks Pertanyaan -->
+            {% if soal.pertanyaan %}
+              <div class="flex flex-col gap-1.5">
+                <p class="scalable-text font-body text-body-lg font-medium text-on-surface whitespace-pre-line">{{ soal.pertanyaan }}</p>
+              </div>
+            {% endif %}
+
+            <!-- Daftar Opsi Jawaban -->
+            {% if soal.jenis_soal == 'PG_KOMPLEKS' %}
+              <div class="inline-flex self-start items-center gap-2 px-3.5 py-1.5 rounded bg-pg-complex-tint text-on-pg-complex-tint font-label text-label-sm">
+                <i data-lucide="info" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Centang semua pilihan jawaban yang benar.</span>
+              </div>
+              <div class="grid grid-cols-1 gap-3.5">
+                {% for opsi in soal.opsi_jawaban %}
+                  {% set img_opsi = media_url(opsi.gambar_opsi) %}
+                  <label class="pgk-option cursor-pointer bg-surface border-2 border-border-subtle hover:border-pg-complex rounded-md p-4 flex items-center gap-4 transition-colors duration-state-change">
+                    <input type="checkbox" name="jawaban_{{ soal.id_soal }}" value="{{ opsi.label_opsi }}" class="answer-input w-5 h-5 rounded-sm text-pg-complex border-border-subtle focus:ring-pg-complex shrink-0" data-qid="{{ soal.id_soal }}">
+                    {% if img_opsi %}
+                      <img src="{{ img_opsi }}" alt="Gambar opsi {{ opsi.label_opsi }}" class="zoomable-img w-16 h-16 rounded object-cover border border-border-subtle shrink-0 bg-surface cursor-zoom-in">
+                    {% endif %}
+                    <div class="flex-1 flex items-baseline gap-2.5">
+                      <span class="font-headline text-title-md text-on-surface shrink-0">{{ opsi.label_opsi }}.</span>
+                      <span class="scalable-text font-body text-body-lg text-on-surface">{{ opsi.teks_opsi }}</span>
+                    </div>
+                  </label>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="grid grid-cols-1 {{ 'md:grid-cols-2' if soal.opsi_jawaban|length >= 4 else '' }} gap-4" role="radiogroup" aria-label="Pilihan Jawaban Soal {{ loop.index }}">
+                {% for opsi in soal.opsi_jawaban %}
+                  {% set img_opsi = media_url(opsi.gambar_opsi) %}
+                  <label class="pg-option cursor-pointer bg-surface border-2 border-border-subtle hover:border-primary rounded-md p-4 flex items-center gap-4 transition-colors duration-state-change">
+                    <input type="radio" name="jawaban_{{ soal.id_soal }}" value="{{ opsi.label_opsi }}" class="answer-input w-5 h-5 text-primary border-border-subtle focus:ring-primary shrink-0" data-qid="{{ soal.id_soal }}">
+                    {% if img_opsi %}
+                      <img src="{{ img_opsi }}" alt="Gambar opsi {{ opsi.label_opsi }}" class="zoomable-img w-16 h-16 rounded object-cover border border-border-subtle shrink-0 bg-surface cursor-zoom-in">
+                    {% endif %}
+                    <div class="flex-1 flex items-baseline gap-2.5">
+                      <span class="font-headline text-title-md text-on-surface shrink-0">{{ opsi.label_opsi }}.</span>
+                      <span class="scalable-text font-body text-body-lg text-on-surface">{{ opsi.teks_opsi }}</span>
+                    </div>
+                  </label>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+          </article>
+        {% endfor %}
+      </section>
+
+      <!-- Sidebar Navigasi Nomor Soal -->
+      <aside class="lg:col-span-4 xl:col-span-3 bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-5 sticky top-24">
+        <div class="flex items-center justify-between gap-2 border-b border-border-subtle pb-3">
+          <h2 class="font-headline text-title-md text-on-surface whitespace-nowrap">Navigasi Nomor Soal</h2>
+          <span class="font-label text-label-sm text-primary tabular-nums whitespace-nowrap">{{ daftar_soal|length }} Soal</span>
+        </div>
+
+        <div id="question-grid" class="grid grid-cols-5 gap-2.5">
+          {% for soal in daftar_soal %}
+            <button type="button" data-qindex="{{ loop.index0 }}" data-qid="{{ soal.id_soal }}" class="qnum-btn h-11 rounded bg-status-unanswered text-on-status-unanswered border border-border-subtle font-headline text-label-lg tabular-nums transition-colors duration-state-change">
+              {{ loop.index }}
+            </button>
+          {% endfor %}
+        </div>
+
+        <!-- Legenda Status Soal -->
+        <div class="bg-background-main border border-border-subtle rounded-md p-3.5 grid grid-cols-2 gap-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-sm bg-status-answered shrink-0"></span>
+            <span class="font-label text-label-sm text-on-surface">Dijawab (<span id="count-answered">0</span>)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-sm bg-status-doubt shrink-0"></span>
+            <span class="font-label text-label-sm text-on-surface">Ragu (<span id="count-doubt">0</span>)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-sm bg-primary shrink-0"></span>
+            <span class="font-label text-label-sm text-on-surface">Soal Aktif</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-sm bg-status-unanswered border border-border-subtle shrink-0"></span>
+            <span class="font-label text-label-sm text-on-surface">Belum (<span id="count-unanswered">{{ daftar_soal|length }}</span>)</span>
+          </div>
+        </div>
+
+        <button type="button" id="sidebar-finish-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded bg-status-answered text-on-status-answered font-label text-label-lg shadow-sm hover:opacity-90 transition-opacity duration-state-change">
+          <i data-lucide="check-circle-2" class="w-5 h-5" aria-hidden="true"></i>
+          <span>Selesai Ujian</span>
+        </button>
+      </aside>
+
+    </main>
+
+    <!-- Bottom Action Bar Fixed -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-border-subtle px-6 py-3.5 shadow-sm">
+      <div class="max-w-[1392px] mx-auto flex items-center justify-between gap-3">
+        <button type="button" id="prev-btn" class="inline-flex items-center gap-2 px-5 py-3 rounded bg-surface border border-border-subtle text-on-surface hover:bg-status-unanswered font-label text-label-lg transition-colors duration-state-change disabled:opacity-50 disabled:cursor-not-allowed">
+          <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+          <span>Sebelumnya</span>
+        </button>
+
+        <label class="inline-flex items-center gap-2.5 px-5 py-3 rounded bg-doubt-tint border border-status-doubt text-on-doubt-tint cursor-pointer font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change">
+          <input id="doubt-checkbox" type="checkbox" class="w-5 h-5 rounded-sm text-status-doubt border-status-doubt focus:ring-status-doubt">
+          <span>Ragu-Ragu</span>
+        </label>
+
+        <div class="flex items-center gap-3">
+          <button type="button" id="next-btn" class="inline-flex items-center gap-2 px-6 py-3 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-lg shadow-sm transition-colors duration-state-change">
+            <span>Soal Berikutnya</span>
+            <i data-lucide="arrow-right" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="finish-btn" class="hidden inline-flex items-center gap-2 px-6 py-3 rounded bg-status-answered text-on-status-answered hover:opacity-90 font-label text-label-lg shadow-sm transition-opacity duration-state-change">
+            <i data-lucide="check-circle-2" class="w-5 h-5" aria-hidden="true"></i>
+            <span>Selesai Ujian</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Modal Konfirmasi Selesai Ujian -->
+    <div id="confirm-finish-modal" class="hidden fixed inset-0 z-50 bg-on-surface/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <section class="bg-surface border border-border-subtle rounded-md shadow-xl max-w-2xl w-full p-6 sm:p-8 flex flex-col gap-6">
+        <header class="flex items-start justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-md bg-primary-tint text-primary flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-7 h-7" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h2 id="confirm-modal-title" class="font-headline text-headline-md text-on-surface">Konfirmasi Selesai Ujian</h2>
+              <p class="font-body text-body-md text-on-surface-muted">{{ jadwal.nama_ujian }} • {{ user.nama }}</p>
+            </div>
+          </div>
+          <button type="button" id="close-confirm-modal" aria-label="Tutup modal" class="p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-status-unanswered">
+            <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div class="bg-answered-tint border border-status-answered rounded-md p-4 text-center flex flex-col items-center gap-1">
+            <span id="modal-answered-count" class="font-headline text-display-lg-mobile text-on-answered-tint tabular-nums">0</span>
+            <span class="font-label text-label-md text-on-answered-tint">Sudah Dijawab</span>
+          </div>
+          <div class="bg-doubt-tint border border-status-doubt rounded-md p-4 text-center flex flex-col items-center gap-1">
+            <span id="modal-doubt-count" class="font-headline text-display-lg-mobile text-on-doubt-tint tabular-nums">0</span>
+            <span class="font-label text-label-md text-on-doubt-tint">Ragu-Ragu</span>
+          </div>
+          <div class="bg-status-unanswered border border-border-subtle rounded-md p-4 text-center flex flex-col items-center gap-1">
+            <span id="modal-unanswered-count" class="font-headline text-display-lg-mobile text-on-status-unanswered tabular-nums">{{ daftar_soal|length }}</span>
+            <span class="font-label text-label-md text-on-status-unanswered">Belum Dijawab</span>
+          </div>
+        </div>
+
+        <div id="modal-warning-box" class="bg-doubt-tint border border-status-doubt rounded-md p-4 flex items-start gap-3">
+          <i data-lucide="alert-triangle" class="w-6 h-6 text-on-doubt-tint shrink-0 mt-0.5" aria-hidden="true"></i>
+          <div class="flex flex-col gap-0.5">
+            <p id="modal-warning-title" class="font-title text-title-md text-on-doubt-tint">Periksa Kembali Jawaban Anda</p>
+            <p id="modal-warning-text" class="font-body text-body-md text-on-doubt-tint"></p>
+          </div>
+        </div>
+
+        <label class="bg-background-main border-2 border-border-subtle hover:border-primary rounded-md p-4 flex items-start gap-3.5 cursor-pointer transition-colors duration-state-change">
+          <input id="double-check-checkbox" type="checkbox" class="w-6 h-6 mt-0.5 rounded-sm text-primary border-border-subtle focus:ring-primary shrink-0">
+          <span class="font-title text-title-md text-on-surface">
+            Saya sudah memeriksa kembali seluruh jawaban saya dan yakin ingin mengakhiri ujian ini.
+          </span>
+        </label>
+
+        <footer class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-border-subtle">
+          <button type="button" id="cancel-confirm-modal" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-surface border border-border-subtle text-on-surface hover:bg-status-unanswered font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+            <span>Kembali Periksa Soal</span>
+          </button>
+
+          <button id="submit-exam-btn" type="submit" disabled class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-status-unanswered border border-border-subtle text-on-status-unanswered cursor-not-allowed font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="send" class="w-5 h-5" aria-hidden="true"></i>
+            <span>Kumpulkan &amp; Lihat Nilai</span>
+          </button>
+        </footer>
+      </section>
+    </div>
+  </form>
+
+  <!-- Modal Lightbox Perbesar Gambar Soal -->
+  <div id="image-zoom-modal" class="hidden fixed inset-0 z-50 bg-preview-bar/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="zoom-modal-caption">
+    <div class="bg-surface border border-border-subtle rounded-lg shadow-xl max-w-4xl w-full overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 border-b border-border-subtle flex items-center justify-between gap-4">
+        <span class="font-headline text-title-md text-on-surface flex items-center gap-2">
+          <i data-lucide="zoom-in" class="w-5 h-5 text-primary" aria-hidden="true"></i>
+          <span>Pratinjau Gambar</span>
+        </span>
+        <button type="button" id="close-zoom-modal" aria-label="Tutup pratinjau gambar" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-status-unanswered hover:bg-border-subtle text-on-surface font-label text-label-sm transition-colors duration-state-change">
+          <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Tutup</span>
+        </button>
+      </div>
+      <div class="p-4 bg-background-main flex items-center justify-center max-h-[75vh] overflow-auto">
+        <img id="zoom-modal-img" src="" alt="" class="max-w-full max-h-[68vh] object-contain rounded border border-border-subtle bg-surface">
+      </div>
+      <p id="zoom-modal-caption" class="px-5 py-3 border-t border-border-subtle font-body text-body-sm text-on-surface-muted text-center"></p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      const storageKey = 'trycbt_exam_{{ user.id_user }}_{{ jadwal.id_jadwal }}';
+      const examForm = document.getElementById('exam-form');
+      const panels = Array.from(document.querySelectorAll('.question-panel'));
+      const qnumBtns = Array.from(document.querySelectorAll('.qnum-btn'));
+      const totalQuestions = panels.length;
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const finishBtn = document.getElementById('finish-btn');
+      const sidebarFinishBtn = document.getElementById('sidebar-finish-btn');
+      const doubtCheckbox = document.getElementById('doubt-checkbox');
+      const autosaveText = document.getElementById('autosave-text');
+
+      let currentIndex = 0;
+      const doubtSet = new Set();
+
+      // Font size adjuster
+      const fontBtns = document.querySelectorAll('.font-btn');
+      const scalableTexts = document.querySelectorAll('.scalable-text');
+      fontBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const size = btn.dataset.fontSize;
+          scalableTexts.forEach((el) => { el.style.fontSize = size; });
+          fontBtns.forEach((b) => {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('text-on-surface');
+          });
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('text-on-surface');
+        });
+      });
+
+      // Lightbox perbesar gambar
+      const zoomModal = document.getElementById('image-zoom-modal');
+      const zoomImg = document.getElementById('zoom-modal-img');
+      const zoomCaption = document.getElementById('zoom-modal-caption');
+      const closeZoomBtn = document.getElementById('close-zoom-modal');
+
+      function openZoomModal(imgEl) {
+        if (!imgEl) return;
+        zoomImg.src = imgEl.src;
+        zoomImg.alt = imgEl.alt || 'Pratinjau gambar';
+        zoomCaption.textContent = imgEl.alt || '';
+        zoomModal.classList.remove('hidden');
+      }
+
+      function closeZoomModal() {
+        zoomModal.classList.add('hidden');
+        zoomImg.src = '';
+      }
+
+      document.querySelectorAll('.zoomable-img').forEach((img) => {
+        img.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openZoomModal(img);
+        });
+      });
+      document.querySelectorAll('.zoom-trigger-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const figure = btn.closest('figure');
+          const img = figure ? figure.querySelector('img') : null;
+          openZoomModal(img);
+        });
+      });
+      closeZoomBtn.addEventListener('click', closeZoomModal);
+      zoomModal.addEventListener('click', (e) => {
+        if (e.target === zoomModal) closeZoomModal();
+      });
+
+      function isQuestionAnswered(panel) {
+        return Array.from(panel.querySelectorAll('.answer-input')).some((inp) => inp.checked);
+      }
+
+      function syncOptionHighlights() {
+        document.querySelectorAll('.pg-option').forEach((label) => {
+          const input = label.querySelector('input[type="radio"]');
+          if (input && input.checked) {
+            label.classList.add('border-primary', 'bg-primary-tint');
+            label.classList.remove('border-border-subtle', 'bg-surface');
+          } else {
+            label.classList.remove('border-primary', 'bg-primary-tint');
+            label.classList.add('border-border-subtle', 'bg-surface');
+          }
+        });
+        document.querySelectorAll('.pgk-option').forEach((label) => {
+          const input = label.querySelector('input[type="checkbox"]');
+          if (input && input.checked) {
+            label.classList.add('bg-pg-complex-tint', 'border-pg-complex');
+            label.classList.remove('bg-surface', 'border-border-subtle');
+          } else {
+            label.classList.remove('bg-pg-complex-tint', 'border-pg-complex');
+            label.classList.add('bg-surface', 'border-border-subtle');
+          }
+        });
+      }
+
+      function updateNavAndCounts() {
+        let answeredCount = 0;
+        let doubtCount = 0;
+        let unansweredCount = 0;
+
+        panels.forEach((panel, idx) => {
+          const btn = qnumBtns[idx];
+          const answered = isQuestionAnswered(panel);
+          const isDoubt = doubtSet.has(idx);
+
+          if (isDoubt) doubtCount += 1;
+          else if (answered) answeredCount += 1;
+          else unansweredCount += 1;
+
+          btn.className = 'qnum-btn h-11 rounded font-headline text-label-lg tabular-nums transition-colors duration-state-change';
+          if (idx === currentIndex) {
+            btn.classList.add('bg-primary', 'text-on-primary', 'ring-2', 'ring-primary', 'ring-offset-2');
+          } else if (isDoubt) {
+            btn.classList.add('bg-status-doubt', 'text-on-status-doubt');
+          } else if (answered) {
+            btn.classList.add('bg-status-answered', 'text-on-status-answered');
+          } else {
+            btn.classList.add('bg-status-unanswered', 'text-on-status-unanswered', 'border', 'border-border-subtle');
+          }
+        });
+
+        document.getElementById('count-answered').textContent = String(answeredCount);
+        document.getElementById('count-doubt').textContent = String(doubtCount);
+        document.getElementById('count-unanswered').textContent = String(unansweredCount);
+      }
+
+      function saveDraft() {
+        try {
+          const answers = {};
+          panels.forEach((panel) => {
+            const qid = panel.dataset.qid;
+            const checked = Array.from(panel.querySelectorAll('.answer-input'))
+              .filter((inp) => inp.checked)
+              .map((inp) => inp.value);
+            if (checked.length > 0) {
+              answers[qid] = checked;
+            }
+          });
+          sessionStorage.setItem(storageKey, JSON.stringify({
+            answers,
+            doubt: Array.from(doubtSet),
+            current: currentIndex,
+          }));
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ss = String(now.getSeconds()).padStart(2, '0');
+          autosaveText.textContent = `Draf tersimpan • ${hh}:${mm}:${ss}`;
+        } catch (err) {
+          // Abaikan jika sessionStorage tidak tersedia
+        }
+      }
+
+      function restoreDraft() {
+        try {
+          const raw = sessionStorage.getItem(storageKey);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.answers) {
+            panels.forEach((panel) => {
+              const vals = parsed.answers[panel.dataset.qid];
+              if (!Array.isArray(vals)) return;
+              panel.querySelectorAll('.answer-input').forEach((inp) => {
+                inp.checked = vals.includes(inp.value);
+              });
+            });
+          }
+          if (parsed && Array.isArray(parsed.doubt)) {
+            parsed.doubt.forEach((idx) => {
+              if (Number.isInteger(idx) && idx >= 0 && idx < totalQuestions) {
+                doubtSet.add(idx);
+              }
+            });
+          }
+          if (parsed && Number.isInteger(parsed.current) && parsed.current >= 0 && parsed.current < totalQuestions) {
+            currentIndex = parsed.current;
+          }
+        } catch (err) {
+          // Abaikan draf rusak
+        }
+      }
+
+      function showQuestion(index) {
+        if (index < 0 || index >= totalQuestions) return;
+        currentIndex = index;
+        panels.forEach((panel, idx) => {
+          if (idx === currentIndex) {
+            panel.classList.remove('hidden');
+            panel.classList.add('flex');
+          } else {
+            panel.classList.add('hidden');
+            panel.classList.remove('flex');
+          }
+        });
+        doubtCheckbox.checked = doubtSet.has(currentIndex);
+        prevBtn.disabled = currentIndex === 0;
+        if (currentIndex === totalQuestions - 1) {
+          nextBtn.classList.add('hidden');
+          finishBtn.classList.remove('hidden');
+        } else {
+          nextBtn.classList.remove('hidden');
+          finishBtn.classList.add('hidden');
+        }
+        updateNavAndCounts();
+        saveDraft();
+      }
+
+      document.querySelectorAll('.answer-input').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          syncOptionHighlights();
+          updateNavAndCounts();
+          saveDraft();
+        });
+      });
+
+      doubtCheckbox.addEventListener('change', () => {
+        if (doubtCheckbox.checked) doubtSet.add(currentIndex);
+        else doubtSet.delete(currentIndex);
+        updateNavAndCounts();
+        saveDraft();
+      });
+
+      qnumBtns.forEach((btn) => {
+        btn.addEventListener('click', () => showQuestion(Number(btn.dataset.qindex)));
+      });
+      prevBtn.addEventListener('click', () => {
+        if (currentIndex > 0) showQuestion(currentIndex - 1);
+      });
+      nextBtn.addEventListener('click', () => {
+        if (currentIndex < totalQuestions - 1) showQuestion(currentIndex + 1);
+      });
+
+      // Modal Konfirmasi Selesai
+      const confirmModal = document.getElementById('confirm-finish-modal');
+      const closeConfirmBtn = document.getElementById('close-confirm-modal');
+      const cancelConfirmBtn = document.getElementById('cancel-confirm-modal');
+      const doubleCheckCb = document.getElementById('double-check-checkbox');
+      const submitExamBtn = document.getElementById('submit-exam-btn');
+
+      function updateConfirmModalSummary() {
+        let answered = 0;
+        const doubtNums = [];
+        const unansweredNums = [];
+
+        panels.forEach((panel, idx) => {
+          const isAns = isQuestionAnswered(panel);
+          const isDbt = doubtSet.has(idx);
+          if (isDbt) doubtNums.push(idx + 1);
+          else if (isAns) answered += 1;
+          else unansweredNums.push(idx + 1);
+        });
+
+        document.getElementById('modal-answered-count').textContent = String(answered);
+        document.getElementById('modal-doubt-count').textContent = String(doubtNums.length);
+        document.getElementById('modal-unanswered-count').textContent = String(unansweredNums.length);
+
+        const warningBox = document.getElementById('modal-warning-box');
+        const warningTitle = document.getElementById('modal-warning-title');
+        const warningText = document.getElementById('modal-warning-text');
+
+        if (doubtNums.length === 0 && unansweredNums.length === 0) {
+          warningBox.className = 'bg-answered-tint border border-status-answered rounded-md p-4 flex items-start gap-3';
+          warningTitle.className = 'font-title text-title-md text-on-answered-tint';
+          warningText.className = 'font-body text-body-md text-on-answered-tint';
+          warningTitle.textContent = 'Semua soal sudah terjawab';
+          warningText.textContent = 'Tidak ada soal ragu-ragu ataupun yang terlewat. Kamu siap mengumpulkan ujian ini.';
+        } else {
+          warningBox.className = 'bg-doubt-tint border border-status-doubt rounded-md p-4 flex items-start gap-3';
+          warningTitle.className = 'font-title text-title-md text-on-doubt-tint';
+          warningText.className = 'font-body text-body-md text-on-doubt-tint';
+          warningTitle.textContent = 'Masih ada soal yang perlu diperhatikan';
+          const parts = [];
+          if (doubtNums.length > 0) parts.push(`${doubtNums.length} soal Ragu-Ragu (No. ${doubtNums.join(', ')})`);
+          if (unansweredNums.length > 0) parts.push(`${unansweredNums.length} soal Belum Dijawab (No. ${unansweredNums.join(', ')})`);
+          warningText.textContent = `Kamu masih memiliki ${parts.join(' dan ')}. Kamu boleh kembali memeriksanya sebelum mengumpulkan.`;
+        }
+      }
+
+      function openConfirmModal() {
+        doubleCheckCb.checked = false;
+        submitExamBtn.disabled = true;
+        submitExamBtn.className = 'inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-status-unanswered border border-border-subtle text-on-status-unanswered cursor-not-allowed font-label text-label-lg transition-colors duration-state-change';
+        updateConfirmModalSummary();
+        confirmModal.classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.add('hidden');
+      }
+
+      finishBtn.addEventListener('click', openConfirmModal);
+      sidebarFinishBtn.addEventListener('click', openConfirmModal);
+      closeConfirmBtn.addEventListener('click', closeConfirmModal);
+      cancelConfirmBtn.addEventListener('click', closeConfirmModal);
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) closeConfirmModal();
+      });
+
+      doubleCheckCb.addEventListener('change', () => {
+        if (doubleCheckCb.checked) {
+          submitExamBtn.disabled = false;
+          submitExamBtn.className = 'inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-status-answered text-on-status-answered hover:opacity-90 shadow-sm font-label text-label-lg transition-colors duration-state-change';
+        } else {
+          submitExamBtn.disabled = true;
+          submitExamBtn.className = 'inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-status-unanswered border border-border-subtle text-on-status-unanswered cursor-not-allowed font-label text-label-lg transition-colors duration-state-change';
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!zoomModal.classList.contains('hidden')) closeZoomModal();
+          else if (!confirmModal.classList.contains('hidden')) closeConfirmModal();
+        }
+      });
+
+      // Countdown timer + auto submit
+      let secondsLeft = {{ remaining_seconds|int }};
+      const timerEl = document.getElementById('exam-timer');
+      const timerBox = document.getElementById('exam-timer-box');
+      let autoSubmitted = false;
+
+      function renderTimer() {
+        const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+        const secs = String(secondsLeft % 60).padStart(2, '0');
+        timerEl.textContent = `${mins}:${secs}`;
+        if (secondsLeft <= 300) {
+          timerBox.classList.remove('bg-primary-tint', 'text-on-primary-tint');
+          timerBox.classList.add('bg-warning-tint', 'text-on-warning-tint');
+        }
+      }
+
+      renderTimer();
+      const timerInterval = setInterval(() => {
+        if (secondsLeft > 0) {
+          secondsLeft -= 1;
+          renderTimer();
+        }
+        if (secondsLeft <= 0 && !autoSubmitted) {
+          autoSubmitted = true;
+          clearInterval(timerInterval);
+          try { sessionStorage.removeItem(storageKey); } catch (err) {}
+          examForm.submit();
+        }
+      }, 1000);
+
+      examForm.addEventListener('submit', () => {
+        try { sessionStorage.removeItem(storageKey); } catch (err) {}
+      });
+
+      // Inisialisasi tampilan awal
+      restoreDraft();
+      syncOptionHighlights();
+      showQuestion(currentIndex);
+    });
+  </script>
+
+</body></html>

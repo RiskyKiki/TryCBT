@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Butir Soal — Panel Guru CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex">
+
+  {% with active_menu='daftar_soal' %}{% include 'guru/_sidebar.html' %}{% endwith %}
+
+  <!-- Main Content -->
+  <main class="flex-1 p-6 flex flex-col gap-4 min-w-0">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label text-label-md text-on-surface-muted">
+      <a href="{{ url_for('web.guru_bank_soal') }}" class="hover:text-primary">Ringkasan Bank Soal</a>
+      <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
+      <span class="text-on-surface">{{ mapel.nama_mapel if mapel else 'Daftar Butir Soal' }}</span>
+    </nav>
+
+    {% if db_error %}
+      <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+        <i data-lucide="database-zap" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p class="font-body text-body-md">{{ db_error }}</p>
+      </div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flex flex-col gap-2">
+          {% for category, message in messages %}
+            {% if category == 'success' %}
+              <div role="status" class="bg-answered-tint border border-status-answered rounded-md p-4 flex items-start gap-3 text-on-answered-tint">
+                <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% else %}
+              <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Banner Info Paket -->
+    <section class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 class="font-headline text-headline-md text-on-surface">Daftar Butir Soal</h1>
+          {% if mapel %}
+            <span class="px-2.5 py-0.5 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">{{ mapel.kode_mapel }} • {{ mapel.nama_mapel }}</span>
+          {% endif %}
+        </div>
+        <p class="font-body text-body-sm text-on-surface-muted">Kelola pertanyaan, kunci jawaban, bobot poin, dan lampiran gambar soal/opsi.</p>
+      </div>
+
+      <a href="{{ url_for('web.guru_tambah_soal') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm transition-colors duration-state-change">
+        <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+        <span>+ Tambah Butir Soal</span>
+      </a>
+    </section>
+
+    <!-- Filter Bar -->
+    <form method="get" action="{{ url_for('web.guru_daftar_soal') }}" class="bg-surface border border-border-subtle rounded-md p-3 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+      <div class="md:col-span-6 relative flex items-center">
+        <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true"></i>
+        <input type="search" name="q" value="{{ kata_kunci }}" placeholder="Cari teks pertanyaan atau pembahasan..." class="w-full pl-9 pr-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
+      </div>
+      <div class="md:col-span-4">
+        <select name="jenis" aria-label="Filter Tipe Soal" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
+          <option value="" {{ 'selected' if not filter_jenis }}>Semua Tipe Soal</option>
+          <option value="PG" {{ 'selected' if filter_jenis == 'PG' }}>Pilihan Ganda (PG)</option>
+          <option value="PG_KOMPLEKS" {{ 'selected' if filter_jenis == 'PG_KOMPLEKS' }}>PG Kompleks</option>
+          <option value="BENAR_SALAH" {{ 'selected' if filter_jenis == 'BENAR_SALAH' }}>Benar / Salah</option>
+        </select>
+      </div>
+      <div class="md:col-span-2 flex gap-2">
+        <button type="submit" class="flex-1 px-3 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm">Filter</button>
+        {% if kata_kunci or filter_jenis %}
+          <a href="{{ url_for('web.guru_daftar_soal') }}" class="px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted hover:text-on-surface font-label text-label-sm">Reset</a>
+        {% endif %}
+      </div>
+    </form>
+
+    <!-- Tabel Daftar Butir Soal -->
+    <section class="bg-surface border border-border-subtle rounded-md shadow-sm overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-background-main border-b border-border-subtle">
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted w-14 text-center">No</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Pertanyaan &amp; Media</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted w-36">Tipe Soal</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted w-24">Bobot</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted w-28">Kunci</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted w-40 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border-subtle font-body text-body-sm">
+          {% if daftar_soal %}
+            {% for soal in daftar_soal %}
+              {% set kunci_list = [] %}
+              {% set has_img_opsi = [] %}
+              {% for opsi in soal.opsi_jawaban %}
+                {% if opsi.is_kunci %}{% set _ = kunci_list.append(opsi.label_opsi) %}{% endif %}
+                {% if opsi.gambar_opsi %}{% set _ = has_img_opsi.append(opsi.label_opsi) %}{% endif %}
+              {% endfor %}
+              <tr class="hover:bg-background-main">
+                <td class="px-4 py-3 text-center font-headline text-label-md tabular-nums">{{ loop.index }}</td>
+                <td class="px-4 py-3">
+                  <p class="text-on-surface font-medium">{{ soal.pertanyaan or '(Pertanyaan berupa gambar)' }}</p>
+                  <div class="flex flex-wrap items-center gap-2 mt-1">
+                    <span class="text-xs text-on-surface-muted">{{ soal.opsi_jawaban|length }} Opsi</span>
+                    {% if soal.gambar_soal %}
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-xs">
+                        <i data-lucide="image" class="w-3 h-3" aria-hidden="true"></i>
+                        <span>Gambar Soal</span>
+                      </span>
+                    {% endif %}
+                    {% if has_img_opsi %}
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary-tint text-on-primary-tint font-label text-xs">
+                        <i data-lucide="images" class="w-3 h-3" aria-hidden="true"></i>
+                        <span>Gambar Opsi ({{ has_img_opsi|join(', ') }})</span>
+                      </span>
+                    {% endif %}
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  {% if soal.jenis_soal == 'PG_KOMPLEKS' %}
+                    <span class="px-2.5 py-1 rounded bg-pg-complex-tint text-on-pg-complex-tint font-label text-label-sm">PG Kompleks</span>
+                  {% elif soal.jenis_soal == 'BENAR_SALAH' %}
+                    <span class="px-2.5 py-1 rounded bg-true-false-tint text-on-true-false-tint font-label text-label-sm">Benar / Salah</span>
+                  {% else %}
+                    <span class="px-2.5 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">Pilihan Ganda</span>
+                  {% endif %}
+                </td>
+                <td class="px-4 py-3 font-label text-label-sm tabular-nums">{{ '%.1f'|format(soal.bobot) }} Poin</td>
+                <td class="px-4 py-3 font-headline text-label-md">{{ kunci_list|join(', ') or '-' }}</td>
+                <td class="px-4 py-3 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <a href="{{ url_for('web.guru_edit_soal', id_soal=soal.id_soal) }}" class="px-2.5 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-sm transition-colors duration-state-change">Edit</a>
+                    <form method="post" action="{{ url_for('web.guru_hapus_soal', id_soal=soal.id_soal) }}" onsubmit="return confirm('Hapus butir soal ini?');" class="inline">
+                      <button type="submit" class="px-2.5 py-1.5 rounded bg-warning-tint text-on-warning-tint hover:bg-status-warning hover:text-on-status-warning font-label text-label-sm transition-colors duration-state-change">Hapus</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6" class="px-4 py-8 text-center text-on-surface-muted">
+                Belum ada butir soal yang sesuai filter. Klik <strong>+ Tambah Butir Soal</strong> untuk membuat soal baru.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+      <footer class="px-4 py-3 bg-background-main border-t border-border-subtle flex items-center justify-between">
+        <span class="font-body text-body-sm text-on-surface-muted tabular-nums">Menampilkan {{ daftar_soal|length }} butir soal</span>
+      </footer>
+    </section>
+  </main>
+
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+</body></html>

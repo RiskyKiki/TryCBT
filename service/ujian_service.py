@@ -68,8 +68,14 @@ class UjianService:
             )
         return daftar
 
-    def mulai_ujian(self, id_jadwal: int, id_siswa: int, token_input: str) -> dict:
-        """Memvalidasi sesi ujian dan memuat seluruh soal untuk dikerjakan siswa."""
+    def _validasi_sesi_dan_muat_soal(
+        self,
+        id_jadwal: int,
+        id_siswa: int,
+        token_input: Optional[str] = None,
+        wajib_token: bool = False,
+    ) -> dict:
+        """Memvalidasi status siswa, jadwal aktif, opsional token, lalu memuat soal ujian."""
         if self._siswa_dao.find_by_id(id_siswa) is None:
             raise NotFoundError(f"Siswa dengan ID {id_siswa} tidak ditemukan.")
 
@@ -83,11 +89,11 @@ class UjianService:
         if not jadwal.is_aktif():
             raise ExamSessionError("Jadwal ujian sedang tidak aktif atau sudah berakhir.")
 
-        if not (token_input or "").strip():
-            raise ValidationError("Token ujian wajib diisi.")
-
-        if not jadwal.validasi_token(token_input):
-            raise ExamSessionError("Token ujian yang Anda masukkan salah.")
+        if wajib_token:
+            if not (token_input or "").strip():
+                raise ValidationError("Token ujian wajib diisi.")
+            if not jadwal.validasi_token(token_input or ""):
+                raise ExamSessionError("Token ujian yang Anda masukkan salah.")
 
         mapel = self._mapel_dao.find_by_id(jadwal.id_mapel)
         if mapel is None:
@@ -102,6 +108,23 @@ class UjianService:
             "mapel": mapel,
             "daftar_soal": daftar_soal,
         }
+
+    def mulai_ujian(self, id_jadwal: int, id_siswa: int, token_input: str) -> dict:
+        """Memvalidasi sesi ujian dan token, lalu memuat seluruh soal untuk dikerjakan siswa."""
+        return self._validasi_sesi_dan_muat_soal(
+            id_jadwal=id_jadwal,
+            id_siswa=id_siswa,
+            token_input=token_input,
+            wajib_token=True,
+        )
+
+    def muat_sesi_ujian(self, id_jadwal: int, id_siswa: int) -> dict:
+        """Memuat ulang sesi ujian yang sudah terverifikasi tanpa validasi ulang token."""
+        return self._validasi_sesi_dan_muat_soal(
+            id_jadwal=id_jadwal,
+            id_siswa=id_siswa,
+            wajib_token=False,
+        )
 
     def submit_ujian(
         self,
@@ -236,6 +259,7 @@ class UjianService:
                     "jawaban_siswa": item.jawaban_siswa or "-",
                     "is_benar": item.is_benar,
                     "skor_diperoleh": item.skor_diperoleh,
+                    "bobot": soal.bobot if soal else 0.0,
                     "pembahasan": soal.pembahasan if soal else None,
                 }
             )

@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nilai Instan &amp; Ringkasan Hasil Ujian — CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="bg-surface border-b border-border-subtle px-6 lg:px-8 py-4">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="3" y="5" width="10" height="18" rx="2.5" fill="#FFFFFF"></rect>
+            <rect x="15" y="5" width="10" height="18" rx="2.5" fill="#C7D2FE"></rect>
+            <path d="M6 10H10M6 14H10M18 10H22M18 14H22" stroke="#2563EB" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="font-headline text-title-lg text-on-surface block">CBT SD Modern Paramadina Kediri</span>
+          <span class="font-body text-body-sm text-on-surface-muted">Ringkasan Hasil &amp; Nilai Instan Siswa</span>
+        </div>
+      </div>
+
+      <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-answered-tint text-on-answered-tint font-label text-label-md">
+        <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Ujian Selesai &amp; Nilai Tersimpan</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-6 lg:px-8 py-8 flex flex-col gap-6">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flex flex-col gap-2">
+          {% for category, message in messages %}
+            <div role="status" class="bg-answered-tint border border-status-answered rounded-md p-4 flex items-start gap-3 text-on-answered-tint">
+              <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+              <p class="font-body text-body-md">{{ message }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Kartu Utama Hasil Ujian -->
+    <section class="bg-surface border border-border-subtle rounded-md p-6 lg:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 flex flex-col gap-4">
+        <span class="inline-flex self-start items-center gap-2 px-3.5 py-1.5 rounded bg-answered-tint text-on-answered-tint font-label text-label-md">
+          <i data-lucide="award" class="w-4 h-4" aria-hidden="true"></i>
+          <span>{{ mapel.nama_mapel if mapel else 'Hasil Evaluasi CBT' }}</span>
+        </span>
+
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface">
+            {{ jadwal.nama_ujian if jadwal else ('Ujian #' ~ hasil.id_jadwal) }}
+          </h1>
+          <p class="font-title text-title-lg text-primary mt-1">
+            {{ user.nama }}{% if user.kelas %} — {{ user.kelas }}{% endif %}
+          </p>
+          <p class="font-body text-body-sm text-on-surface-muted mt-0.5 tabular-nums">
+            NIS: {{ user.nis or user.username }} • Dikumpulkan:
+            {{ hasil.waktu_selesai.strftime('%d %b %Y, %H:%M') if hasil.waktu_selesai else '-' }}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="bg-background-main border border-border-subtle rounded-md p-4 flex items-center gap-3">
+            <i data-lucide="check-check" class="w-6 h-6 text-primary shrink-0" aria-hidden="true"></i>
+            <div>
+              <span class="block font-label text-label-sm text-on-surface-muted">Soal Terjawab</span>
+              <span class="font-headline text-title-lg text-on-surface tabular-nums">{{ soal_terjawab }} dari {{ total_soal }} Soal</span>
+            </div>
+          </div>
+          <div class="bg-background-main border border-border-subtle rounded-md p-4 flex items-center gap-3">
+            <i data-lucide="list-checks" class="w-6 h-6 text-status-answered shrink-0" aria-hidden="true"></i>
+            <div>
+              <span class="block font-label text-label-sm text-on-surface-muted">Ketepatan Jawaban</span>
+              <span class="font-headline text-title-lg text-on-surface tabular-nums">{{ hasil.total_benar }} Benar • {{ hasil.total_salah }} Salah</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kartu Skor Utama Besar -->
+      <div class="lg:col-span-5 bg-primary-tint border-2 border-primary rounded-md p-8 flex flex-col items-center justify-center text-center gap-3">
+        <span class="font-label text-label-lg text-on-primary-tint">Nilai Akhir</span>
+        <div class="font-display text-display-lg text-primary tabular-nums">
+          {{ '%.2f'|format(hasil.nilai_akhir) }}
+        </div>
+        {% if hasil.status_kelulusan == 'LULUS' %}
+          <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded bg-status-answered text-on-status-answered font-label text-label-lg">
+            <i data-lucide="sparkles" class="w-4 h-4" aria-hidden="true"></i>
+            <span>LULUS • Tuntas (KKM {{ '%.0f'|format(mapel.kkm if mapel else 75) }})</span>
+          </span>
+          <p class="font-body text-body-sm text-on-primary-tint mt-1">Selamat {{ user.nama }}! Pertahankan semangat belajarmu.</p>
+        {% else %}
+          <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded bg-status-warning text-on-status-warning font-label text-label-lg">
+            <i data-lucide="alert-circle" class="w-4 h-4" aria-hidden="true"></i>
+            <span>TIDAK LULUS (KKM {{ '%.0f'|format(mapel.kkm if mapel else 75) }})</span>
+          </span>
+          <p class="font-body text-body-sm text-on-primary-tint mt-1">Pelajari kembali pembahasan di bawah untuk persiapan berikutnya.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Rincian Perolehan Poin per Kategori Soal -->
+    <section class="flex flex-col gap-4">
+      <h2 class="font-headline text-headline-md text-on-surface">Rincian Perolehan Poin per Kategori Soal</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for kat in rekap_kategori %}
+          {% if kat.kode == 'PG_KOMPLEKS' %}
+            {% set badge_cls = 'bg-pg-complex-tint text-on-pg-complex-tint' %}
+            {% set bar_cls = 'bg-pg-complex' %}
+            {% set icon_name = 'check-square' %}
+            {% set icon_cls = 'text-pg-complex' %}
+          {% elif kat.kode == 'BENAR_SALAH' %}
+            {% set badge_cls = 'bg-true-false-tint text-on-true-false-tint' %}
+            {% set bar_cls = 'bg-true-false' %}
+            {% set icon_name = 'scale' %}
+            {% set icon_cls = 'text-true-false' %}
+          {% else %}
+            {% set badge_cls = 'bg-primary-tint text-on-primary-tint' %}
+            {% set bar_cls = 'bg-primary' %}
+            {% set icon_name = 'circle-dot' %}
+            {% set icon_cls = 'text-primary' %}
+          {% endif %}
+          <article class="bg-surface border border-border-subtle rounded-md p-6 shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded {{ badge_cls }} font-label text-label-sm">{{ kat.label }}</span>
+              <i data-lucide="{{ icon_name }}" class="w-5 h-5 {{ icon_cls }}" aria-hidden="true"></i>
+            </div>
+            <div>
+              <p class="font-headline text-headline-lg text-on-surface tabular-nums">
+                {{ '%.1f'|format(kat.skor_diperoleh) }}
+                <span class="text-body-md text-on-surface-muted font-normal">/ {{ '%.1f'|format(kat.skor_maksimal) }} poin</span>
+              </p>
+              <p class="font-body text-body-sm text-on-surface-muted mt-1">
+                {% if kat.jumlah_soal > 0 %}
+                  {{ kat.jumlah_benar }} dari {{ kat.jumlah_soal }} soal dijawab benar
+                {% else %}
+                  Tidak ada soal pada kategori ini
+                {% endif %}
+              </p>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-status-unanswered overflow-hidden">
+              <div class="h-full {{ bar_cls }} rounded-full" style="width: {{ kat.persen }}%;"></div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Rincian Jawaban & Pembahasan -->
+    <section class="flex flex-col gap-4">
+      <div>
+        <h2 class="font-headline text-headline-md text-on-surface">Rincian Jawaban &amp; Pembahasan</h2>
+        <p class="font-body text-body-sm text-on-surface-muted">Review hasil jawaban Anda untuk setiap butir soal.</p>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        {% for item in rincian_jawaban %}
+          {% set img_soal = media_url(item.gambar_soal) %}
+          <article class="bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded bg-primary-tint text-on-primary-tint font-headline text-label-md tabular-nums">No. {{ loop.index }}</span>
+                <span class="px-2.5 py-1 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm">{{ item.jenis_soal }}</span>
+                {% if item.is_benar %}
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span>Benar (+{{ '%.1f'|format(item.skor_diperoleh) }} poin)</span>
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-warning-tint text-on-warning-tint font-label text-label-sm">
+                    <i data-lucide="x-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span>Salah (0.0 poin)</span>
+                  </span>
+                {% endif %}
+              </div>
+              <span class="font-label text-label-sm text-on-surface-muted">
+                Jawaban Anda: <strong class="text-on-surface">{{ item.jawaban_siswa }}</strong>
+              </span>
+            </div>
+
+            {% if img_soal %}
+              <div class="bg-background-main border border-border-subtle rounded p-2 inline-flex max-w-sm">
+                <img src="{{ img_soal }}" alt="Gambar Soal No. {{ loop.index }}" class="max-h-48 object-contain rounded">
+              </div>
+            {% endif %}
+
+            <p class="font-body text-body-md text-on-surface whitespace-pre-line">{{ item.pertanyaan }}</p>
+
+            {% if item.pembahasan %}
+              <div class="bg-background-main border-l-4 border-primary rounded-r-md px-4 py-3">
+                <span class="block font-label text-label-sm text-primary mb-0.5">Pembahasan</span>
+                <p class="font-body text-body-sm text-on-surface-muted whitespace-pre-line">{{ item.pembahasan }}</p>
+              </div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Tombol Kembali ke Dashboard Siswa -->
+    <div class="flex items-center justify-center pt-2">
+      <a href="{{ url_for('web.siswa_dashboard') }}" class="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-lg shadow-sm transition-colors duration-state-change">
+        <i data-lucide="layout-dashboard" class="w-5 h-5" aria-hidden="true"></i>
+        <span>Kembali ke Dashboard Siswa</span>
+      </a>
+    </div>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      try {
+        sessionStorage.removeItem('trycbt_exam_{{ user.id_user }}_{{ hasil.id_jadwal }}');
+      } catch (err) {}
+    });
+  </script>
+
+</body></html>

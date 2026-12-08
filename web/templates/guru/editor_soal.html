@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ 'Edit Butir Soal' if mode == 'edit' else 'Tambah Butir Soal' }} — Panel Guru CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex">
+
+  {% with active_menu='daftar_soal' %}{% include 'guru/_sidebar.html' %}{% endwith %}
+
+  <main class="flex-1 p-6 flex flex-col gap-4 min-w-0">
+    <!-- Breadcrumb & Tab Tipe Soal -->
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label text-label-md text-on-surface-muted">
+        <a href="{{ url_for('web.guru_bank_soal') }}" class="hover:text-primary">Ringkasan Bank Soal</a>
+        <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
+        <a href="{{ url_for('web.guru_daftar_soal') }}" class="hover:text-primary">{{ mapel.nama_mapel if mapel else 'Daftar Butir Soal' }}</a>
+        <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
+        <span class="text-on-surface">{{ 'Edit Soal #' ~ soal.id_soal if mode == 'edit' else 'Tambah Soal Baru' }}</span>
+      </nav>
+    </header>
+
+    {% if error_message %}
+      <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+        <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p class="font-body text-body-md">{{ error_message }}</p>
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="flex flex-col gap-4">
+      <!-- Pilih Tipe Soal -->
+      <section class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="font-headline text-title-lg text-on-surface">{{ 'Edit Butir Soal' if mode == 'edit' else 'Buat Butir Soal Baru' }}</h1>
+          <p class="font-body text-body-sm text-on-surface-muted">Pilih jenis soal: PG Tunggal (1 kunci), PG Kompleks (&ge; 1 kunci), atau Benar/Salah (2 opsi, 1 kunci).</p>
+        </div>
+
+        <div class="inline-flex flex-wrap items-center gap-1.5 bg-background-main border border-border-subtle rounded-md p-1" role="radiogroup" aria-label="Tipe Soal">
+          {% for kode, label in [('PG', '1. Pilihan Ganda'), ('PG_KOMPLEKS', '2. PG Kompleks'), ('BENAR_SALAH', '3. Benar / Salah')] %}
+            <label class="qtype-tab cursor-pointer px-3.5 py-1.5 rounded font-label text-label-sm transition-colors duration-state-change {{ 'bg-primary text-on-primary shadow-sm' if soal.jenis_soal == kode else 'text-on-surface-muted hover:text-on-surface' }}">
+              <input type="radio" name="jenis_soal" value="{{ kode }}" {{ 'checked' if soal.jenis_soal == kode }} class="sr-only">
+              <span>{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Workspace 2 Kolom -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Kolom Kiri (5 cols): Gambar Soal & Pembahasan -->
+        <section class="lg:col-span-5 bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-on-surface">Gambar Pertanyaan (Opsional)</span>
+            {% set img_soal = media_url(soal.gambar_soal) %}
+            {% if img_soal %}
+              <div class="border border-primary bg-primary-tint rounded-md p-3 flex flex-col gap-2.5">
+                <img src="{{ img_soal }}" alt="Pratinjau gambar soal" class="max-h-48 w-full object-contain rounded bg-surface border border-border-subtle">
+                <label class="inline-flex items-center gap-2 font-label text-label-sm text-on-warning-tint cursor-pointer">
+                  <input type="checkbox" name="hapus_gambar_soal" value="1" class="rounded-sm text-status-warning focus:ring-status-warning">
+                  <span>Hapus gambar soal saat disimpan</span>
+                </label>
+              </div>
+            {% endif %}
+            <label class="flex flex-col gap-1.5">
+              <span class="font-body text-body-sm text-on-surface-muted">Unggah gambar baru (PNG, JPG, WEBP, GIF • Maks 5 MB)</span>
+              <input type="file" name="file_gambar_soal" accept="image/png,image/jpeg,image/webp,image/gif" class="block w-full text-sm text-on-surface-muted file:mr-3 file:py-2 file:px-3.5 file:rounded file:border file:border-border-subtle file:bg-background-main file:text-on-surface file:font-label file:text-label-sm hover:file:bg-primary-tint">
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-1.5 pt-3 border-t border-border-subtle">
+            <span class="font-label text-label-md text-on-surface">Pembahasan Soal (Opsional)</span>
+            <textarea name="pembahasan" rows="5" placeholder="Tuliskan penjelasan jawaban yang benar untuk ditampilkan kepada siswa setelah ujian..." class="w-full px-3 py-2.5 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">{{ soal.pembahasan or '' }}</textarea>
+          </label>
+        </section>
+
+        <!-- Kolom Kanan (7 cols): Bobot, Pertanyaan, Opsi Jawaban -->
+        <section class="lg:col-span-7 bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-background-main border border-border-subtle rounded-md px-4 py-3">
+            <label class="flex items-center gap-2.5">
+              <span class="font-label text-label-md text-on-surface">Bobot Skor:</span>
+              <input type="number" name="bobot" step="0.5" min="0.5" required value="{{ soal.bobot }}" class="w-24 px-2.5 py-1.5 rounded-md bg-surface border border-border-subtle font-headline text-label-lg text-on-surface tabular-nums focus:border-primary">
+              <span class="font-label text-label-sm text-on-surface-muted">Poin</span>
+            </label>
+            <span id="key-rule-badge" class="px-3 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">
+              Pilih tepat 1 kunci jawaban benar
+            </span>
+          </div>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface">Pertanyaan Inti</span>
+            <textarea name="pertanyaan" rows="3" placeholder="Tuliskan pertanyaan soal..." class="w-full px-3.5 py-2.5 rounded-md bg-surface border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-tint">{{ soal.pertanyaan }}</textarea>
+          </label>
+
+          <div class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface">Opsi Jawaban (Centang kunci benar)</span>
+              <span id="bs-hint" class="hidden font-label text-label-sm text-on-true-false-tint">Mode Benar / Salah menggunakan 2 opsi (A &amp; B)</span>
+            </div>
+
+            {% for slot in opsi_slots %}
+              {% set img_opsi = media_url(slot.gambar_opsi) %}
+              <div class="opsi-row flex flex-col gap-2 p-3 rounded-md border {{ 'bg-primary-tint border-primary' if slot.is_kunci else 'bg-background-main border-border-subtle' }}" data-label="{{ slot.label_opsi }}">
+                <div class="flex items-center gap-2.5">
+                  <input type="checkbox" name="kunci_opsi" value="{{ slot.label_opsi }}" {{ 'checked' if slot.is_kunci }} aria-label="Kunci benar Opsi {{ slot.label_opsi }}" class="kunci-checkbox w-4 h-4 rounded-sm text-primary focus:ring-primary shrink-0">
+                  <span class="font-headline text-label-md text-on-surface w-5 shrink-0">{{ slot.label_opsi }}</span>
+                  <input type="text" name="opsi_teks_{{ slot.label_opsi }}" value="{{ slot.teks_opsi }}" placeholder="Teks jawaban opsi {{ slot.label_opsi }}" class="opsi-teks-input flex-1 min-w-0 px-3 py-1.5 rounded bg-surface border border-border-subtle font-body text-body-sm text-on-surface">
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pl-7">
+                  <input type="hidden" name="opsi_gambar_existing_{{ slot.label_opsi }}" value="{{ slot.gambar_opsi or '' }}">
+                  {% if img_opsi %}
+                    <div class="flex items-center gap-2">
+                      <img src="{{ img_opsi }}" alt="Gambar opsi {{ slot.label_opsi }}" class="w-10 h-10 rounded object-cover border border-border-subtle bg-surface">
+                      <label class="inline-flex items-center gap-1 text-xs text-on-warning-tint cursor-pointer">
+                        <input type="checkbox" name="opsi_gambar_hapus_{{ slot.label_opsi }}" value="1" class="rounded-sm text-status-warning">
+                        <span>Hapus gambar</span>
+                      </label>
+                    </div>
+                  {% endif %}
+                  <label class="inline-flex items-center gap-2 text-xs text-on-surface-muted">
+                    <span>Gambar opsi:</span>
+                    <input type="file" name="opsi_gambar_file_{{ slot.label_opsi }}" accept="image/png,image/jpeg,image/webp,image/gif" class="text-xs text-on-surface-muted file:mr-2 file:py-1 file:px-2.5 file:rounded file:border file:border-border-subtle file:bg-surface file:text-on-surface file:font-label">
+                  </label>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <footer class="pt-3 border-t border-border-subtle flex items-center justify-end gap-2.5">
+            <a href="{{ url_for('web.guru_daftar_soal') }}" class="px-4 py-2 rounded bg-surface border border-border-subtle text-on-surface hover:bg-status-unanswered font-label text-label-sm transition-colors duration-state-change">
+              Batal
+            </a>
+            <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm transition-colors duration-state-change">
+              <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+              <span>{{ 'Simpan Perubahan' if mode == 'edit' else 'Simpan Butir Soal' }}</span>
+            </button>
+          </footer>
+        </section>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      const qtypeInputs = document.querySelectorAll('input[name="jenis_soal"]');
+      const opsiRows = document.querySelectorAll('.opsi-row');
+      const kunciCheckboxes = document.querySelectorAll('.kunci-checkbox');
+      const keyRuleBadge = document.getElementById('key-rule-badge');
+      const bsHint = document.getElementById('bs-hint');
+
+      function currentType() {
+        const checked = document.querySelector('input[name="jenis_soal"]:checked');
+        return checked ? checked.value : 'PG';
+      }
+
+      function syncRowHighlight() {
+        opsiRows.forEach((row) => {
+          const cb = row.querySelector('.kunci-checkbox');
+          if (cb && cb.checked) {
+            row.classList.add('bg-primary-tint', 'border-primary');
+            row.classList.remove('bg-background-main', 'border-border-subtle');
+          } else {
+            row.classList.remove('bg-primary-tint', 'border-primary');
+            row.classList.add('bg-background-main', 'border-border-subtle');
+          }
+        });
+      }
+
+      function syncTypeUI() {
+        const jenis = currentType();
+        document.querySelectorAll('.qtype-tab').forEach((tab) => {
+          const radio = tab.querySelector('input[name="jenis_soal"]');
+          if (radio && radio.checked) {
+            tab.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
+            tab.classList.remove('text-on-surface-muted');
+          } else {
+            tab.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
+            tab.classList.add('text-on-surface-muted');
+          }
+        });
+
+        if (jenis === 'BENAR_SALAH') {
+          bsHint.classList.remove('hidden');
+          keyRuleBadge.textContent = 'BENAR_SALAH: tepat 2 opsi (A & B) dan 1 kunci benar';
+          opsiRows.forEach((row) => {
+            const lbl = row.dataset.label;
+            if (lbl !== 'A' && lbl !== 'B') {
+              row.classList.add('hidden');
+            } else {
+              row.classList.remove('hidden');
+            }
+          });
+          // Isi default label Benar / Salah jika masih kosong
+          const inpA = document.querySelector('input[name="opsi_teks_A"]');
+          const inpB = document.querySelector('input[name="opsi_teks_B"]');
+          if (inpA && !inpA.value.trim()) inpA.value = 'Benar';
+          if (inpB && !inpB.value.trim()) inpB.value = 'Salah';
+        } else {
+          bsHint.classList.add('hidden');
+          opsiRows.forEach((row) => row.classList.remove('hidden'));
+          if (jenis === 'PG_KOMPLEKS') {
+            keyRuleBadge.textContent = 'PG Kompleks: boleh memilih lebih dari 1 kunci benar';
+          } else {
+            keyRuleBadge.textContent = 'Pilihan Ganda: pilih tepat 1 kunci jawaban benar';
+          }
+        }
+
+        if (jenis !== 'PG_KOMPLEKS') {
+          const checkedBoxes = Array.from(kunciCheckboxes).filter((cb) => cb.checked);
+          if (checkedBoxes.length > 1) {
+            checkedBoxes.slice(1).forEach((cb) => { cb.checked = false; });
+          }
+        }
+        syncRowHighlight();
+      }
+
+      qtypeInputs.forEach((inp) => {
+        inp.addEventListener('change', syncTypeUI);
+      });
+
+      kunciCheckboxes.forEach((cb) => {
+        cb.addEventListener('change', () => {
+          if (currentType() !== 'PG_KOMPLEKS' && cb.checked) {
+            kunciCheckboxes.forEach((other) => {
+              if (other !== cb) other.checked = false;
+            });
+          }
+          syncRowHighlight();
+        });
+      });
+
+      syncTypeUI();
+    });
+  </script>
+
+</body></html>

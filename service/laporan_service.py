@@ -29,12 +29,15 @@ class LaporanService:
         self,
         id_jadwal: Optional[int] = None,
         id_siswa: Optional[int] = None,
+        id_mapel: Optional[int] = None,
     ) -> list[dict]:
         """Mengambil rekap nilai hasil ujian yang diperkaya info siswa, jadwal, dan mapel."""
         if id_siswa is not None and self._siswa_dao.find_by_id(id_siswa) is None:
             raise NotFoundError(f"Siswa dengan ID {id_siswa} tidak ditemukan.")
         if id_jadwal is not None and self._jadwal_dao.find_by_id(id_jadwal) is None:
             raise NotFoundError(f"Jadwal ujian dengan ID {id_jadwal} tidak ditemukan.")
+        if id_mapel is not None and self._mapel_dao.find_by_id(id_mapel) is None:
+            raise NotFoundError(f"Mata pelajaran dengan ID {id_mapel} tidak ditemukan.")
 
         if id_siswa is not None:
             daftar_hasil = self._hasil_dao.find_by_siswa(id_siswa)
@@ -57,12 +60,15 @@ class LaporanService:
 
         hasil_laporan: list[dict] = []
         for hasil in daftar_hasil:
+            jadwal = jadwal_map.get(hasil.id_jadwal)
+            if id_mapel is not None and (jadwal is None or jadwal.id_mapel != id_mapel):
+                continue
             ringkasan = hasil.get_ringkasan()
             siswa = siswa_map.get(hasil.id_siswa)
-            jadwal = jadwal_map.get(hasil.id_jadwal)
             mapel = mapel_map.get(jadwal.id_mapel) if jadwal else None
             ringkasan.update(
                 {
+                    "id_mapel": jadwal.id_mapel if jadwal else None,
                     "nis": siswa.nis if siswa else "-",
                     "nama_siswa": siswa.nama if siswa else f"Siswa #{hasil.id_siswa}",
                     "kelas": siswa.kelas if siswa else "-",
@@ -88,13 +94,18 @@ class LaporanService:
         id_siswa: Optional[int] = None,
         judul: Optional[str] = None,
         subjudul: Optional[str] = None,
+        id_mapel: Optional[int] = None,
     ) -> str:
         """Membuat file PDF laporan nilai hasil ujian berdasarkan filter yang dipilih."""
         path_bersih = (path or "").strip()
         if not path_bersih:
             raise ValidationError("Path tujuan file PDF wajib diisi.")
 
-        data = self.ambil_data_nilai(id_jadwal=id_jadwal, id_siswa=id_siswa)
+        data = self.ambil_data_nilai(
+            id_jadwal=id_jadwal,
+            id_siswa=id_siswa,
+            id_mapel=id_mapel,
+        )
 
         judul_final = judul or "Laporan Nilai Hasil Ujian Berdasarkan Siswa"
         subjudul_final = subjudul
@@ -103,6 +114,9 @@ class LaporanService:
             if id_siswa is not None:
                 siswa = self._siswa_dao.find_by_id(id_siswa)
                 bagian.append(f"Siswa: {siswa.nama} ({siswa.nis})" if siswa else f"ID Siswa: {id_siswa}")
+            if id_mapel is not None:
+                mapel = self._mapel_dao.find_by_id(id_mapel)
+                bagian.append(f"Mapel: {mapel.nama_mapel}" if mapel else f"ID Mapel: {id_mapel}")
             if id_jadwal is not None:
                 jadwal = self._jadwal_dao.find_by_id(id_jadwal)
                 bagian.append(f"Ujian: {jadwal.nama_ujian}" if jadwal else f"ID Jadwal: {id_jadwal}")

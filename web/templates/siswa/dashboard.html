@@ -11,8 +11,8 @@
 <body class="bg-background-main text-on-surface font-body min-h-screen flex flex-col">
 
   <!-- Top Navbar -->
-  <header class="bg-surface border-b border-border-subtle px-8 py-4">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+  <header class="bg-surface border-b border-border-subtle px-6 lg:px-8 py-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center shrink-0">
           <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
@@ -23,7 +23,7 @@
         </div>
         <div>
           <span class="font-headline text-title-lg text-on-surface block" data-design-text-token="title-lg">CBT SD Modern Paramadina Kediri</span>
-          <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Panel Ujian Siswa • TKA Jenjang SD</span>
+          <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Panel Ujian Siswa • TKA &amp; Evaluasi CBT</span>
         </div>
       </div>
 
@@ -47,14 +47,46 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-8 py-8 flex flex-col gap-8">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 lg:px-8 py-8 flex flex-col gap-8">
 
-    <!-- Section 1: Ujian Aktif Hari Ini (Sistem 1 Mapel = 1 Token) -->
+    {% if db_error %}
+      <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+        <i data-lucide="database-zap" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p class="font-body text-body-md">{{ db_error }}</p>
+      </div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flex flex-col gap-2">
+          {% for category, message in messages %}
+            {% if category == 'success' %}
+              <div role="status" class="bg-answered-tint border border-status-answered rounded-md p-4 flex items-start gap-3 text-on-answered-tint">
+                <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% elif category == 'warning' %}
+              <div role="alert" class="bg-doubt-tint border border-status-doubt rounded-md p-4 flex items-start gap-3 text-on-doubt-tint">
+                <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% else %}
+              <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Section 1: Jadwal Ujian Aktif -->
     <section class="flex flex-col gap-4">
-      <div class="flex items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Ujian Aktif Hari Ini</h1>
-          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Setiap mata pelajaran memiliki token khusus dari pengawas ruang (Sistem 1 Mapel = 1 Token).</p>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Masukkan token mata pelajaran dari pengawas ruang untuk memulai pengerjaan soal.</p>
         </div>
         <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-primary-tint text-on-primary-tint font-label text-label-md">
           <i data-lucide="calendar-days" class="w-4 h-4" aria-hidden="true"></i>
@@ -62,103 +94,111 @@
         </span>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <!-- Kartu Utama: TKA Literasi Membaca — Paket 1 (Aktif) -->
-        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-7 bg-surface border-2 border-primary rounded-md p-6 shadow-sm flex flex-col justify-between gap-6">
-          <div class="flex flex-col gap-4">
-            <div class="flex items-center justify-between gap-3">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm" data-design-text-token="label-sm">
-                <i data-lucide="radio" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                <span>Sesi Aktif • Token Dibuka</span>
-              </span>
-              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Sesi 1 • 08:30 – 09:30 WIB</span>
-            </div>
+      {% if daftar_ujian %}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          {% for ujian in daftar_ujian %}
+            {% set sudah = ujian.sudah_mengerjakan %}
+            {% set sedang_berlangsung = (active_jadwal_id == ujian.id_jadwal) and (not sudah) %}
+            <article class="bg-surface {{ 'border-2 border-primary' if not sudah else 'border border-border-subtle' }} rounded-md p-6 shadow-sm flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                  {% if sudah %}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      <span>Sudah Selesai Dikerjakan</span>
+                    </span>
+                  {% elif sedang_berlangsung %}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-doubt-tint text-on-doubt-tint font-label text-label-sm">
+                      <i data-lucide="timer" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      <span>Sesi Terverifikasi • Siap Dilanjutkan</span>
+                    </span>
+                  {% else %}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">
+                      <i data-lucide="radio" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      <span>Sesi Aktif • Token Dibuka</span>
+                    </span>
+                  {% endif %}
 
-            <div>
-              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">TKA Literasi Membaca — Paket 1</h2>
-              <p class="font-body text-body-md text-on-surface-muted mt-1" data-design-text-token="body-md">Ujian kemampuan memahami teks bacaan, informasi visual, dan penalaran dasar jenjang SD.</p>
-            </div>
+                  <span class="font-label text-label-sm text-on-surface-muted tabular-nums">
+                    {% if ujian.waktu_mulai and ujian.waktu_selesai %}
+                      {{ ujian.waktu_mulai.strftime('%d %b %Y %H:%M') }} – {{ ujian.waktu_selesai.strftime('%d %b %Y %H:%M') }}
+                    {% else %}
+                      Jadwal Aktif
+                    {% endif %}
+                  </span>
+                </div>
 
-            <div class="grid grid-cols-3 gap-3">
-              <div class="bg-background-main border border-border-subtle rounded-md p-3 flex items-center gap-2.5">
-                <i data-lucide="clock" class="w-5 h-5 text-primary shrink-0" aria-hidden="true"></i>
                 <div>
-                  <span class="block font-label text-label-sm text-on-surface-muted">Durasi</span>
-                  <span class="font-title text-title-md text-on-surface tabular-nums">60 Menit</span>
+                  <span class="inline-block px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm mb-1.5">
+                    {{ ujian.kode_mapel }} • {{ ujian.nama_mapel }}
+                  </span>
+                  <h2 class="font-headline text-headline-md text-on-surface">{{ ujian.nama_ujian }}</h2>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="bg-background-main border border-border-subtle rounded-md p-3 flex items-center gap-2.5">
+                    <i data-lucide="clock" class="w-5 h-5 text-primary shrink-0" aria-hidden="true"></i>
+                    <div>
+                      <span class="block font-label text-label-sm text-on-surface-muted">Durasi</span>
+                      <span class="font-title text-title-md text-on-surface tabular-nums">{{ ujian.durasi_menit }} Menit</span>
+                    </div>
+                  </div>
+                  <div class="bg-background-main border border-border-subtle rounded-md p-3 flex items-center gap-2.5">
+                    <i data-lucide="award" class="w-5 h-5 text-secondary shrink-0" aria-hidden="true"></i>
+                    <div>
+                      <span class="block font-label text-label-sm text-on-surface-muted">KKM Mapel</span>
+                      <span class="font-title text-title-md text-on-surface tabular-nums">{{ '%.0f'|format(ujian.kkm) }}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div class="bg-background-main border border-border-subtle rounded-md p-3 flex items-center gap-2.5">
-                <i data-lucide="file-text" class="w-5 h-5 text-primary shrink-0" aria-hidden="true"></i>
-                <div>
-                  <span class="block font-label text-label-sm text-on-surface-muted">Jumlah</span>
-                  <span class="font-title text-title-md text-on-surface tabular-nums">20 Soal</span>
+
+              {% if sudah %}
+                {% set id_hasil_terkait = hasil_by_jadwal.get(ujian.id_jadwal) %}
+                <div class="bg-background-main border border-border-subtle rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
+                  <p class="font-body text-body-sm text-on-surface-muted">Jawaban untuk jadwal ini sudah dikumpulkan.</p>
+                  {% if id_hasil_terkait %}
+                    <a href="{{ url_for('web.siswa_detail_hasil', id_hasil=id_hasil_terkait) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+                      <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i>
+                      <span>Lihat Nilai Saya</span>
+                    </a>
+                  {% endif %}
                 </div>
-              </div>
-              <div class="bg-background-main border border-border-subtle rounded-md p-3 flex items-center gap-2.5">
-                <i data-lucide="layers" class="w-5 h-5 text-secondary shrink-0" aria-hidden="true"></i>
-                <div>
-                  <span class="block font-label text-label-sm text-on-surface-muted">Tipe Soal</span>
-                  <span class="font-title text-label-md text-on-surface">PG, PGK, B/S</span>
+              {% elif sedang_berlangsung %}
+                <div class="bg-doubt-tint border border-status-doubt rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
+                  <p class="font-body text-body-sm text-on-doubt-tint">Token sudah terverifikasi. Lanjutkan pengerjaan ujian Anda.</p>
+                  <a href="{{ url_for('web.siswa_ruang_ujian', id_jadwal=ujian.id_jadwal) }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-md shadow-sm transition-colors duration-state-change">
+                    <i data-lucide="play-circle" class="w-5 h-5" aria-hidden="true"></i>
+                    <span>Lanjutkan Ujian</span>
+                  </a>
                 </div>
-              </div>
-            </div>
+              {% else %}
+                <form method="post" action="{{ url_for('web.siswa_mulai_ujian') }}" class="bg-primary-tint border border-border-subtle rounded-md p-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-4">
+                  <input type="hidden" name="id_jadwal" value="{{ ujian.id_jadwal }}">
+                  <label class="flex-1 flex flex-col gap-1.5">
+                    <span class="font-label text-label-md text-on-primary-tint">Masukkan Token Ujian</span>
+                    <input name="token" type="text" maxlength="10" required autocomplete="off" placeholder="CONTOH: PBO123" class="token-input w-full px-4 py-3 rounded-md bg-surface border border-border-subtle text-on-surface font-headline text-title-lg tracking-widest uppercase text-center focus:border-primary focus:ring-2 focus:ring-primary-tint">
+                  </label>
+                  <button type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded bg-primary text-on-primary font-label text-label-lg shadow-sm hover:bg-secondary transition-colors duration-state-change shrink-0">
+                    <i data-lucide="play-circle" class="w-5 h-5" aria-hidden="true"></i>
+                    <span>Mulai Mengerjakan</span>
+                  </button>
+                </form>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="bg-surface border border-border-subtle rounded-md p-8 text-center flex flex-col items-center gap-2">
+          <div class="w-12 h-12 rounded-md bg-status-unanswered text-on-status-unanswered flex items-center justify-center">
+            <i data-lucide="calendar-off" class="w-6 h-6" aria-hidden="true"></i>
           </div>
-
-          <!-- Input 6-Digit Token Mapel & Tombol Mulai -->
-          <form onsubmit="event.preventDefault(); alert('Integrasi ruang ujian akan dikerjakan pada tahap berikutnya.');" class="bg-primary-tint border border-border-subtle rounded-md p-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-4">
-            <label class="flex-1 flex flex-col gap-1.5">
-              <span class="font-label text-label-md text-on-primary-tint" data-design-text-token="label-md">Masukkan 6-Digit Token Mapel</span>
-              <input id="token-input" type="text" maxlength="6" placeholder="CONTOH: PRM5A1" class="w-full px-4 py-3 rounded-md bg-surface border border-border-subtle text-on-surface font-headline text-title-lg tracking-widest uppercase text-center focus:border-primary focus:ring-2 focus:ring-primary-tint">
-            </label>
-            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded bg-primary text-on-primary font-label text-label-lg shadow-sm hover:bg-secondary transition-colors duration-state-change shrink-0">
-              <i data-lucide="play-circle" class="w-5 h-5" aria-hidden="true"></i>
-              <span data-design-text-token="label-lg">Mulai Mengerjakan</span>
-            </button>
-          </form>
-        </article>
-
-        <!-- Kartu Jadwal Mata Pelajaran Lain -->
-        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-5 bg-surface border border-border-subtle rounded-md p-6 shadow-sm flex flex-col justify-between gap-6">
-          <div class="flex flex-col gap-4">
-            <div class="flex items-center justify-between gap-3">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-doubt-tint text-on-doubt-tint font-label text-label-sm" data-design-text-token="label-sm">
-                <i data-lucide="lock" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                <span>Menunggu Sesi / Butuh Token Mapel</span>
-              </span>
-              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Sesi 2 • 10:00 WIB</span>
-            </div>
-
-            <div>
-              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">TKA Numerasi — Paket 1</h2>
-              <p class="font-body text-body-md text-on-surface-muted mt-1" data-design-text-token="body-md">Menguji kemampuan berhitung, geometri sederhana, dan membaca data grafik.</p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div class="bg-background-main border border-border-subtle rounded-md p-3 flex items-center gap-2.5">
-                <i data-lucide="clock" class="w-5 h-5 text-on-surface-muted shrink-0" aria-hidden="true"></i>
-                <div>
-                  <span class="block font-label text-label-sm text-on-surface-muted">Durasi</span>
-                  <span class="font-title text-title-md text-on-surface tabular-nums">60 Menit</span>
-                </div>
-              </div>
-              <div class="bg-background-main border border-border-subtle rounded-md p-3 flex items-center gap-2.5">
-                <i data-lucide="file-text" class="w-5 h-5 text-on-surface-muted shrink-0" aria-hidden="true"></i>
-                <div>
-                  <span class="block font-label text-label-sm text-on-surface-muted">Jumlah</span>
-                  <span class="font-title text-title-md text-on-surface tabular-nums">20 Soal</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-status-unanswered border border-border-subtle rounded-md p-4 flex items-center gap-3">
-            <i data-lucide="key-round" class="w-5 h-5 text-on-status-unanswered shrink-0" aria-hidden="true"></i>
-            <p class="font-body text-body-sm text-on-status-unanswered" data-design-text-token="body-sm">
-              Token mata pelajaran Numerasi berbeda dengan Literasi Membaca dan akan diumumkan pengawas saat Sesi 2 dimulai.
-            </p>
-          </div>
-        </article>
-      </div>
+          <h2 class="font-headline text-title-lg text-on-surface">Belum Ada Jadwal Ujian Aktif</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-md">
+            Saat ini belum ada sesi ujian yang sedang berlangsung. Jadwal ujian akan muncul otomatis sesuai waktu yang ditentukan operator.
+          </p>
+        </div>
+      {% endif %}
     </section>
 
     <!-- Section 2: Riwayat Nilai Ujian Selesai -->
@@ -170,40 +210,65 @@
         </div>
       </div>
 
-      <div class="bg-surface border border-border-subtle rounded-md shadow-sm overflow-hidden">
+      <div class="bg-surface border border-border-subtle rounded-md shadow-sm overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-background-main border-b border-border-subtle">
-              <th class="px-6 py-3.5 font-label text-label-md text-on-surface-muted">Mata Pelajaran</th>
-              <th class="px-6 py-3.5 font-label text-label-md text-on-surface-muted">Tanggal Ujian</th>
+              <th class="px-6 py-3.5 font-label text-label-md text-on-surface-muted">Ujian &amp; Mata Pelajaran</th>
+              <th class="px-6 py-3.5 font-label text-label-md text-on-surface-muted">Waktu Selesai</th>
               <th class="px-6 py-3.5 font-label text-label-md text-on-surface-muted">Skor Akhir</th>
               <th class="px-6 py-3.5 font-label text-label-md text-on-surface-muted">Status Ketuntasan</th>
               <th class="px-6 py-3.5 font-label text-label-md text-on-surface-muted text-right">Aksi</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-border-subtle">
-            <tr class="hover:bg-background-main transition-colors duration-state-change">
-              <td class="px-6 py-4">
-                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">TKA Literasi Sains — Latihan 2</p>
-                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">20 Soal • Waktu 44 Menit</p>
-              </td>
-              <td class="px-6 py-4 font-body text-body-md text-on-surface-muted tabular-nums">28 Nov 2026</td>
-              <td class="px-6 py-4">
-                <span class="font-headline text-title-lg text-primary tabular-nums">90,0 / 100</span>
-              </td>
-              <td class="px-6 py-4">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">
-                  <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
-                  <span>Tuntas • Sangat Baik</span>
-                </span>
-              </td>
-              <td class="px-6 py-4 text-right">
-                <a href="#" onclick="event.preventDefault(); alert('Integrasi rincian nilai akan dikerjakan pada tahap berikutnya.');" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
-                  <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i>
-                  <span>Lihat Rincian Nilai</span>
-                </a>
-              </td>
-            </tr>
+            {% if riwayat_nilai %}
+              {% for row in riwayat_nilai %}
+                <tr class="hover:bg-background-main transition-colors duration-state-change">
+                  <td class="px-6 py-4">
+                    <p class="font-title text-title-md text-on-surface">{{ row.nama_ujian }}</p>
+                    <p class="font-body text-body-sm text-on-surface-muted">
+                      {{ row.nama_mapel }} • {{ row.jumlah_soal }} Soal ({{ row.total_benar }} Benar, {{ row.total_salah }} Salah)
+                    </p>
+                  </td>
+                  <td class="px-6 py-4 font-body text-body-md text-on-surface-muted tabular-nums">
+                    {% if row.waktu_selesai %}
+                      {{ row.waktu_selesai.strftime('%d %b %Y, %H:%M') }}
+                    {% else %}
+                      -
+                    {% endif %}
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="font-headline text-title-lg text-primary tabular-nums">{{ '%.2f'|format(row.nilai_akhir) }}</span>
+                  </td>
+                  <td class="px-6 py-4">
+                    {% if row.status_kelulusan == 'LULUS' %}
+                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">
+                        <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+                        <span>LULUS (KKM {{ '%.0f'|format(row.kkm) }})</span>
+                      </span>
+                    {% else %}
+                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-warning-tint text-on-warning-tint font-label text-label-sm">
+                        <i data-lucide="x-circle" class="w-4 h-4" aria-hidden="true"></i>
+                        <span>TIDAK LULUS (KKM {{ '%.0f'|format(row.kkm) }})</span>
+                      </span>
+                    {% endif %}
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <a href="{{ url_for('web.siswa_detail_hasil', id_hasil=row.id_hasil) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+                      <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i>
+                      <span>Lihat Rincian Nilai</span>
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5" class="px-6 py-8 text-center font-body text-body-md text-on-surface-muted">
+                  Belum ada riwayat nilai ujian yang selesai dikumpulkan.
+                </td>
+              </tr>
+            {% endif %}
           </tbody>
         </table>
       </div>
@@ -215,12 +280,11 @@
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
 
-      const tokenInput = document.getElementById('token-input');
-      if (tokenInput) {
-        tokenInput.addEventListener('input', () => {
-          tokenInput.value = tokenInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      document.querySelectorAll('.token-input').forEach((input) => {
+        input.addEventListener('input', () => {
+          input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
         });
-      }
+      });
     });
   </script>
 
