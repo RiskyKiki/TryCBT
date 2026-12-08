@@ -86,7 +86,7 @@ def _parse_soal_form(
     soal_service,
     user,
     fallback_gambar_soal: str | None = None,
-) -> tuple[dict, list[OpsiJawaban], list[str], object | None, str | None, bool]:
+) -> tuple[dict, list[OpsiJawaban], list[str], object | None, str | None, bool, object]:
     """Membaca payload editor soal, mengunggah gambar opsi baru, dan mengembalikan komponen terstruktur."""
     jenis_soal = (request.form.get("jenis_soal") or "PG").strip().upper()
     pertanyaan = request.form.get("pertanyaan") or ""
@@ -102,7 +102,18 @@ def _parse_soal_form(
     kunci_terpilih = {
         k.strip().upper() for k in request.form.getlist("kunci_opsi") if k and k.strip()
     }
-    labels_aktif = ("A", "B") if jenis_soal == "BENAR_SALAH" else OPSI_LABELS_DEFAULT
+    if jenis_soal == "BENAR_SALAH":
+        labels_aktif: tuple[str, ...] = ("A", "B")
+    else:
+        extra_labels = sorted(
+            {
+                key[len("opsi_teks_") :].strip().upper()
+                for key in request.form
+                if key.startswith("opsi_teks_")
+                and key[len("opsi_teks_") :].strip().upper() not in OPSI_LABELS_DEFAULT
+            }
+        )
+        labels_aktif = (*OPSI_LABELS_DEFAULT, *(lbl for lbl in extra_labels if lbl))
 
     opsi_list: list[OpsiJawaban] = []
     uploaded_opsi_paths: list[str] = []
@@ -164,7 +175,11 @@ def _parse_soal_form(
                 ),
                 is_kunci=(lbl in kunci_terpilih),
             )
-            for lbl in OPSI_LABELS_DEFAULT
+            for lbl in (
+                OPSI_LABELS_DEFAULT
+                if jenis_soal == "BENAR_SALAH"
+                else labels_aktif
+            )
         ],
     )
 
@@ -244,12 +259,16 @@ def guru_bank_soal():
         "jumlah_bs": sum(1 for s in daftar_soal if s.jenis_soal == "BENAR_SALAH"),
         "total_bobot": sum(float(s.bobot) for s in daftar_soal),
     }
+    peringatan_bobot = (
+        ringkasan["total_soal"] > 0 and abs(ringkasan["total_bobot"] - 100.0) > 1e-6
+    )
 
     return render_template(
         "guru/bank_soal.html",
         user=user,
         mapel=mapel,
         ringkasan=ringkasan,
+        peringatan_bobot=peringatan_bobot,
         jadwal_mapel=jadwal_mapel,
         db_error=db_error,
     )
@@ -586,6 +605,7 @@ def guru_ekspor_pdf():
     master_service = current_app_master_service()
 
     raw_jadwal = (request.args.get("id_jadwal") or "").strip()
+    filter_kelas = (request.args.get("kelas") or "").strip() or None
     selected_jadwal_id: int | None = int(raw_jadwal) if raw_jadwal.isdigit() else None
 
     try:
@@ -609,23 +629,32 @@ def guru_ekspor_pdf():
             path=tmp_path,
             id_jadwal=selected_jadwal_id,
             id_mapel=user.id_mapel,
+            kelas=filter_kelas,
             judul=f"Laporan Nilai Hasil Ujian — {mapel.nama_mapel}",
         )
         with open(tmp_path, "rb") as f:
             pdf_bytes = f.read()
     except (ServiceError, OSError) as exc:
         flash(f"Gagal membuat laporan PDF: {exc}", "error")
-        return redirect(url_for("web.guru_rekap_nilai", id_jadwal=selected_jadwal_id or ""))
+        return redirect(
+            url_for(
+                "web.guru_rekap_nilai",
+                id_jadwal=selected_jadwal_id,
+                kelas=filter_kelas,
+            )
+        )
     finally:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
 
     kode_aman = (mapel.kode_mapel or "mapel").replace(" ", "_")
-    nama_file = (
-        f"laporan_nilai_{kode_aman}_jadwal_{selected_jadwal_id}.pdf"
-        if selected_jadwal_id
-        else f"laporan_nilai_{kode_aman}.pdf"
-    )
+    kelas_aman = filter_kelas.replace(" ", "_") if filter_kelas else None
+    bagian_nama = ["laporan_nilai", kode_aman]
+    if selected_jadwal_id:
+        bagian_nama.append(f"jadwal_{selected_jadwal_id}")
+    if kelas_aman:
+        bagian_nama.append(f"kelas_{kelas_aman}")
+    nama_file = f"{'_'.join(bagian_nama)}.pdf"
     return send_file(
         io.BytesIO(pdf_bytes),
         mimetype="application/pdf",

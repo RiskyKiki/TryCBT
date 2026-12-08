@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import re
 import tempfile
 import unittest
 from datetime import datetime, timedelta
@@ -377,19 +378,68 @@ class WebGuruTests(unittest.TestCase):
         self.assertIn("UTS PBO", rekap_html)
         self.assertNotIn("UTS Basis Data", rekap_html)
 
-        # Ekspor PDF menghasilkan berkas PDF valid
-        pdf_resp = self.client.get("/guru/rekap-nilai/pdf?id_jadwal=1")
+        # Ekspor PDF menghasilkan berkas PDF valid (beserta filter kelas)
+        pdf_resp = self.client.get("/guru/rekap-nilai/pdf?id_jadwal=1&kelas=XI+RPL+1")
         self.assertEqual(pdf_resp.status_code, 200)
         self.assertEqual(pdf_resp.mimetype, "application/pdf")
         self.assertTrue(pdf_resp.data.startswith(b"%PDF-"))
         pdf_resp.close()
 
-        # Detail hasil mapel sendiri diizinkan, mapel lain ditolak 403
+        pdf_empty_kelas = self.client.get("/guru/rekap-nilai/pdf?id_jadwal=1&kelas=XII+RPL+9")
+        self.assertEqual(pdf_empty_kelas.status_code, 200)
+        self.assertTrue(pdf_empty_kelas.data.startswith(b"%PDF-"))
+        pdf_empty_kelas.close()
+
+        # Detail hasil mapel sendiri diizinkan, menampilkan kunci & pembahasan; mapel lain ditolak 403
         ok_detail = self.client.get("/guru/hasil/1")
         self.assertEqual(ok_detail.status_code, 200)
-        self.assertIn("Andi Pratama", ok_detail.get_data(as_text=True))
+        detail_html = ok_detail.get_data(as_text=True)
+        self.assertIn("Andi Pratama", detail_html)
+        self.assertIn("Pilihan Ganda", detail_html)
+        self.assertIn("Kunci:", detail_html)
+        self.assertIn("Pembungkusan data dan method.", detail_html)
         self.assertEqual(self.client.get("/guru/hasil/2").status_code, 403)
         self.assertEqual(self.client.get("/guru/rekap-nilai/pdf?id_jadwal=2").status_code, 403)
+
+    def test_benar_salah_abaikan_opsi_selain_ab_dan_proteksi_csrf(self) -> None:
+        self._login_guru_pbo()
+        # Kirim field tersembunyi opsi C & kunci C pada mode BENAR_SALAH -> harus diabaikan
+        resp_bs = self.client.post(
+            "/guru/soal/baru",
+            data={
+                "jenis_soal": "BENAR_SALAH",
+                "pertanyaan": "Java dan Python mendukung OOP.",
+                "bobot": "10",
+                "opsi_teks_A": "Benar",
+                "opsi_teks_B": "Salah",
+                "opsi_teks_C": "Ragu",
+                "kunci_opsi": ["A", "C"],
+            },
+            follow_redirects=True,
+        )
+        self.assertEqual(resp_bs.status_code, 200)
+        self.assertIn("Butir soal baru berhasil ditambahkan", resp_bs.get_data(as_text=True))
+        soal_bs = self.soal_dao.find_by_id(3)
+        self.assertIsNotNone(soal_bs)
+        assert soal_bs is not None
+        self.assertEqual([o.label_opsi for o in soal_bs.opsi_jawaban], ["A", "B"])
+
+        # Aktifkan CSRF dan uji POST tanpa token vs dengan token
+        self.app.config["CSRF_ENABLED"] = True
+        no_csrf = self.client.post("/guru/soal/3/hapus")
+        self.assertEqual(no_csrf.status_code, 400)
+
+        daftar_html = self.client.get("/guru/soal").get_data(as_text=True)
+        match = re.search(r'name="csrf_token"\s+value="([^"]+)"', daftar_html)
+        self.assertIsNotNone(match)
+        assert match is not None
+        with_csrf = self.client.post(
+            "/guru/soal/3/hapus",
+            data={"csrf_token": match.group(1)},
+            follow_redirects=True,
+        )
+        self.assertEqual(with_csrf.status_code, 200)
+        self.assertIn("Butir soal berhasil dihapus", with_csrf.get_data(as_text=True))
 
 
 if __name__ == "__main__":

@@ -145,6 +145,7 @@
                   <div class="inline-flex items-center gap-1.5">
                     <a href="{{ url_for('web.guru_edit_soal', id_soal=soal.id_soal) }}" class="px-2.5 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-sm transition-colors duration-state-change">Edit</a>
                     <form method="post" action="{{ url_for('web.guru_hapus_soal', id_soal=soal.id_soal) }}" onsubmit="return confirm('Hapus butir soal ini?');" class="inline">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                       <button type="submit" class="px-2.5 py-1.5 rounded bg-warning-tint text-on-warning-tint hover:bg-status-warning hover:text-on-status-warning font-label text-label-sm transition-colors duration-state-change">Hapus</button>
                     </form>
                   </div>

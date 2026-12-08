@@ -1,101 +1,94 @@
 # Ringkasan Progres Proyek TryCBT
 
-Dokumen ini merangkum progres terbaru proyek **TryCBT** hingga tahap **Setup Web Login & Autentikasi**, sebagai panduan untuk melanjutkan pengembangan pada sesi berikutnya.
+Dokumen ini merangkum seluruh progres pengembangan **TryCBT** hingga tahap **Penyelarasan Diagram UML (`draw.io/`) dan Penyempurnaan Dokumentasi Proyek**.
 
 ---
 
-## 1. Struktur UI Referensi (Template Statis)
+## 1. Ringkasan Modul yang Sudah Selesai
 
-Template HTML statis dari Stitch sudah diorganisasi ke folder terpisah dan ditambahkan ke `.gitignore` (tidak ikut ter-commit ke repositori):
+1. **Database, Model, DAO, & Service (`sql/`, `model/`, `dao/`, `service/`, `report/`, `util/`)**:
+   - Skema MySQL `db_trycbt` (`user`, `siswa`, `guru`, `admin`, `mapel`, `soal`, `opsi_jawaban`, `jadwal_ujian`, `hasil_ujian`, `jawaban_siswa`) beserta data seed awal ([sql/db_trycbt.sql](sql/db_trycbt.sql) & [sql/seed_db_trycbt.sql](sql/seed_db_trycbt.sql)).
+   - Entitas domain (`model/`): `User`, `Siswa`, `Guru`, `Admin`, `MataPelajaran`, `Soal`, `OpsiJawaban`, `JadwalUjian`, `HasilUjian`, `JawabanSiswa`.
+   - Lapisan akses data (`dao/`): `BaseDAO`, `UserDAO`, `SiswaDAO`, `GuruDAO`, `MapelDAO`, `SoalDAO`, `JadwalDAO`, `HasilUjianDAO`.
+   - Lapisan layanan bisnis (`service/`):
+     - `AuthService` (autentikasi `bcrypt` & verifikasi status aktif).
+     - `UjianService` (daftar ujian aktif, validasi jadwal & token, muat sesi ujian, submit jawaban + validasi batas waktu `waktu_selesai` + grace period, riwayat nilai, dan detail hasil termasuk `kunci_jawaban`).
+     - `SoalService` (CRUD bank soal `PG`, `PG_KOMPLEKS`, `BENAR_SALAH` + validasi dan upload/cleanup media gambar soal & opsi via `MediaStorage`).
+     - `JadwalService` (CRUD jadwal ujian dan generate ulang token 6 karakter).
+     - `MasterDataService` (CRUD data siswa, guru, dan mata pelajaran).
+     - `LaporanService` (rekap nilai terfilter jadwal/mapel/siswa/kelas dan ekspor PDF).
+   - Generator Laporan PDF (`report/laporan_generator.py`, `report/laporan_nilai_pdf.py`) berbasis ReportLab.
 
-- **`ui_siswa/`** (dari `stitch_siswa.html`):
-  - `01-login-siswa/HalamanLoginSiswa.html`
-  - `02-dashboard-siswa/DashboardSiswa.html`
-  - `03-ruang-ujian/RuangUjianTKA.html`
-  - `04-konfirmasi-selesai/ModalKonfirmasiSelesai.html`
-  - `05-nilai-instan/HalamanNilaiInstan.html`
-  - `assets/` (`palette.css`, `tailwind-config.js`, `images/login-ilustrasi.png`, `images/tanaman-tomat.png`, `images/soal-denah-kebun.svg`)
-- **`ui_guru_admin/`** (dari `stich_guru&admin.html` dan `stich_admin.html`):
-  - **Panel Guru:** `guru-01-login/LoginGuruAdmin.html`, `guru-02-bank-soal/BankSoalPaket.html`, `guru-03-daftar-butir/DaftarButirSoal.html`, `guru-04-editor-soal/EditorButirSoal.html`, `guru-05-monitoring/LiveMonitoringPeserta.html`, `guru-06-rekap-analisis/RekapAnalisisHasil.html`, `guru-07-analisis-butir/AnalisisButirSoal.html`, `guru-07-modal-rincian/ModalRincianJawaban.html`
-  - **Panel Admin:** `admin-01-dashboard/DashboardAdmin.html`, `admin-02-jadwal-token/JadwalTokenMapel.html`, `admin-03-data-siswa/DataSiswa.html`, `admin-04-data-master/DataMasterSekolah.html`, `admin-05-monitoring/LiveMonitoringAdmin.html`, `admin-06-rekap-nilai/RekapNilaiSekolah.html`
-  - `assets/` (`palette.css`, `tailwind-config.js`, `images/opsi-gambar-a.png`)
+2. **Web Auth & Keamanan Dasar (`web/auth.py`, `web/routes_auth.py`, `web/blueprint.py`, `web/__init__.py`)**:
+   - Login terpisah Portal Siswa (`/login/siswa`) dan Portal Staf (`/login/staf`), session management, logout sesuai peran, proteksi `@role_required(...)`, serta halaman error `403` dan `404`.
+   - Proteksi CSRF berbasis session (`get_csrf_token`, `validate_csrf_token`, `_protect_csrf`) pada seluruh form POST (otomatis nonaktif saat `TESTING=True` kecuali `CSRF_ENABLED=True`).
+   - Helper tampilan: `label_jenis_soal`, `status_jadwal_label`, `get_initials`, `media_url`.
+   - Endpoint media terproteksi `/uploads/<path:filename>` hanya untuk pengguna terautentikasi.
 
----
+3. **Alur Ujian Siswa (`web/routes_siswa.py`, `web/templates/siswa/*`)**:
+   - **Dashboard Siswa**: daftar jadwal ujian aktif, input token, status lanjutkan/selesai, dan tabel riwayat nilai.
+   - **Ruang Ujian**: dukungan soal `PG`, `PG_KOMPLEKS` (dengan deduplikasi & pengurutan label jawaban), dan `BENAR_SALAH`, pratinjau/zoom gambar soal & opsi, pengatur ukuran font, tandai ragu-ragu, autosave draf di `sessionStorage`, countdown timer (`HH:MM:SS` / `MM:SS`) dengan auto-submit, serta modal konfirmasi selesai.
+   - **Nilai Instan**: skor akhir, status kelulusan terhadap KKM, rekap per kategori soal, rincian jawaban lengkap dengan label jenis soal yang ramah, kunci jawaban, dan pembahasan.
 
-## 2. Implementasi Web Server, Login, & Auth (Langkah 1 — Selesai)
+4. **Panel Guru (`web/routes_guru.py`, `web/templates/guru/*`)**:
+   - **Ringkasan Bank Soal**: KPI jumlah butir soal per tipe, total bobot (disertai pengingat bila total bobot $\ne 100$), dan daftar jadwal ujian mapel terkait dengan status 3 kondisi (`Aktif` / `Akan Datang` / `Selesai`).
+   - **Manajemen Butir Soal**: daftar soal dengan filter pencarian & jenis soal, form tambah/edit soal (CRUD + upload/hapus gambar soal & opsi), serta hapus soal.
+   - **Rekap Nilai & PDF**: filter jadwal ujian, kelas, dan nama/NIS siswa, rincian jawaban siswa (dengan kunci & pembahasan), serta ekspor PDF terfilter jadwal & kelas.
 
-Lapisan web dibangun menggunakan **Flask** dan terhubung ke `AuthService` + `UserDAO` (verifikasi `bcrypt` ke tabel `user`, `siswa`, `guru`, dan `admin`).
-
-### File yang Ditambahkan / Diperbarui
-- `requirements.txt`: menambahkan `flask==3.1.3` (sudah terpasang di `.venv`).
-- `main.py`: entry point server web Flask (`create_app()`, default `127.0.0.1:5000`).
-- `web/auth.py`:
-  - Manajemen session (`set_authenticated_session`, `clear_authenticated_session`, `load_current_user`).
-  - Pemetaan URL per peran (`url_for_role_home`, `url_for_role_login`) dan helper `get_initials`.
-  - Decorator `@role_required(...)` untuk membatasi akses berdasarkan peran.
-- `web/__init__.py`:
-  - Factory `create_app(user_dao=None, secret_key=None)` dan blueprint `web_bp`.
-  - Middleware `_bind_current_user` untuk memuat `g.current_user` di setiap request.
-  - Penanganan error koneksi MySQL saat login agar menampilkan pesan informatif di UI.
-- `web/static/`:
-  - `palette.css`, `tailwind-config.js`, dan `images/login-ilustrasi.png`.
-- `web/templates/`:
-  - `auth/login_siswa.html` — Form login khusus Siswa + tautan ke Portal Staf.
-  - `auth/login_guru_admin.html` — Form login Guru & Admin (tab pilih peran + routing otomatis berdasarkan role DB) + tautan ke Portal Siswa.
-  - `siswa/dashboard.html` — Halaman utama Siswa menampilkan nama, kelas, NIS, dan tombol logout.
-  - `guru/bank_soal.html` — Halaman utama Guru menampilkan nama, NIP, dan tombol logout.
-  - `admin/dashboard.html` — Halaman utama Admin menampilkan nama, level akses, dan tombol logout.
-  - `errors/403.html` — Halaman akses ditolak (HTTP 403) ketika user membuka halaman peran lain.
-- `tests/test_web_auth.py`:
-  - 9 unit test untuk alur redirect login, validasi portal, proteksi `@role_required` (403), akun nonaktif/password salah, logout, static assets, dan error koneksi MySQL.
-
-### Rute Web Aktif Saat Ini
-- `GET /` dan `GET /login` → redirect ke dashboard peran jika sudah login, atau ke `/login/siswa`.
-- `GET, POST /login/siswa` → login akun `Siswa`, redirect ke `/siswa/dashboard`.
-- `GET, POST /login/staf` → login akun `Guru` atau `Admin`, redirect otomatis ke `/guru/bank-soal` atau `/admin/dashboard`.
-- `GET, POST /logout` → hapus session, kembali ke halaman login sesuai peran sebelumnya.
-- `GET /siswa/dashboard` (`Siswa`)
-- `GET /guru/bank-soal` (`Guru`)
-- `GET /admin/dashboard` (`Admin`)
+5. **Panel Admin Penuh (`web/routes_admin.py`, `web/templates/admin/*`)**:
+   - **Dashboard Admin**: KPI dinamis (siswa, guru, mapel, kelas, jadwal aktif), tabel kesiapan bank soal per mata pelajaran, dan ringkasan peserta per kelas.
+   - **Jadwal & Token Mapel**: tambah, edit, hapus jadwal ujian, serta acak ulang (*regenerate*) token.
+   - **Data Siswa & Data Guru**: CRUD akun lengkap, filter pencarian/kelas/mapel, ubah password opsional, serta toggle status aktif login.
+   - **Mata Pelajaran**: CRUD kode mapel, nama mapel, dan KKM beserta ringkasan jumlah guru/soal/jadwal.
+   - **Rekap Nilai Sekolah & PDF**: rekap nilai lintas mata pelajaran, jadwal, dan kelas, detail jawaban siswa, serta ekspor PDF laporan sekolah.
 
 ---
 
-## 3. Status Pengujian & Git
+## 2. Hasil Audit & Penyelarasan Diagram UML (`draw.io/`)
+
+Seluruh file diagram sumber di folder `draw.io/` telah diaudit dan diselaraskan agar sesuai dengan implementasi aplikasi aktual:
+
+1. **`draw.io/UsecaseDiagram.drawio`**:
+   - Menghapus relasi `Admin` → `Mengelola Bank Soal` karena pada aplikasi aktual pengelolaan bank soal (`/guru/soal/*`) khusus untuk `Guru` (Admin memantau kesiapan bank soal secara *read-only* di Dashboard Admin).
+   - Memperbarui label `Melakukan Login` menjadi `Melakukan Login & Logout`.
+2. **`draw.io/ClassDiagram.drawio`**:
+   - **Halaman 1 (`Domain Model`)**: menyelaraskan atribut dan method pada `Siswa`, `Guru`, `Admin`, `MataPelajaran` (`daftar_soal`), `Soal` (`opsi_jawaban`), `HasilUjian` (`daftar_jawaban`), `JawabanSiswa` (`soal`, menghapus `simpan_jawaban()` yang tidak ada di dataclass), `LaporanGenerator` (`format_laporan`), dan `LaporanNilaiPDF` (`_subjudul`, `_normalisasi_baris`).
+   - **Halaman 2 (`Layered Architecture`)**: memperbarui dari 3-layer menjadi arsitektur 5-layer lengkap (`Web Layer` → `Service Layer` → `DAO / Report / Utility Layer` → `Model Layer`) sesuai struktur `web/`, `service/`, `dao/`, `report/`, `util/`, dan `model/`.
+3. **`draw.io/ActivityDiagram.drawio`**:
+   - Menyelaraskan seluruh 10 diagram aktivitas dengan alur web Flask aktual (pemisahan Portal Siswa vs Staf, validasi CSRF, `UjianService`, `SoalService`, `JadwalService`, `MasterDataService`, `LaporanService`, penyempurnaan alur simpan hasil ujian `status_ujian='SELESAI'`, serta membatasi Diagram 5 khusus untuk `Guru`).
+4. **`draw.io/SequenceDiagram.drawio`**:
+   - Menyelaraskan 4 diagram sequence (`Login`, `Mengerjakan Ujian`, `Menyimpan Jawaban & Nilai`, `Mencetak Laporan PDF (Guru & Admin)`) dengan signature method service/DAO dan route web aktual.
+
+> *Catatan:* File `.svg` di `draw.io/` merupakan ekspor visual dari versi sebelumnya. Karena tidak ada CLI Draw.io di lingkungan terminal, bila ingin memperbarui pratinjau `.svg`, buka file `.drawio` di VS Code (ekstensi Draw.io) atau diagrams.net lalu ekspor ulang ke SVG.
+
+---
+
+## 3. Daftar Rute Web Aktif (41 URL Rules)
+
+- **Auth & Media:** `/`, `/login`, `/login/siswa`, `/login/staf`, `/logout`, `/uploads/<path:filename>`
+- **Siswa:** `/siswa/dashboard`, `/siswa/mulai-ujian`, `/siswa/ujian/<id_jadwal>`, `/siswa/ujian/<id_jadwal>/submit`, `/siswa/hasil/<id_hasil>`
+- **Guru:** `/guru/bank-soal`, `/guru/soal`, `/guru/soal/baru`, `/guru/soal/<id_soal>/edit`, `/guru/soal/<id_soal>/hapus`, `/guru/rekap-nilai`, `/guru/rekap-nilai/pdf`, `/guru/hasil/<id_hasil>`
+- **Admin:** `/admin/dashboard`, `/admin/jadwal`, `/admin/jadwal/tambah`, `/admin/jadwal/<id_jadwal>/edit`, `/admin/jadwal/<id_jadwal>/token`, `/admin/jadwal/<id_jadwal>/hapus`, `/admin/siswa`, `/admin/siswa/tambah`, `/admin/siswa/<id_siswa>/edit`, `/admin/siswa/<id_siswa>/hapus`, `/admin/guru`, `/admin/guru/tambah`, `/admin/guru/<id_guru>/edit`, `/admin/guru/<id_guru>/hapus`, `/admin/mapel`, `/admin/mapel/tambah`, `/admin/mapel/<id_mapel>/edit`, `/admin/mapel/<id_mapel>/hapus`, `/admin/rekap-nilai`, `/admin/rekap-nilai/pdf`, `/admin/hasil/<id_hasil>`
+
+---
+
+## 4. Status Pengujian
 
 - **Unit Test (`.\.venv\Scripts\python.exe -m unittest discover -s tests -v`):**
-  - **15 test lulus (`OK`)**: 6 test di `tests/test_soal_gambar.py` + 9 test di `tests/test_web_auth.py`.
-  - *Catatan:* `test_web_auth.py` menggunakan mock `_FakeUserDAO` dan `_BrokenDBUserDAO` karena MySQL `localhost:3306` belum diuji langsung di sesi ini.
-- **Git Status:**
-  - `.gitignore` sudah diperbarui untuk mengabaikan `ui_guru_admin/`, `ui_siswa/`, `stich_admin.html`, `stitch_siswa.html`, dan `stich_guru&admin.html`.
-  - Seluruh perubahan kode sebelumnya sudah di-stage (`git add -A`) dan siap di-commit.
+  - **31 test lulus (`OK`)**:
+    - `tests/test_soal_gambar.py` (6 test — termasuk `test_drawio_xml_valid`)
+    - `tests/test_web_auth.py` (9 test)
+    - `tests/test_web_siswa.py` (5 test)
+    - `tests/test_web_guru.py` (5 test)
+    - `tests/test_web_admin.py` (6 test)
+  - *Catatan:* Pengujian web memakai in-memory/fake DAO dan temporary storage agar terisolasi tanpa ketergantungan pada MySQL aktif.
 
 ---
 
-## 4. Cara Menjalankan di Lokal
+## 5. Rencana Lanjutan (Opsional / Pengembangan Berikutnya)
 
-1. Aktifkan layanan **MySQL** di XAMPP dan pastikan database `db_trycbt` sudah di-import dari `sql/db_trycbt.sql` serta `sql/seed_db_trycbt.sql`.
-2. Jalankan server:
-   ```powershell
-   .\.venv\Scripts\python.exe main.py
-   ```
-3. Buka `http://127.0.0.1:5000` di browser.
-   - Akun seed (`seed_db_trycbt.sql`):
-     - Siswa: `2026001` / `siswa123`
-     - Guru: `guru_pbo` / `guru123`
-     - Admin: `admin` / `admin123`
-4. Untuk menghentikan server, tekan `Ctrl + C` di terminal.
-
----
-
-## 5. Rencana Lanjutan (Untuk Sesi Berikutnya)
-
-1. **Integrasi Alur Ujian Siswa (`UjianService`)**:
-   - Tampilkan jadwal ujian aktif & riwayat nilai dinamis di `web/templates/siswa/dashboard.html`.
-   - Buat rute verifikasi token mapel (`/siswa/mulai-ujian`), halaman ruang ujian (`RuangUjianTKA.html`) untuk tipe `PG`, `PG_KOMPLEKS`, dan `BENAR_SALAH` (beserta modal konfirmasi selesai), serta halaman nilai instan (`HalamanNilaiInstan.html`).
-2. **Integrasi Panel Guru (`SoalService` & `LaporanService`)**:
-   - Daftar butir soal per mapel, editor soal (CRUD + upload gambar `uploads/soal` dan `uploads/opsi`), serta rekap nilai & ekspor PDF (`report/laporan_nilai_pdf.py`).
-3. **Integrasi Panel Admin (`JadwalService`, `MasterDataService`, `LaporanService`)**:
-   - CRUD data siswa, guru, mapel, jadwal ujian + generate token, serta rekap nilai sekolah.
-4. **Fitur Tambahan (jika diperlukan untuk menyamai mockup UI)**:
-   - Query/service untuk *Live Monitoring* peserta yang sedang mengerjakan ujian dan *Analisis Butir Soal* (sebaran pemilih opsi).
-5. **Pengujian End-to-End dengan MySQL XAMPP aktif.**
+1. **Pengujian End-to-End (E2E) langsung dengan MySQL XAMPP aktif** untuk memverifikasi seluruh transaksi SQL nyata.
+2. **Fitur Lanjutan Opsional** (berdasarkan mockup referensi UI):
+   - *Live Monitoring* peserta ujian secara real-time dengan autosave jawaban ke database (`status_ujian='SEDANG_MENGERJAKAN'`).
+   - *Analisis Butir Soal* (sebaran pemilih opsi A/B/C/D per soal pada panel Guru).
+3. **Penyempurnaan Operasional Lab Offline**: mengunduh aset Tailwind CSS/ikon/font ke `web/static/` agar aplikasi tampil penuh tanpa koneksi internet.

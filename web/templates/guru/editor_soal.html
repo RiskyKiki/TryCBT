@@ -32,6 +32,7 @@
     {% endif %}
 
     <form method="post" enctype="multipart/form-data" class="flex flex-col gap-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <!-- Pilih Tipe Soal -->
       <section class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -192,6 +193,8 @@
             const lbl = row.dataset.label;
             if (lbl !== 'A' && lbl !== 'B') {
               row.classList.add('hidden');
+              const cb = row.querySelector('.kunci-checkbox');
+              if (cb) cb.checked = false;
             } else {
               row.classList.remove('hidden');
             }

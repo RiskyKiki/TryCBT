@@ -17,6 +17,7 @@ from model.opsi_jawaban import OpsiJawaban
 from model.siswa import Siswa
 from model.soal import Soal
 from model.user import User
+from service.exceptions import ExamSessionError
 from service.ujian_service import UjianService
 from util.media_storage import MediaStorage
 from web import create_app
@@ -289,12 +290,12 @@ class WebSiswaTests(unittest.TestCase):
         self.assertEqual(self.client.get("/uploads/soal/.gitkeep").status_code, 404)
         self.assertEqual(self.client.get("/uploads/lain/rahasia.png").status_code, 404)
 
-        # Submit jawaban lengkap (PG=B, PG_KOMPLEKS=[A,B], BENAR_SALAH=B -> skor 100.00 LULUS)
+        # Submit jawaban lengkap (PG=B, PG_KOMPLEKS=[B, A, B] dideduplikasi/urut menjadi A,B, BENAR_SALAH=B -> skor 100.00 LULUS)
         submit = self.client.post(
             "/siswa/ujian/1/submit",
             data={
                 "jawaban_1": "B",
-                "jawaban_2": ["A", "B"],
+                "jawaban_2": ["B", "A", "B"],
                 "jawaban_3": "B",
             },
             follow_redirects=False,
@@ -308,6 +309,11 @@ class WebSiswaTests(unittest.TestCase):
         self.assertIn("100.00", hasil_html)
         self.assertIn("LULUS", hasil_html)
         self.assertIn("Encapsulation membungkus data dan method.", hasil_html)
+        self.assertIn("Pilihan Ganda", hasil_html)
+        self.assertIn("PG Kompleks", hasil_html)
+        self.assertIn("Benar / Salah", hasil_html)
+        self.assertIn("Kunci:", hasil_html)
+        self.assertIn("A, B", hasil_html)
 
         # Dashboard kini menampilkan status selesai & riwayat nilai
         dash_after = self.client.get("/siswa/dashboard")
@@ -337,6 +343,31 @@ class WebSiswaTests(unittest.TestCase):
 
         not_found = self.client.get("/siswa/hasil/999")
         self.assertEqual(not_found.status_code, 404)
+
+    def test_submit_melewati_batas_waktu_jadwal_ditolak(self) -> None:
+        self._login_siswa("2026001")
+        self.client.post("/siswa/mulai-ujian", data={"id_jadwal": "1", "token": "PBO123"})
+
+        # Simulasi waktu_selesai melewati batas akhir jadwal + grace period
+        with self.assertRaises(ExamSessionError):
+            self.ujian_service.submit_ujian(
+                id_jadwal=1,
+                id_siswa=4,
+                jawaban_map={1: "B"},
+                waktu_selesai=datetime.now() + timedelta(days=2),
+            )
+
+        # Simulasi jadwal berakhir tepat saat siswa mencoba submit lewat endpoint web
+        jadwal_1 = self.ujian_service._jadwal_dao.find_by_id(1)
+        assert jadwal_1 is not None
+        jadwal_1.waktu_selesai = datetime.now() - timedelta(minutes=10)
+        resp = self.client.post(
+            "/siswa/ujian/1/submit",
+            data={"jawaban_1": "B"},
+            follow_redirects=True,
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("Waktu jadwal ujian telah berakhir", resp.get_data(as_text=True))
 
     def test_dashboard_handles_mysql_error_gracefully(self) -> None:
         broken_app = create_app(

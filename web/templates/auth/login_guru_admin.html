@@ -75,6 +75,7 @@
         {% endif %}
 
         <form class="flex flex-col gap-4" id="login-form" method="post" action="{{ url_for('web.login_staf') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" id="selected-role-input" name="selected_role" value="{{ selected_role }}">
 
           <label class="flex flex-col gap-1.5">

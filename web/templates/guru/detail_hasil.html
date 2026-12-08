@@ -51,16 +51,17 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-0.5 rounded bg-primary-tint text-on-primary-tint font-headline text-label-sm tabular-nums">No. {{ loop.index }}</span>
-              <span class="px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm">{{ item.jenis_soal }}</span>
+              <span class="px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm">{{ label_jenis_soal(item.jenis_soal) }}</span>
               {% if item.is_benar %}
                 <span class="px-2.5 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">Benar (+{{ '%.1f'|format(item.skor_diperoleh) }})</span>
               {% else %}
                 <span class="px-2.5 py-0.5 rounded bg-warning-tint text-on-warning-tint font-label text-label-sm">Salah (0.0)</span>
               {% endif %}
             </div>
-            <span class="font-label text-label-sm text-on-surface-muted">
-              Jawaban Siswa: <strong class="text-on-surface">{{ item.jawaban_siswa }}</strong>
-            </span>
+            <div class="flex flex-wrap items-center gap-3 font-label text-label-sm text-on-surface-muted">
+              <span>Jawaban Siswa: <strong class="text-on-surface">{{ item.jawaban_siswa }}</strong></span>
+              <span>Kunci: <strong class="text-primary">{{ item.kunci_jawaban or '-' }}</strong></span>
+            </div>
           </div>
 
           {% if img_soal %}
@@ -70,6 +71,13 @@
           {% endif %}
 
           <p class="font-body text-body-md text-on-surface whitespace-pre-line">{{ item.pertanyaan }}</p>
+
+          {% if item.pembahasan %}
+            <div class="bg-background-main border-l-4 border-primary rounded-r-md px-4 py-3">
+              <span class="block font-label text-label-sm text-primary mb-0.5">Pembahasan</span>
+              <p class="font-body text-body-sm text-on-surface-muted whitespace-pre-line">{{ item.pembahasan }}</p>
+            </div>
+          {% endif %}
         </article>
       {% endfor %}
     </section>

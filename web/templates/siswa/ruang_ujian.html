@@ -67,6 +67,7 @@
   {% endwith %}
 
   <form id="exam-form" method="post" action="{{ url_for('web.siswa_submit_ujian', id_jadwal=jadwal.id_jadwal) }}" class="flex-1 flex flex-col">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <!-- Workspace Utama -->
     <main class="flex-1 max-w-[1392px] w-full mx-auto px-6 py-6 pb-28 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -656,9 +657,12 @@
       let autoSubmitted = false;
 
       function renderTimer() {
-        const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+        const hours = Math.floor(secondsLeft / 3600);
+        const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0');
         const secs = String(secondsLeft % 60).padStart(2, '0');
-        timerEl.textContent = `${mins}:${secs}`;
+        timerEl.textContent = hours > 0
+          ? `${String(hours).padStart(2, '0')}:${mins}:${secs}`
+          : `${mins}:${secs}`;
         if (secondsLeft <= 300) {
           timerBox.classList.remove('bg-primary-tint', 'text-on-primary-tint');
           timerBox.classList.add('bg-warning-tint', 'text-on-warning-tint');

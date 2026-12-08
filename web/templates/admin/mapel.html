@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mata Pelajaran &amp; KKM — Panel Admin CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex">
+
+  {% with active_menu='mapel' %}{% include 'admin/_sidebar.html' %}{% endwith %}
+
+  <main class="flex-1 p-6 flex flex-col gap-5 min-w-0">
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-surface">Manajemen Mata Pelajaran</h1>
+        <p class="font-body text-body-sm text-on-surface-muted">Kelola daftar mata pelajaran, kode mapel, dan batas nilai KKM ketuntasan.</p>
+      </div>
+      {% if mapel_edit %}
+        <a href="{{ url_for('web.admin_mapel') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-surface border border-border-subtle text-on-surface hover:bg-status-unanswered font-label text-label-sm">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Tambah Mapel Baru</span>
+        </a>
+      {% endif %}
+    </header>
+
+    {% if db_error %}
+      <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+        <i data-lucide="database-zap" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p class="font-body text-body-md">{{ db_error }}</p>
+      </div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flex flex-col gap-2">
+          {% for category, message in messages %}
+            {% if category == 'success' %}
+              <div role="status" class="bg-answered-tint border border-status-answered rounded-md p-4 flex items-start gap-3 text-on-answered-tint">
+                <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% else %}
+              <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <!-- Form Tambah / Edit Mapel -->
+      <section class="xl:col-span-4 bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+        <div class="pb-3 border-b border-border-subtle">
+          <h2 class="font-headline text-title-md text-on-surface">
+            {{ 'Edit Mapel: ' ~ mapel_edit.kode_mapel if mapel_edit else 'Tambah Mata Pelajaran Baru' }}
+          </h2>
+          <p class="font-body text-body-sm text-on-surface-muted">KKM bernilai antara 0 hingga 100.</p>
+        </div>
+
+        <form method="post" action="{{ url_for('web.admin_edit_mapel', id_mapel=mapel_edit.id_mapel) if mapel_edit else url_for('web.admin_tambah_mapel') }}" class="flex flex-col gap-3.5">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Kode Mapel</span>
+            <input type="text" name="kode_mapel" required value="{{ mapel_edit.kode_mapel if mapel_edit else '' }}" placeholder="Contoh: MTK-5" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Nama Mata Pelajaran</span>
+            <input type="text" name="nama_mapel" required value="{{ mapel_edit.nama_mapel if mapel_edit else '' }}" placeholder="Contoh: TKA Numerasi" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">KKM (Kriteria Ketuntasan Minimal)</span>
+            <input type="number" name="kkm" min="0" max="100" step="0.5" required value="{{ mapel_edit.kkm if mapel_edit else 75 }}" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-headline text-label-md text-on-surface tabular-nums focus:border-primary">
+          </label>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
+            {% if mapel_edit %}
+              <a href="{{ url_for('web.admin_mapel') }}" class="px-4 py-2 rounded bg-background-main border border-border-subtle text-on-surface font-label text-label-sm">Batal</a>
+            {% endif %}
+            <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
+              <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+              <span>{{ 'Simpan Perubahan' if mapel_edit else 'Tambah Mapel' }}</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Daftar Mata Pelajaran -->
+      <section class="xl:col-span-8 flex flex-col gap-4">
+        <form method="get" action="{{ url_for('web.admin_mapel') }}" class="bg-surface border border-border-subtle rounded-md p-3 shadow-sm flex flex-wrap gap-3 items-center">
+          <div class="flex-1 min-w-[220px] relative flex items-center">
+            <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ kata_kunci }}" placeholder="Cari kode atau nama mata pelajaran..." class="w-full pl-9 pr-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface">
+          </div>
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm">Cari</button>
+          {% if kata_kunci %}
+            <a href="{{ url_for('web.admin_mapel') }}" class="px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted font-label text-label-sm">Reset</a>
+          {% endif %}
+        </form>
+
+        <div class="bg-surface border border-border-subtle rounded-md shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-background-main border-b border-border-subtle">
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted w-12 text-center">No</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Kode</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Nama Mata Pelajaran</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted text-center">KKM</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted text-center">Guru / Soal / Jadwal</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border-subtle font-body text-body-sm">
+              {% if mapel_rows %}
+                {% for row in mapel_rows %}
+                  {% set m = row.mapel %}
+                  <tr class="hover:bg-background-main">
+                    <td class="px-4 py-3 text-center font-headline text-label-md tabular-nums">{{ loop.index }}</td>
+                    <td class="px-4 py-3">
+                      <span class="px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm">{{ m.kode_mapel }}</span>
+                    </td>
+                    <td class="px-4 py-3 font-title text-label-md text-on-surface">{{ m.nama_mapel }}</td>
+                    <td class="px-4 py-3 text-center font-headline text-label-md text-primary tabular-nums">{{ '%.0f'|format(m.kkm) }}</td>
+                    <td class="px-4 py-3 text-center text-xs text-on-surface-muted tabular-nums">
+                      {{ row.jumlah_guru }} Guru • {{ row.jumlah_soal }} Soal • {{ row.jumlah_jadwal }} Jadwal
+                    </td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-1.5">
+                        <a href="{{ url_for('web.admin_edit_mapel', id_mapel=m.id_mapel) }}" class="px-2.5 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-xs">Edit</a>
+                        <form method="post" action="{{ url_for('web.admin_hapus_mapel', id_mapel=m.id_mapel) }}" onsubmit="return confirm('Hapus mata pelajaran ini?');" class="inline">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button type="submit" class="px-2.5 py-1.5 rounded bg-warning-tint text-on-warning-tint hover:bg-status-warning hover:text-on-status-warning font-label text-xs">Hapus</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="6" class="px-4 py-8 text-center text-on-surface-muted">Belum ada mata pelajaran yang sesuai pencarian.</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+          <footer class="px-4 py-3 bg-background-main border-t border-border-subtle">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums">Menampilkan {{ mapel_rows|length }} mata pelajaran</span>
+          </footer>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+</body></html>

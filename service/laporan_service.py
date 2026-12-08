@@ -30,6 +30,7 @@ class LaporanService:
         id_jadwal: Optional[int] = None,
         id_siswa: Optional[int] = None,
         id_mapel: Optional[int] = None,
+        kelas: Optional[str] = None,
     ) -> list[dict]:
         """Mengambil rekap nilai hasil ujian yang diperkaya info siswa, jadwal, dan mapel."""
         if id_siswa is not None and self._siswa_dao.find_by_id(id_siswa) is None:
@@ -58,20 +59,25 @@ class LaporanService:
             m.id_mapel: m for m in self._mapel_dao.find_all() if m.id_mapel is not None
         }
 
+        kelas_bersih = (kelas or "").strip().lower()
+
         hasil_laporan: list[dict] = []
         for hasil in daftar_hasil:
             jadwal = jadwal_map.get(hasil.id_jadwal)
             if id_mapel is not None and (jadwal is None or jadwal.id_mapel != id_mapel):
                 continue
-            ringkasan = hasil.get_ringkasan()
             siswa = siswa_map.get(hasil.id_siswa)
+            kelas_siswa = (siswa.kelas if siswa else "-").strip()
+            if kelas_bersih and kelas_siswa.lower() != kelas_bersih:
+                continue
+            ringkasan = hasil.get_ringkasan()
             mapel = mapel_map.get(jadwal.id_mapel) if jadwal else None
             ringkasan.update(
                 {
                     "id_mapel": jadwal.id_mapel if jadwal else None,
                     "nis": siswa.nis if siswa else "-",
                     "nama_siswa": siswa.nama if siswa else f"Siswa #{hasil.id_siswa}",
-                    "kelas": siswa.kelas if siswa else "-",
+                    "kelas": kelas_siswa if siswa else "-",
                     "nama_ujian": jadwal.nama_ujian if jadwal else f"Jadwal #{hasil.id_jadwal}",
                     "nama_mapel": mapel.nama_mapel if mapel else "-",
                 }
@@ -95,6 +101,7 @@ class LaporanService:
         judul: Optional[str] = None,
         subjudul: Optional[str] = None,
         id_mapel: Optional[int] = None,
+        kelas: Optional[str] = None,
     ) -> str:
         """Membuat file PDF laporan nilai hasil ujian berdasarkan filter yang dipilih."""
         path_bersih = (path or "").strip()
@@ -105,6 +112,7 @@ class LaporanService:
             id_jadwal=id_jadwal,
             id_siswa=id_siswa,
             id_mapel=id_mapel,
+            kelas=kelas,
         )
 
         judul_final = judul or "Laporan Nilai Hasil Ujian Berdasarkan Siswa"
@@ -120,6 +128,8 @@ class LaporanService:
             if id_jadwal is not None:
                 jadwal = self._jadwal_dao.find_by_id(id_jadwal)
                 bagian.append(f"Ujian: {jadwal.nama_ujian}" if jadwal else f"ID Jadwal: {id_jadwal}")
+            if kelas and kelas.strip():
+                bagian.append(f"Kelas: {kelas.strip()}")
             subjudul_final = " | ".join(bagian) if bagian else "Rekap Seluruh Siswa"
 
         generator = LaporanNilaiPDF(judul=judul_final, subjudul=subjudul_final)

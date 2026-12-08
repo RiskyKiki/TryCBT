@@ -1,18 +1,30 @@
 from __future__ import annotations
 
 import mysql.connector
-from flask import abort, g, redirect, render_template, request, send_from_directory, url_for
+from flask import (
+    abort,
+    current_app,
+    g,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
+)
 
 from service.auth_service import AuthService
 from service.exceptions import AuthenticationError, ValidationError
 from web.auth import (
     clear_authenticated_session,
+    get_csrf_token,
     get_initials,
+    label_jenis_soal,
     load_current_user,
-    role_required,
     set_authenticated_session,
+    status_jadwal_label,
     url_for_role_home,
     url_for_role_login,
+    validate_csrf_token,
 )
 from web.blueprint import (
     current_app_media_storage,
@@ -34,11 +46,36 @@ def _bind_current_user() -> None:
         g.current_user = None
 
 
+@web_bp.before_app_request
+def _protect_csrf() -> None:
+    """Memvalidasi token CSRF pada setiap request mutasi saat proteksi CSRF aktif."""
+    if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
+        return
+    csrf_enabled = current_app.config.get(
+        "CSRF_ENABLED",
+        not current_app.config.get("TESTING", False),
+    )
+    if not csrf_enabled:
+        return
+    token = request.form.get("csrf_token") or request.headers.get("X-CSRFToken")
+    if not validate_csrf_token(token):
+        abort(
+            400,
+            description=(
+                "Token keamanan (CSRF) tidak valid atau kedaluwarsa. "
+                "Muat ulang halaman lalu coba lagi."
+            ),
+        )
+
+
 @web_bp.app_context_processor
 def _inject_helpers() -> dict:
     """Menyediakan helper tampilan ke seluruh template Jinja2."""
     return {
+        "csrf_token": get_csrf_token,
         "get_initials": get_initials,
+        "label_jenis_soal": label_jenis_soal,
+        "status_jadwal_label": status_jadwal_label,
         "url_for_role_home": url_for_role_home,
         "media_url": media_url,
     }
@@ -176,10 +213,3 @@ def serve_upload(filename: str):
         abort(404)
 
     return send_from_directory(storage.upload_root, rel_clean)
-
-
-@web_bp.get("/admin/dashboard")
-@role_required("Admin", login_endpoint="web.login_staf")
-def admin_dashboard():
-    """Halaman utama panel Admin setelah berhasil login."""
-    return render_template("admin/dashboard.html", user=g.current_user)

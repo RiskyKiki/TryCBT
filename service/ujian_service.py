@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional
 
 from dao.hasil_ujian_dao import HasilUjianDAO
@@ -132,6 +132,7 @@ class UjianService:
         id_siswa: int,
         jawaban_map: dict[int, str],
         waktu_selesai: Optional[datetime] = None,
+        grace_seconds: int = 120,
     ) -> HasilUjian:
         """Mengevaluasi jawaban siswa, menghitung nilai akhir, dan menyimpannya ke database."""
         if self._siswa_dao.find_by_id(id_siswa) is None:
@@ -144,6 +145,14 @@ class UjianService:
         if self._hasil_dao.sudah_mengerjakan(id_jadwal, id_siswa):
             raise ExamSessionError("Hasil ujian untuk jadwal ini sudah pernah disimpan.")
 
+        waktu_simpan = waktu_selesai or datetime.now()
+        if jadwal.waktu_selesai is not None and waktu_simpan > jadwal.waktu_selesai + timedelta(
+            seconds=max(0, int(grace_seconds))
+        ):
+            raise ExamSessionError(
+                "Waktu jadwal ujian telah berakhir sehingga jawaban tidak dapat dikumpulkan."
+            )
+
         mapel = self._mapel_dao.find_by_id(jadwal.id_mapel)
         if mapel is None:
             raise NotFoundError(f"Mata pelajaran untuk jadwal {id_jadwal} tidak ditemukan.")
@@ -151,8 +160,6 @@ class UjianService:
         daftar_soal = self._soal_dao.find_by_mapel(jadwal.id_mapel)
         if not daftar_soal:
             raise ExamSessionError("Soal ujian tidak ditemukan saat proses penilaian.")
-
-        waktu_simpan = waktu_selesai or datetime.now()
         hasil = HasilUjian(
             id_jadwal=id_jadwal,
             id_siswa=id_siswa,
@@ -250,6 +257,15 @@ class UjianService:
         rincian_jawaban: list[dict] = []
         for item in hasil.daftar_jawaban:
             soal = soal_map.get(item.id_soal)
+            kunci_labels = (
+                sorted(
+                    o.label_opsi.strip().upper()
+                    for o in soal.opsi_jawaban
+                    if o.is_benar()
+                )
+                if soal
+                else []
+            )
             rincian_jawaban.append(
                 {
                     "id_soal": item.id_soal,
@@ -257,6 +273,7 @@ class UjianService:
                     "gambar_soal": soal.gambar_soal if soal else None,
                     "jenis_soal": soal.jenis_soal if soal else "-",
                     "jawaban_siswa": item.jawaban_siswa or "-",
+                    "kunci_jawaban": ", ".join(kunci_labels) if kunci_labels else "-",
                     "is_benar": item.is_benar,
                     "skor_diperoleh": item.skor_diperoleh,
                     "bobot": soal.bobot if soal else 0.0,

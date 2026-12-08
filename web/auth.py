@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from datetime import datetime
 from functools import wraps
+import hmac
+import secrets
 from typing import Callable
 
 from flask import current_app, g, redirect, render_template, session, url_for
@@ -18,6 +21,46 @@ ROLE_LOGIN_ENDPOINTS: dict[str, str] = {
     "Guru": "web.login_staf",
     "Admin": "web.login_staf",
 }
+
+
+def get_csrf_token() -> str:
+    """Mengambil atau membuat token CSRF yang tersimpan pada Flask session."""
+    token = session.get("_csrf_token")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["_csrf_token"] = token
+    return token
+
+
+def validate_csrf_token(token: str | None) -> bool:
+    """Memvalidasi token CSRF kiriman form terhadap token pada session."""
+    expected = session.get("_csrf_token")
+    if not expected or not token:
+        return False
+    return hmac.compare_digest(str(expected), str(token))
+
+
+def label_jenis_soal(kode: str | None) -> str:
+    """Mengubah kode jenis soal menjadi label yang mudah dibaca."""
+    mapping = {
+        "PG": "Pilihan Ganda",
+        "PG_KOMPLEKS": "PG Kompleks",
+        "BENAR_SALAH": "Benar / Salah",
+    }
+    bersih = (kode or "").strip().upper()
+    return mapping.get(bersih, kode or "-")
+
+
+def status_jadwal_label(jadwal, sekarang: datetime | None = None) -> tuple[str, str]:
+    """Mengembalikan kode dan label status jadwal ujian (active/upcoming/finished/unknown)."""
+    if getattr(jadwal, "waktu_mulai", None) is None or getattr(jadwal, "waktu_selesai", None) is None:
+        return ("unknown", "Tidak Diketahui")
+    now = sekarang or datetime.now()
+    if now < jadwal.waktu_mulai:
+        return ("upcoming", "Akan Datang")
+    if now > jadwal.waktu_selesai:
+        return ("finished", "Selesai")
+    return ("active", "Aktif")
 
 
 def get_initials(nama: str) -> str:

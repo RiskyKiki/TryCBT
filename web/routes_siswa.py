@@ -49,11 +49,13 @@ def _ekstrak_jawaban_form() -> dict[int, str]:
         if not raw_id.isdigit():
             continue
         id_soal = int(raw_id)
-        nilai_list = [
-            item.strip().upper()
-            for item in request.form.getlist(key)
-            if item and item.strip()
-        ]
+        nilai_list = sorted(
+            {
+                item.strip().upper()
+                for item in request.form.getlist(key)
+                if item and item.strip()
+            }
+        )
         jawaban_map[id_soal] = ",".join(nilai_list)
     return jawaban_map
 

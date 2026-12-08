@@ -14,6 +14,7 @@ from util.media_storage import MediaStorage
 from web.blueprint import web_bp
 
 # Pastikan seluruh route decorator terdaftar pada web_bp
+import web.routes_admin  # noqa: E402, F401
 import web.routes_auth  # noqa: E402, F401
 import web.routes_guru  # noqa: E402, F401
 import web.routes_siswa  # noqa: E402, F401

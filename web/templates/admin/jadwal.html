@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwal Ujian &amp; Token Mapel — Panel Admin CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex">
+
+  {% with active_menu='jadwal' %}{% include 'admin/_sidebar.html' %}{% endwith %}
+
+  <main class="flex-1 p-6 flex flex-col gap-5 min-w-0">
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-surface">Jadwal Ujian &amp; Kontrol Token Mapel</h1>
+        <p class="font-body text-body-sm text-on-surface-muted">Kelola jadwal pelaksanaan ujian, durasi pengerjaan, dan acak token per mata pelajaran.</p>
+      </div>
+      {% if jadwal_edit %}
+        <a href="{{ url_for('web.admin_jadwal') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-surface border border-border-subtle text-on-surface hover:bg-status-unanswered font-label text-label-sm">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Buat Jadwal Baru</span>
+        </a>
+      {% endif %}
+    </header>
+
+    {% if db_error %}
+      <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+        <i data-lucide="database-zap" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p class="font-body text-body-md">{{ db_error }}</p>
+      </div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flex flex-col gap-2">
+          {% for category, message in messages %}
+            {% if category == 'success' %}
+              <div role="status" class="bg-answered-tint border border-status-answered rounded-md p-4 flex items-start gap-3 text-on-answered-tint">
+                <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% else %}
+              <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <!-- Form Tambah / Edit Jadwal -->
+      <section class="xl:col-span-4 bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+        <div class="pb-3 border-b border-border-subtle">
+          <h2 class="font-headline text-title-md text-on-surface">
+            {{ 'Edit Jadwal #' ~ jadwal_edit.id_jadwal if jadwal_edit else 'Buat Jadwal Ujian Baru' }}
+          </h2>
+          <p class="font-body text-body-sm text-on-surface-muted">Kosongkan kolom token bila ingin digenerate otomatis oleh sistem.</p>
+        </div>
+
+        <form method="post" action="{{ url_for('web.admin_edit_jadwal', id_jadwal=jadwal_edit.id_jadwal) if jadwal_edit else url_for('web.admin_tambah_jadwal') }}" class="flex flex-col gap-3.5">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Mata Pelajaran</span>
+            <select name="id_mapel" required class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+              <option value="">-- Pilih Mata Pelajaran --</option>
+              {% for m in daftar_mapel %}
+                <option value="{{ m.id_mapel }}" {{ 'selected' if jadwal_edit and jadwal_edit.id_mapel == m.id_mapel }}>{{ m.kode_mapel }} — {{ m.nama_mapel }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Nama Ujian</span>
+            <input type="text" name="nama_ujian" required value="{{ jadwal_edit.nama_ujian if jadwal_edit else '' }}" placeholder="Contoh: Penilaian Akhir Semester PBO" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Waktu Mulai</span>
+            <input type="datetime-local" name="waktu_mulai" required value="{{ jadwal_edit.waktu_mulai.strftime('%Y-%m-%dT%H:%M') if jadwal_edit and jadwal_edit.waktu_mulai else '' }}" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Waktu Selesai</span>
+            <input type="datetime-local" name="waktu_selesai" required value="{{ jadwal_edit.waktu_selesai.strftime('%Y-%m-%dT%H:%M') if jadwal_edit and jadwal_edit.waktu_selesai else '' }}" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+          </label>
+
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface">Durasi (Menit)</span>
+              <input type="number" name="durasi_menit" min="1" required value="{{ jadwal_edit.durasi_menit if jadwal_edit else 60 }}" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-headline text-label-md text-on-surface tabular-nums focus:border-primary">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface">Token (Opsional)</span>
+              <input type="text" name="token" maxlength="10" value="{{ jadwal_edit.token if jadwal_edit else '' }}" placeholder="AUTO" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-headline text-label-md uppercase tracking-wider text-on-surface focus:border-primary">
+            </label>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
+            {% if jadwal_edit %}
+              <a href="{{ url_for('web.admin_jadwal') }}" class="px-4 py-2 rounded bg-background-main border border-border-subtle text-on-surface font-label text-label-sm">Batal</a>
+            {% endif %}
+            <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
+              <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+              <span>{{ 'Simpan Perubahan' if jadwal_edit else 'Simpan Jadwal' }}</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Daftar Jadwal & Filter -->
+      <section class="xl:col-span-8 flex flex-col gap-4">
+        <form method="get" action="{{ url_for('web.admin_jadwal') }}" class="bg-surface border border-border-subtle rounded-md p-3 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-5 relative flex items-center">
+            <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ kata_kunci }}" placeholder="Cari nama ujian, mapel, atau token..." class="w-full pl-9 pr-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface">
+          </div>
+          <div class="md:col-span-4">
+            <select name="id_mapel" aria-label="Filter Mata Pelajaran" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface">
+              <option value="">Semua Mata Pelajaran</option>
+              {% for m in daftar_mapel %}
+                <option value="{{ m.id_mapel }}" {{ 'selected' if filter_mapel_id == m.id_mapel }}>{{ m.nama_mapel }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="md:col-span-3 flex gap-2">
+            <button type="submit" class="flex-1 px-3 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm">Filter</button>
+            {% if filter_mapel_id or kata_kunci %}
+              <a href="{{ url_for('web.admin_jadwal') }}" class="px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted font-label text-label-sm">Reset</a>
+            {% endif %}
+          </div>
+        </form>
+
+        <div class="bg-surface border border-border-subtle rounded-md shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-background-main border-b border-border-subtle">
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Nama Ujian &amp; Mapel</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Waktu Pelaksanaan</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Token</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Status</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border-subtle font-body text-body-sm">
+              {% if jadwal_rows %}
+                {% for row in jadwal_rows %}
+                  {% set j = row.jadwal %}
+                  {% set st_kode, st_label = status_jadwal_label(j) %}
+                  <tr class="hover:bg-background-main">
+                    <td class="px-4 py-3">
+                      <p class="font-title text-label-md text-on-surface">{{ j.nama_ujian }}</p>
+                      <p class="text-xs text-on-surface-muted">
+                        {{ row.mapel.nama_mapel if row.mapel else ('Mapel #' ~ j.id_mapel) }} • {{ j.durasi_menit }} Menit
+                      </p>
+                    </td>
+                    <td class="px-4 py-3 text-on-surface-muted tabular-nums text-xs">
+                      {% if j.waktu_mulai and j.waktu_selesai %}
+                        {{ j.waktu_mulai.strftime('%d %b %Y %H:%M') }}<br>
+                        s/d {{ j.waktu_selesai.strftime('%d %b %Y %H:%M') }}
+                      {% else %}
+                        -
+                      {% endif %}
+                    </td>
+                    <td class="px-4 py-3">
+                      <span class="px-2.5 py-1 rounded bg-secondary-tint text-on-secondary-tint font-headline text-label-sm tracking-wider">{{ j.token }}</span>
+                    </td>
+                    <td class="px-4 py-3">
+                      {% if st_kode == 'active' %}
+                        <span class="px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">{{ st_label }}</span>
+                      {% elif st_kode == 'upcoming' %}
+                        <span class="px-2.5 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">{{ st_label }}</span>
+                      {% else %}
+                        <span class="px-2.5 py-1 rounded bg-status-unanswered text-on-status-unanswered font-label text-label-sm">{{ st_label }}</span>
+                      {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-1.5">
+                        <form method="post" action="{{ url_for('web.admin_regenerate_token', id_jadwal=j.id_jadwal) }}" class="inline">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button type="submit" class="px-2.5 py-1.5 rounded bg-secondary-tint text-on-secondary-tint hover:bg-secondary hover:text-on-secondary font-label text-xs">Acak Token</button>
+                        </form>
+                        <a href="{{ url_for('web.admin_edit_jadwal', id_jadwal=j.id_jadwal) }}" class="px-2.5 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-xs">Edit</a>
+                        <form method="post" action="{{ url_for('web.admin_hapus_jadwal', id_jadwal=j.id_jadwal) }}" onsubmit="return confirm('Hapus jadwal ujian ini?');" class="inline">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button type="submit" class="px-2.5 py-1.5 rounded bg-warning-tint text-on-warning-tint hover:bg-status-warning hover:text-on-status-warning font-label text-xs">Hapus</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="5" class="px-4 py-8 text-center text-on-surface-muted">Belum ada jadwal ujian yang sesuai filter.</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+          <footer class="px-4 py-3 bg-background-main border-t border-border-subtle">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums">Menampilkan {{ jadwal_rows|length }} jadwal ujian</span>
+          </footer>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+</body></html>

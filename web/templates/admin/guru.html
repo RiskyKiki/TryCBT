@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Data Guru — Panel Admin CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex">
+
+  {% with active_menu='guru' %}{% include 'admin/_sidebar.html' %}{% endwith %}
+
+  <main class="flex-1 p-6 flex flex-col gap-5 min-w-0">
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-surface">Manajemen Data Guru</h1>
+        <p class="font-body text-body-sm text-on-surface-muted">Kelola akun guru pengampu mata pelajaran beserta NIP dan hak akses login.</p>
+      </div>
+      {% if guru_edit %}
+        <a href="{{ url_for('web.admin_guru') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-surface border border-border-subtle text-on-surface hover:bg-status-unanswered font-label text-label-sm">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Tambah Guru Baru</span>
+        </a>
+      {% endif %}
+    </header>
+
+    {% if db_error %}
+      <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+        <i data-lucide="database-zap" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p class="font-body text-body-md">{{ db_error }}</p>
+      </div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flex flex-col gap-2">
+          {% for category, message in messages %}
+            {% if category == 'success' %}
+              <div role="status" class="bg-answered-tint border border-status-answered rounded-md p-4 flex items-start gap-3 text-on-answered-tint">
+                <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% else %}
+              <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <!-- Form Tambah / Edit Guru -->
+      <section class="xl:col-span-4 bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+        <div class="pb-3 border-b border-border-subtle">
+          <h2 class="font-headline text-title-md text-on-surface">
+            {{ 'Edit Guru: ' ~ guru_edit.nama if guru_edit else 'Tambah Akun Guru Baru' }}
+          </h2>
+          <p class="font-body text-body-sm text-on-surface-muted">
+            {{ 'Kosongkan password jika tidak ingin mengganti kata sandi.' if guru_edit else 'Jika username dikosongkan, sistem otomatis memakai NIP.' }}
+          </p>
+        </div>
+
+        <form method="post" action="{{ url_for('web.admin_edit_guru', id_guru=guru_edit.id_user) if guru_edit else url_for('web.admin_tambah_guru') }}" class="flex flex-col gap-3.5">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Nama Lengkap &amp; Gelar</span>
+            <input type="text" name="nama" required value="{{ guru_edit.nama if guru_edit else '' }}" placeholder="Contoh: Budi Santoso, S.Kom" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">NIP / NUPTK</span>
+            <input type="text" name="nip" required value="{{ guru_edit.nip if guru_edit else '' }}" placeholder="198501012010011001" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Mata Pelajaran Ampuan</span>
+            <select name="id_mapel" required class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+              <option value="">-- Pilih Mata Pelajaran --</option>
+              {% for m in daftar_mapel %}
+                <option value="{{ m.id_mapel }}" {{ 'selected' if guru_edit and guru_edit.id_mapel == m.id_mapel }}>{{ m.kode_mapel }} — {{ m.nama_mapel }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">Username Login (Opsional)</span>
+            <input type="text" name="username" value="{{ guru_edit.username if guru_edit else '' }}" placeholder="Default mengikuti NIP" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface">{{ 'Password Baru (Opsional)' if guru_edit else 'Password Awal' }}</span>
+            <input type="password" name="password" {{ '' if guru_edit else 'required' }} placeholder="{{ 'Biarkan kosong jika tetap' if guru_edit else 'Minimal 6 karakter' }}" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+          </label>
+
+          <label class="inline-flex items-center gap-2.5 pt-1 cursor-pointer">
+            <input type="checkbox" name="is_active" value="1" {{ 'checked' if (not guru_edit or guru_edit.is_active) }} class="w-4 h-4 rounded-sm text-primary border-border-subtle focus:ring-primary">
+            <span class="font-label text-label-sm text-on-surface">Akun Guru Aktif (diizinkan login)</span>
+          </label>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
+            {% if guru_edit %}
+              <a href="{{ url_for('web.admin_guru') }}" class="px-4 py-2 rounded bg-background-main border border-border-subtle text-on-surface font-label text-label-sm">Batal</a>
+            {% endif %}
+            <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
+              <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+              <span>{{ 'Simpan Perubahan' if guru_edit else 'Tambah Guru' }}</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Daftar Data Guru -->
+      <section class="xl:col-span-8 flex flex-col gap-4">
+        <form method="get" action="{{ url_for('web.admin_guru') }}" class="bg-surface border border-border-subtle rounded-md p-3 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-5 relative flex items-center">
+            <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ kata_kunci }}" placeholder="Cari nama, NIP, atau username..." class="w-full pl-9 pr-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface">
+          </div>
+          <div class="md:col-span-4">
+            <select name="id_mapel" aria-label="Filter Mata Pelajaran" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface">
+              <option value="">Semua Mata Pelajaran</option>
+              {% for m in daftar_mapel %}
+                <option value="{{ m.id_mapel }}" {{ 'selected' if filter_mapel_id == m.id_mapel }}>{{ m.nama_mapel }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="md:col-span-3 flex gap-2">
+            <button type="submit" class="flex-1 px-3 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm">Filter</button>
+            {% if filter_mapel_id or kata_kunci %}
+              <a href="{{ url_for('web.admin_guru') }}" class="px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted font-label text-label-sm">Reset</a>
+            {% endif %}
+          </div>
+        </form>
+
+        <div class="bg-surface border border-border-subtle rounded-md shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-background-main border-b border-border-subtle">
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted w-12 text-center">No</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Nama &amp; Username</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">NIP</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Mapel Ampuan</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Status</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border-subtle font-body text-body-sm">
+              {% if guru_rows %}
+                {% for row in guru_rows %}
+                  {% set gr = row.guru %}
+                  <tr class="hover:bg-background-main">
+                    <td class="px-4 py-3 text-center font-headline text-label-md tabular-nums">{{ loop.index }}</td>
+                    <td class="px-4 py-3">
+                      <p class="font-title text-label-md text-on-surface">{{ gr.nama }}</p>
+                      <p class="text-xs text-on-surface-muted">@{{ gr.username }}</p>
+                    </td>
+                    <td class="px-4 py-3 tabular-nums text-on-surface-muted text-xs">{{ gr.nip }}</td>
+                    <td class="px-4 py-3">
+                      <span class="px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm">
+                        {{ row.mapel.nama_mapel if row.mapel else ('Mapel #' ~ gr.id_mapel) }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3">
+                      {% if gr.is_active %}
+                        <span class="px-2.5 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">Aktif</span>
+                      {% else %}
+                        <span class="px-2.5 py-0.5 rounded bg-warning-tint text-on-warning-tint font-label text-label-sm">Nonaktif</span>
+                      {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-1.5">
+                        <a href="{{ url_for('web.admin_edit_guru', id_guru=gr.id_user) }}" class="px-2.5 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-xs">Edit</a>
+                        <form method="post" action="{{ url_for('web.admin_hapus_guru', id_guru=gr.id_user) }}" onsubmit="return confirm('Hapus akun guru ini?');" class="inline">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button type="submit" class="px-2.5 py-1.5 rounded bg-warning-tint text-on-warning-tint hover:bg-status-warning hover:text-on-status-warning font-label text-xs">Hapus</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="6" class="px-4 py-8 text-center text-on-surface-muted">Belum ada data guru yang sesuai filter.</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+          <footer class="px-4 py-3 bg-background-main border-t border-border-subtle">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums">Menampilkan {{ guru_rows|length }} guru</span>
+          </footer>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+</body></html>

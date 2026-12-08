@@ -174,6 +174,7 @@
                 </div>
               {% else %}
                 <form method="post" action="{{ url_for('web.siswa_mulai_ujian') }}" class="bg-primary-tint border border-border-subtle rounded-md p-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-4">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <input type="hidden" name="id_jadwal" value="{{ ujian.id_jadwal }}">
                   <label class="flex-1 flex flex-col gap-1.5">
                     <span class="font-label text-label-md text-on-primary-tint">Masukkan Token Ujian</span>

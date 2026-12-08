@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekap Nilai &amp; Laporan Sekolah — Panel Admin CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex">
+
+  {% with active_menu='rekap_nilai' %}{% include 'admin/_sidebar.html' %}{% endwith %}
+
+  <main class="flex-1 p-6 flex flex-col gap-4 min-w-0">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-surface">Rekap Nilai &amp; Laporan Sekolah</h1>
+        <p class="font-body text-body-sm text-on-surface-muted">Rekapitulasi nilai seluruh mata pelajaran, kelas, dan ekspor laporan PDF resmi.</p>
+      </div>
+      <a href="{{ url_for('web.admin_ekspor_pdf', id_mapel=selected_mapel_id, id_jadwal=selected_jadwal_id, kelas=filter_kelas or None) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-status-answered text-on-status-answered hover:opacity-90 font-label text-label-sm shadow-sm transition-opacity duration-state-change">
+        <i data-lucide="file-down" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Unduh Laporan PDF</span>
+      </a>
+    </header>
+
+    {% if db_error %}
+      <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+        <i data-lucide="database-zap" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p class="font-body text-body-md">{{ db_error }}</p>
+      </div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flex flex-col gap-2">
+          {% for category, message in messages %}
+            {% if category == 'success' %}
+              <div role="status" class="bg-answered-tint border border-status-answered rounded-md p-4 flex items-start gap-3 text-on-answered-tint">
+                <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% else %}
+              <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- 4 Kartu Statistik -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm">
+        <span class="font-label text-label-sm text-on-surface-muted block">Rata-rata Nilai</span>
+        <span class="font-headline text-headline-md text-primary tabular-nums mt-0.5 block">{{ '%.2f'|format(statistik.rata_rata) }}</span>
+      </article>
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm">
+        <span class="font-label text-label-sm text-on-surface-muted block">Nilai Tertinggi</span>
+        <span class="font-headline text-headline-md text-on-answered-tint tabular-nums mt-0.5 block">{{ '%.2f'|format(statistik.tertinggi) }}</span>
+      </article>
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm">
+        <span class="font-label text-label-sm text-on-surface-muted block">Nilai Terendah</span>
+        <span class="font-headline text-headline-md text-on-doubt-tint tabular-nums mt-0.5 block">{{ '%.2f'|format(statistik.terendah) }}</span>
+      </article>
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm">
+        <span class="font-label text-label-sm text-on-surface-muted block">Ketuntasan ({{ statistik.jumlah_lulus }}/{{ statistik.total_data }})</span>
+        <span class="font-headline text-headline-md text-on-surface tabular-nums mt-0.5 block">{{ statistik.persen_tuntas }}%</span>
+      </article>
+    </section>
+
+    <!-- Filter Bar -->
+    <form method="get" action="{{ url_for('web.admin_rekap_nilai') }}" class="bg-surface border border-border-subtle rounded-md p-3 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+      <div class="md:col-span-3">
+        <select name="id_mapel" aria-label="Pilih Mata Pelajaran" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
+          <option value="">Semua Mata Pelajaran</option>
+          {% for m in daftar_mapel %}
+            <option value="{{ m.id_mapel }}" {{ 'selected' if selected_mapel_id == m.id_mapel }}>{{ m.nama_mapel }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="md:col-span-3">
+        <select name="id_jadwal" aria-label="Pilih Jadwal Ujian" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
+          <option value="">Semua Jadwal Ujian</option>
+          {% for j in daftar_jadwal %}
+            <option value="{{ j.id_jadwal }}" {{ 'selected' if selected_jadwal_id == j.id_jadwal }}>{{ j.nama_ujian }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="md:col-span-2">
+        <select name="kelas" aria-label="Pilih Kelas" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
+          <option value="">Semua Kelas</option>
+          {% for kls in daftar_kelas %}
+            <option value="{{ kls }}" {{ 'selected' if filter_kelas == kls }}>{{ kls }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="md:col-span-2 relative flex items-center">
+        <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true"></i>
+        <input type="search" name="q" value="{{ kata_kunci }}" placeholder="Nama / NIS..." class="w-full pl-9 pr-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
+      </div>
+      <div class="md:col-span-2 flex gap-2">
+        <button type="submit" class="flex-1 px-3 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm">Terapkan</button>
+        {% if selected_mapel_id or selected_jadwal_id or filter_kelas or kata_kunci %}
+          <a href="{{ url_for('web.admin_rekap_nilai') }}" class="px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted hover:text-on-surface font-label text-label-sm">Reset</a>
+        {% endif %}
+      </div>
+    </form>
+
+    <!-- Tabel Rekap Nilai Sekolah -->
+    <section class="bg-surface border border-border-subtle rounded-md shadow-sm overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-background-main border-b border-border-subtle">
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted w-12 text-center">No</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">NIS</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Nama Siswa</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Kelas</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Mapel &amp; Ujian</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted text-center">Benar / Salah</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Nilai Akhir</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Status</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border-subtle font-body text-body-sm">
+          {% if data_nilai %}
+            {% for row in data_nilai %}
+              <tr class="hover:bg-background-main">
+                <td class="px-4 py-3 text-center font-headline text-label-md tabular-nums">{{ loop.index }}</td>
+                <td class="px-4 py-3 tabular-nums text-on-surface-muted">{{ row.nis }}</td>
+                <td class="px-4 py-3 font-title text-label-md text-on-surface">{{ row.nama_siswa }}</td>
+                <td class="px-4 py-3">{{ row.kelas }}</td>
+                <td class="px-4 py-3">
+                  <p class="font-label text-label-sm text-on-surface">{{ row.nama_ujian }}</p>
+                  <p class="text-xs text-on-surface-muted">{{ row.nama_mapel }}</p>
+                </td>
+                <td class="px-4 py-3 text-center tabular-nums">{{ row.total_benar }} / {{ row.total_salah }}</td>
+                <td class="px-4 py-3 font-headline text-label-lg text-primary tabular-nums">{{ '%.2f'|format(row.nilai_akhir) }}</td>
+                <td class="px-4 py-3">
+                  {% if row.status_kelulusan == 'LULUS' %}
+                    <span class="px-2.5 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">LULUS</span>
+                  {% else %}
+                    <span class="px-2.5 py-0.5 rounded bg-warning-tint text-on-warning-tint font-label text-label-sm">TIDAK LULUS</span>
+                  {% endif %}
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <a href="{{ url_for('web.admin_detail_hasil', id_hasil=row.id_hasil) }}" class="px-3 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-sm transition-colors duration-state-change">Detail Jawaban</a>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="9" class="px-4 py-8 text-center text-on-surface-muted">Belum ada hasil ujian siswa yang sesuai dengan filter saat ini.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+      <footer class="px-4 py-3 bg-background-main border-t border-border-subtle">
+        <span class="font-body text-body-sm text-on-surface-muted tabular-nums">Menampilkan {{ data_nilai|length }} data hasil ujian</span>
+      </footer>
+    </section>
+  </main>
+
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+</body></html>

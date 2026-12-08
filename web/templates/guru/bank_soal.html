@@ -43,6 +43,41 @@
       </div>
     {% endif %}
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flex flex-col gap-2">
+          {% for category, message in messages %}
+            {% if category == 'success' %}
+              <div role="status" class="bg-answered-tint border border-status-answered rounded-md p-4 flex items-start gap-3 text-on-answered-tint">
+                <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% elif category == 'warning' %}
+              <div role="alert" class="bg-doubt-tint border border-status-doubt rounded-md p-4 flex items-start gap-3 text-on-doubt-tint">
+                <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% else %}
+              <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if peringatan_bobot %}
+      <div role="status" class="bg-doubt-tint border border-status-doubt rounded-md p-4 flex items-start gap-3 text-on-doubt-tint">
+        <i data-lucide="info" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p class="font-body text-body-sm">
+          Total bobot bank soal saat ini <strong>{{ '%.1f'|format(ringkasan.total_bobot) }} poin</strong>.
+          Disarankan total bobot mencapai <strong>100 poin</strong> agar selaras dengan skala nilai akhir dan KKM mapel ({{ '%.0f'|format(mapel.kkm if mapel else 75) }}).
+        </p>
+      </div>
+    {% endif %}
+
     <!-- KPI Ringkasan Bank Soal -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm flex items-center justify-between">
@@ -162,10 +197,13 @@
                       <span class="px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-headline text-label-sm tabular-nums">{{ j.token }}</span>
                     </td>
                     <td class="px-4 py-3 text-right">
-                      {% if j.is_aktif() %}
-                        <span class="px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">Aktif</span>
+                      {% set st_kode, st_label = status_jadwal_label(j) %}
+                      {% if st_kode == 'active' %}
+                        <span class="px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">{{ st_label }}</span>
+                      {% elif st_kode == 'upcoming' %}
+                        <span class="px-2.5 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">{{ st_label }}</span>
                       {% else %}
-                        <span class="px-2.5 py-1 rounded bg-status-unanswered text-on-status-unanswered font-label text-label-sm">Terjadwal / Selesai</span>
+                        <span class="px-2.5 py-1 rounded bg-status-unanswered text-on-status-unanswered font-label text-label-sm">{{ st_label }}</span>
                       {% endif %}
                     </td>
                   </tr>
