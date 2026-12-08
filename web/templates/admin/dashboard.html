@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin Operator — CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex">
+
+  <!-- Sidebar Kiri Tetap (240px) -->
+  <aside class="w-[240px] shrink-0 bg-surface border-r border-border-subtle flex flex-col justify-between p-4 min-h-screen">
+    <div class="flex flex-col gap-5">
+      <div class="flex items-center gap-3 pb-3.5 border-b border-border-subtle">
+        <div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="3" y="5" width="10" height="18" rx="2.5" fill="#FFFFFF"></rect>
+            <rect x="15" y="5" width="10" height="18" rx="2.5" fill="#C7D2FE"></rect>
+            <path d="M6 10H10M6 14H10M18 10H22M18 14H22" stroke="#2563EB" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="font-headline text-label-lg text-on-surface block leading-tight">CBT SD Modern</span>
+          <span class="font-body text-body-sm text-primary font-semibold">Paramadina Kediri</span>
+        </div>
+      </div>
+
+      <nav aria-label="Menu Panel Admin" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+          <span class="px-3 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Utama</span>
+          <a href="{{ url_for('web.admin_dashboard') }}" class="flex items-center gap-3 px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md shadow-sm">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span>Dashboard Admin</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <span class="px-3 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Pelaksanaan Ujian</span>
+          <a href="#" title="Tersedia pada tahap integrasi berikutnya" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-background-main hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+            <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span>Jadwal &amp; Token Mapel</span>
+          </a>
+          <a href="#" title="Tersedia pada tahap integrasi berikutnya" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-background-main hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+            <i data-lucide="monitor-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span>Live Monitoring Sesi</span>
+          </a>
+          <a href="#" title="Tersedia pada tahap integrasi berikutnya" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-background-main hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span>Rekap Nilai Sekolah</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <span class="px-3 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Data Master</span>
+          <a href="#" title="Tersedia pada tahap integrasi berikutnya" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-background-main hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+            <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span>Data Siswa</span>
+          </a>
+          <a href="#" title="Tersedia pada tahap integrasi berikutnya" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-muted hover:bg-background-main hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+            <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span>Data Guru &amp; Kelas</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="pt-3.5 border-t border-border-subtle flex flex-col gap-2.5">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-secondary-tint text-on-secondary-tint flex items-center justify-center font-headline text-label-sm shrink-0">
+          {{ get_initials(user.nama) }}
+        </div>
+        <div class="min-w-0">
+          <p class="font-label text-label-sm text-on-surface truncate">{{ user.nama }}</p>
+          <p class="font-body text-body-sm text-on-surface-muted">{{ user.level_akses or 'Operator CBT' }}</p>
+        </div>
+      </div>
+      <a href="{{ url_for('web.logout') }}" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted hover:text-on-warning-tint hover:bg-warning-tint font-label text-label-sm transition-colors duration-state-change">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Keluar Panel</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-6 flex flex-col gap-5 min-w-0">
+    <!-- Header Halaman -->
+    <header class="flex items-center justify-between gap-4 shrink-0">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-surface">Dashboard Admin Operator</h1>
+        <p class="font-body text-body-sm text-on-surface-muted">Selamat datang, {{ user.nama }} — Ringkasan kesiapan sistem CBT TKA SD Modern Paramadina Kediri</p>
+      </div>
+      <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-answered-tint border border-status-answered text-on-answered-tint font-label text-label-sm shrink-0">
+        <i data-lucide="server" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Server Lab CBT Aktif • 99,9% Normal</span>
+      </div>
+    </header>
+
+    <!-- 4 Kartu KPI Utama Sejajar -->
+    <section class="grid grid-cols-4 gap-4 shrink-0">
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <span class="font-label text-label-sm text-on-surface-muted block">Total Siswa Aktif</span>
+          <span class="font-headline text-headline-md text-on-surface tabular-nums mt-1 block">312 Siswa</span>
+        </div>
+        <div class="w-11 h-11 rounded-md bg-primary-tint text-primary flex items-center justify-center">
+          <i data-lucide="graduation-cap" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+      </article>
+
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <span class="font-label text-label-sm text-on-surface-muted block">Total Guru &amp; Staf</span>
+          <span class="font-headline text-headline-md text-secondary tabular-nums mt-1 block">18 Akun</span>
+        </div>
+        <div class="w-11 h-11 rounded-md bg-secondary-tint text-secondary flex items-center justify-center">
+          <i data-lucide="users" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+      </article>
+
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <span class="font-label text-label-sm text-on-surface-muted block">Rombongan Belajar</span>
+          <span class="font-headline text-headline-md text-on-surface tabular-nums mt-1 block">12 Kelas • 1A–6B</span>
+        </div>
+        <div class="w-11 h-11 rounded-md bg-primary-tint text-primary flex items-center justify-center">
+          <i data-lucide="school" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+      </article>
+
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <span class="font-label text-label-sm text-on-surface-muted block">Jadwal Ujian Hari Ini</span>
+          <span class="font-headline text-headline-md text-on-answered-tint tabular-nums mt-1 block">3 Sesi Aktif</span>
+        </div>
+        <div class="w-11 h-11 rounded-md bg-answered-tint text-on-answered-tint flex items-center justify-center">
+          <i data-lucide="calendar-check-2" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+      </article>
+    </section>
+
+    <!-- Tabel Kesiapan Data & Paket Soal per Tingkat -->
+    <section class="bg-surface border border-border-subtle rounded-md shadow-sm overflow-hidden flex-1 flex flex-col justify-between min-h-0">
+      <div class="px-5 py-3.5 border-b border-border-subtle flex items-center justify-between">
+        <div>
+          <h2 class="font-headline text-title-md text-on-surface">Kesiapan Data &amp; Paket Soal per Tingkat</h2>
+          <p class="font-body text-body-sm text-on-surface-muted">Rekap kelengkapan akun peserta dan ketersediaan butir soal TKA untuk seluruh jenjang kelas.</p>
+        </div>
+        <a href="#" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm whitespace-nowrap">
+          <span>Kelola Jadwal &amp; Token</span>
+          <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <table class="w-full text-left border-collapse flex-1">
+        <thead>
+          <tr class="bg-background-main border-b border-border-subtle">
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Tingkat Kelas</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Rombel</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Jumlah Siswa</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Kelengkapan Akun</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Paket Soal TKA Tersedia</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted text-right">Status Kesiapan</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border-subtle font-body text-body-sm">
+          <tr class="hover:bg-background-main">
+            <td class="px-4 py-3 font-headline text-label-md text-on-surface">Kelas 5</td>
+            <td class="px-4 py-3">5A &amp; 5B</td>
+            <td class="px-4 py-3 tabular-nums">55 Siswa</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">100% Siap</span></td>
+            <td class="px-4 py-3 text-on-surface">4 Paket (10 PG • 5 PG Kompleks • 5 Benar/Salah)</td>
+            <td class="px-4 py-3 text-right"><span class="px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">Siap Ujian</span></td>
+          </tr>
+          <tr class="hover:bg-background-main">
+            <td class="px-4 py-3 font-headline text-label-md text-on-surface">Kelas 6</td>
+            <td class="px-4 py-3">6A &amp; 6B</td>
+            <td class="px-4 py-3 tabular-nums">54 Siswa</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">100% Siap</span></td>
+            <td class="px-4 py-3 text-on-surface">4 Paket (15 PG • 5 PG Kompleks • 5 Benar/Salah)</td>
+            <td class="px-4 py-3 text-right"><span class="px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">Siap Ujian</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+</body></html>

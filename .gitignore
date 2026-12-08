@@ -44,3 +44,10 @@ Desktop.ini
 
 # Materi kuliah
 PBO/
+
+# Referensi UI & mockup Stitch
+ui_guru_admin/
+ui_siswa/
+stich_admin.html
+stitch_siswa.html
+stich_guru&admin.html

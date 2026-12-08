@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Guru &amp; Admin — CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex flex-col">
+
+  <main class="flex-1 flex items-center justify-center p-8">
+    <div class="w-full max-w-5xl bg-surface border border-border-subtle rounded-md shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Kolom Kiri: Panel Ilustrasi Biru-Indigo Lembut -->
+      <section class="lg:col-span-6 bg-secondary-tint p-8 flex flex-col justify-between gap-5 border-b lg:border-b-0 lg:border-r border-border-subtle">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-md bg-primary flex items-center justify-center shadow-sm shrink-0">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="3" y="5" width="10" height="18" rx="2.5" fill="#FFFFFF"></rect>
+              <rect x="15" y="5" width="10" height="18" rx="2.5" fill="#C7D2FE"></rect>
+              <path d="M6 10H10M6 14H10M18 10H22M18 14H22" stroke="#2563EB" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-headline text-title-lg text-on-surface">CBT SD Modern Paramadina Kediri</h1>
+            <p class="font-body text-body-sm text-on-secondary-tint">Portal Manajemen Ujian &amp; Evaluasi TKA — Staf Pengajar &amp; Operator</p>
+          </div>
+        </div>
+
+        <div class="rounded-md overflow-hidden border border-border-subtle bg-surface shadow-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCS9F08umIOaBsGH5JvBiFLzLM9t3ABo4HcSxMNyG7zjB8BFU0VXJ9zM8pohn6VH_vjcBlHje35yYicrRITybhv0NnSO77F08oXiKS7hRCuFKzoOvJ5txaLelVqDKrufpc2_mkAQ3HoHMsfm9n14TyKrdWazfg92SOB1nlv3mgEY3o_ERI3ecB8OdU3q7MbyKlj-6g_jePOCTcVFW77CTb5Fy_OFZi4MeLQyjnZQoUU2P6nKhvxcVd9_wLtyHg6zvdV" alt="Ilustrasi guru mengelola kelas digital CBT SD Modern Paramadina" class="w-full h-60 object-cover">
+        </div>
+
+        <div class="flex items-start gap-3 bg-surface border border-border-subtle rounded-md p-4">
+          <div class="w-9 h-9 rounded bg-primary-tint text-primary flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <div>
+            <p class="font-title text-label-lg text-on-surface">Kelola Bank Soal &amp; Pantau Ujian Real-Time</p>
+            <p class="font-body text-body-sm text-on-surface-muted">Susun butir soal TKA terstandar, awasi progres siswa di ruang lab, dan unduh analisis hasil secara instan.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kolom Kanan: Form Login Guru & Admin -->
+      <section class="lg:col-span-6 p-8 flex flex-col justify-center gap-5">
+        <header class="flex flex-col gap-1.5">
+          <span class="inline-flex self-start items-center gap-1.5 px-3 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">
+            <i data-lucide="briefcase" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Portal Staf • Tahun Ajaran 2026/2027</span>
+          </span>
+          <h2 class="font-headline text-headline-lg text-on-surface mt-1">Masuk ke Sistem CBT</h2>
+          <p class="font-body text-body-md text-on-surface-muted">Pilih peran Anda lalu masukkan kredensial akun sekolah.</p>
+        </header>
+
+        <!-- Tab Pilihan Peran Pill Modern -->
+        <div class="bg-background-main border border-border-subtle rounded-md p-1.5 grid grid-cols-2 gap-1.5" role="tablist" aria-label="Pilih Peran Login">
+          <button type="button" id="tab-guru" role="tab" aria-selected="{{ 'true' if selected_role == 'guru' else 'false' }}" class="role-tab py-2.5 px-4 rounded {{ 'bg-primary text-on-primary shadow-sm' if selected_role == 'guru' else 'text-on-surface-muted hover:text-on-surface' }} font-label text-label-md transition-colors duration-state-change flex items-center justify-center gap-2">
+            <i data-lucide="user-check" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Login Guru</span>
+          </button>
+          <button type="button" id="tab-admin" role="tab" aria-selected="{{ 'true' if selected_role == 'admin' else 'false' }}" class="role-tab py-2.5 px-4 rounded {{ 'bg-primary text-on-primary shadow-sm' if selected_role == 'admin' else 'text-on-surface-muted hover:text-on-surface' }} font-label text-label-md transition-colors duration-state-change flex items-center justify-center gap-2">
+            <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Login Admin</span>
+          </button>
+        </div>
+
+        {% if error_message %}
+        <div role="alert" class="flex items-start gap-2.5 px-4 py-3 rounded-md bg-warning-tint border border-status-warning text-on-warning-tint">
+          <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+          <p class="font-body text-body-sm">{{ error_message }}</p>
+        </div>
+        {% endif %}
+
+        <form class="flex flex-col gap-4" id="login-form" method="post" action="{{ url_for('web.login_staf') }}">
+          <input type="hidden" id="selected-role-input" name="selected_role" value="{{ selected_role }}">
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-on-surface">Username / NIP</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-4 text-on-surface-muted pointer-events-none">
+                <i data-lucide="id-card" class="w-5 h-5"></i>
+              </span>
+              <input id="username-input" type="text" name="username" value="{{ username }}" placeholder="{{ 'Contoh: admin' if selected_role == 'admin' else 'Contoh: guru_pbo' }}" required autocomplete="username" class="w-full pl-12 pr-4 py-3 rounded-md bg-surface border border-border-subtle text-on-surface font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary-tint">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-on-surface">Password</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-4 text-on-surface-muted pointer-events-none">
+                <i data-lucide="lock" class="w-5 h-5"></i>
+              </span>
+              <input id="password-input" type="password" name="password" placeholder="Masukkan password" required autocomplete="current-password" class="w-full pl-12 pr-12 py-3 rounded-md bg-surface border border-border-subtle text-on-surface font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary-tint">
+              <button type="button" id="toggle-password" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-3 p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-status-unanswered transition-colors duration-state-change">
+                <i data-lucide="eye" class="w-5 h-5" aria-hidden="true"></i>
+              </button>
+            </div>
+          </label>
+
+          <button type="submit" id="submit-btn" class="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded bg-primary text-on-primary font-label text-label-lg shadow-sm hover:bg-secondary transition-colors duration-state-change mt-1">
+            <span id="submit-btn-text">{{ 'Masuk ke Panel Admin' if selected_role == 'admin' else 'Masuk ke Panel Guru' }}</span>
+            <i data-lucide="arrow-right" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <footer class="pt-3 border-t border-border-subtle flex items-center justify-between text-on-surface-muted gap-2">
+          <a href="{{ url_for('web.login_siswa') }}" class="inline-flex items-center gap-1.5 font-label text-label-sm text-primary hover:text-secondary transition-colors duration-state-change">
+            <i data-lucide="graduation-cap" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Login Portal Siswa</span>
+          </a>
+          <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-answered-tint">
+            <i data-lucide="shield" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Koneksi Terenkripsi</span>
+          </span>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      const tabGuru = document.getElementById('tab-guru');
+      const tabAdmin = document.getElementById('tab-admin');
+      const submitText = document.getElementById('submit-btn-text');
+      const userInput = document.getElementById('username-input');
+      const roleInput = document.getElementById('selected-role-input');
+
+      const activeClass = 'role-tab py-2.5 px-4 rounded bg-primary text-on-primary font-label text-label-md shadow-sm transition-colors duration-state-change flex items-center justify-center gap-2';
+      const inactiveClass = 'role-tab py-2.5 px-4 rounded text-on-surface-muted hover:text-on-surface font-label text-label-md transition-colors duration-state-change flex items-center justify-center gap-2';
+
+      tabGuru.addEventListener('click', () => {
+        roleInput.value = 'guru';
+        tabGuru.setAttribute('aria-selected', 'true');
+        tabAdmin.setAttribute('aria-selected', 'false');
+        tabGuru.className = activeClass;
+        tabAdmin.className = inactiveClass;
+        submitText.textContent = 'Masuk ke Panel Guru';
+        userInput.placeholder = 'Contoh: guru_pbo';
+      });
+
+      tabAdmin.addEventListener('click', () => {
+        roleInput.value = 'admin';
+        tabAdmin.setAttribute('aria-selected', 'true');
+        tabGuru.setAttribute('aria-selected', 'false');
+        tabAdmin.className = activeClass;
+        tabGuru.className = inactiveClass;
+        submitText.textContent = 'Masuk ke Panel Admin';
+        userInput.placeholder = 'Contoh: admin';
+      });
+
+      const pwdInput = document.getElementById('password-input');
+      const togglePwd = document.getElementById('toggle-password');
+      togglePwd.addEventListener('click', () => {
+        const isPwd = pwdInput.type === 'password';
+        pwdInput.type = isPwd ? 'text' : 'password';
+        togglePwd.innerHTML = isPwd
+          ? '<i data-lucide="eye-off" class="w-5 h-5" aria-hidden="true"></i>'
+          : '<i data-lucide="eye" class="w-5 h-5" aria-hidden="true"></i>';
+        lucide.createIcons();
+      });
+    });
+  </script>
+
+</body></html>

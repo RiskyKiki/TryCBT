@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Siswa &amp; Input Token — CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="bg-surface border-b border-border-subtle px-8 py-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="3" y="5" width="10" height="18" rx="2.5" fill="#FFFFFF"></rect>
+            <rect x="15" y="5" width="10" height="18" rx="2.5" fill="#C7D2FE"></rect>
+            <path d="M6 10H10M6 14H10M18 10H22M18 14H22" stroke="#2563EB" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="font-headline text-title-lg text-on-surface block" data-design-text-token="title-lg">CBT SD Modern Paramadina Kediri</span>
+          <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Panel Ujian Siswa • TKA Jenjang SD</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3 px-4 py-2 rounded-md bg-background-main border border-border-subtle">
+          <div class="w-9 h-9 rounded-full bg-primary-tint text-on-primary-tint flex items-center justify-center font-headline text-label-lg">
+            {{ get_initials(user.nama) }}
+          </div>
+          <div class="text-left">
+            <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">{{ user.nama }}</p>
+            <p class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">{{ user.kelas or 'Siswa' }} • NIS: {{ user.nis or user.username }}</p>
+          </div>
+        </div>
+
+        <a href="{{ url_for('web.logout') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-surface border border-border-subtle text-on-surface hover:bg-warning-tint hover:text-on-warning-tint font-label text-label-md transition-colors duration-state-change">
+          <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Keluar</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-8 py-8 flex flex-col gap-8">
+
+    <!-- Section 1: Ujian Aktif Hari Ini (Sistem 1 Mapel = 1 Token) -->
+    <section class="flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Ujian Aktif Hari Ini</h1>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Setiap mata pelajaran memiliki token khusus dari pengawas ruang (Sistem 1 Mapel = 1 Token).</p>
+        </div>
+        <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-primary-tint text-on-primary-tint font-label text-label-md">
+          <i data-lucide="calendar-days" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Selamat Datang, {{ user.nama }}</span>
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Kartu Utama: TKA Literasi Membaca — Paket 1 (Aktif) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-7 bg-surface border-2 border-primary rounded-md p-6 shadow-sm flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm" data-design-text-token="label-sm">
+                <i data-lucide="radio" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span>Sesi Aktif • Token Dibuka</span>
+              </span>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Sesi 1 • 08:30 – 09:30 WIB</span>
+            </div>
+
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">TKA Literasi Membaca — Paket 1</h2>
+              <p class="font-body text-body-md text-on-surface-muted mt-1" data-design-text-token="body-md">Ujian kemampuan memahami teks bacaan, informasi visual, dan penalaran dasar jenjang SD.</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-background-main border border-border-subtle rounded-md p-3 flex items-center gap-2.5">
+                <i data-lucide="clock" class="w-5 h-5 text-primary shrink-0" aria-hidden="true"></i>
+                <div>
+                  <span class="block font-label text-label-sm text-on-surface-muted">Durasi</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums">60 Menit</span>
+                </div>
+              </div>
+              <div class="bg-background-main border border-border-subtle rounded-md p-3 flex items-center gap-2.5">
+                <i data-lucide="file-text" class="w-5 h-5 text-primary shrink-0" aria-hidden="true"></i>
+                <div>
+                  <span class="block font-label text-label-sm text-on-surface-muted">Jumlah</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums">20 Soal</span>
+                </div>
+              </div>
+              <div class="bg-background-main border border-border-subtle rounded-md p-3 flex items-center gap-2.5">
+                <i data-lucide="layers" class="w-5 h-5 text-secondary shrink-0" aria-hidden="true"></i>
+                <div>
+                  <span class="block font-label text-label-sm text-on-surface-muted">Tipe Soal</span>
+                  <span class="font-title text-label-md text-on-surface">PG, PGK, B/S</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input 6-Digit Token Mapel & Tombol Mulai -->
+          <form onsubmit="event.preventDefault(); alert('Integrasi ruang ujian akan dikerjakan pada tahap berikutnya.');" class="bg-primary-tint border border-border-subtle rounded-md p-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-4">
+            <label class="flex-1 flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-on-primary-tint" data-design-text-token="label-md">Masukkan 6-Digit Token Mapel</span>
+              <input id="token-input" type="text" maxlength="6" placeholder="CONTOH: PRM5A1" class="w-full px-4 py-3 rounded-md bg-surface border border-border-subtle text-on-surface font-headline text-title-lg tracking-widest uppercase text-center focus:border-primary focus:ring-2 focus:ring-primary-tint">
+            </label>
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded bg-primary text-on-primary font-label text-label-lg shadow-sm hover:bg-secondary transition-colors duration-state-change shrink-0">
+              <i data-lucide="play-circle" class="w-5 h-5" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg">Mulai Mengerjakan</span>
+            </button>
+          </form>
+        </article>
+
+        <!-- Kartu Jadwal Mata Pelajaran Lain -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-5 bg-surface border border-border-subtle rounded-md p-6 shadow-sm flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-doubt-tint text-on-doubt-tint font-label text-label-sm" data-design-text-token="label-sm">
+                <i data-lucide="lock" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span>Menunggu Sesi / Butuh Token Mapel</span>
+              </span>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Sesi 2 • 10:00 WIB</span>
+            </div>
+
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">TKA Numerasi — Paket 1</h2>
+              <p class="font-body text-body-md text-on-surface-muted mt-1" data-design-text-token="body-md">Menguji kemampuan berhitung, geometri sederhana, dan membaca data grafik.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-background-main border border-border-subtle rounded-md p-3 flex items-center gap-2.5">
+                <i data-lucide="clock" class="w-5 h-5 text-on-surface-muted shrink-0" aria-hidden="true"></i>
+                <div>
+                  <span class="block font-label text-label-sm text-on-surface-muted">Durasi</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums">60 Menit</span>
+                </div>
+              </div>
+              <div class="bg-background-main border border-border-subtle rounded-md p-3 flex items-center gap-2.5">
+                <i data-lucide="file-text" class="w-5 h-5 text-on-surface-muted shrink-0" aria-hidden="true"></i>
+                <div>
+                  <span class="block font-label text-label-sm text-on-surface-muted">Jumlah</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums">20 Soal</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-status-unanswered border border-border-subtle rounded-md p-4 flex items-center gap-3">
+            <i data-lucide="key-round" class="w-5 h-5 text-on-status-unanswered shrink-0" aria-hidden="true"></i>
+            <p class="font-body text-body-sm text-on-status-unanswered" data-design-text-token="body-sm">
+              Token mata pelajaran Numerasi berbeda dengan Literasi Membaca dan akan diumumkan pengawas saat Sesi 2 dimulai.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 2: Riwayat Nilai Ujian Selesai -->
+    <section class="flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Riwayat Nilai Ujian Selesai</h2>
+          <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Nilai langsung tampil otomatis setelah ujian selesai dikumpulkan.</p>
+        </div>
+      </div>
+
+      <div class="bg-surface border border-border-subtle rounded-md shadow-sm overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-background-main border-b border-border-subtle">
+              <th class="px-6 py-3.5 font-label text-label-md text-on-surface-muted">Mata Pelajaran</th>
+              <th class="px-6 py-3.5 font-label text-label-md text-on-surface-muted">Tanggal Ujian</th>
+              <th class="px-6 py-3.5 font-label text-label-md text-on-surface-muted">Skor Akhir</th>
+              <th class="px-6 py-3.5 font-label text-label-md text-on-surface-muted">Status Ketuntasan</th>
+              <th class="px-6 py-3.5 font-label text-label-md text-on-surface-muted text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border-subtle">
+            <tr class="hover:bg-background-main transition-colors duration-state-change">
+              <td class="px-6 py-4">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">TKA Literasi Sains — Latihan 2</p>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">20 Soal • Waktu 44 Menit</p>
+              </td>
+              <td class="px-6 py-4 font-body text-body-md text-on-surface-muted tabular-nums">28 Nov 2026</td>
+              <td class="px-6 py-4">
+                <span class="font-headline text-title-lg text-primary tabular-nums">90,0 / 100</span>
+              </td>
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">
+                  <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+                  <span>Tuntas • Sangat Baik</span>
+                </span>
+              </td>
+              <td class="px-6 py-4 text-right">
+                <a href="#" onclick="event.preventDefault(); alert('Integrasi rincian nilai akan dikerjakan pada tahap berikutnya.');" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+                  <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i>
+                  <span>Lihat Rincian Nilai</span>
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      const tokenInput = document.getElementById('token-input');
+      if (tokenInput) {
+        tokenInput.addEventListener('input', () => {
+          tokenInput.value = tokenInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        });
+      }
+    });
+  </script>
+
+</body></html>

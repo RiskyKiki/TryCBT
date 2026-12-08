@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Bank Soal TKA — Panel Guru CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex">
+
+  <!-- Sidebar Kiri Tetap (240px) -->
+  <aside class="w-[240px] shrink-0 bg-surface border-r border-border-subtle flex flex-col justify-between p-4 min-h-screen">
+    <div class="flex flex-col gap-6">
+      <div class="flex items-center gap-3 pb-4 border-b border-border-subtle">
+        <div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="3" y="5" width="10" height="18" rx="2.5" fill="#FFFFFF"></rect>
+            <rect x="15" y="5" width="10" height="18" rx="2.5" fill="#C7D2FE"></rect>
+            <path d="M6 10H10M6 14H10M18 10H22M18 14H22" stroke="#2563EB" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="font-headline text-label-lg text-on-surface block leading-tight">CBT SD Modern</span>
+          <span class="font-body text-body-sm text-primary font-semibold">Paramadina Kediri</span>
+        </div>
+      </div>
+
+      <nav aria-label="Menu Panel Guru" class="flex flex-col gap-1.5">
+        <a href="{{ url_for('web.guru_bank_soal') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded bg-primary text-on-primary font-label text-label-md shadow-sm">
+          <i data-lucide="folder-kanban" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span>Bank Soal TKA</span>
+        </a>
+        <a href="#" title="Tersedia pada tahap integrasi berikutnya" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-on-surface-muted hover:bg-background-main hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+          <i data-lucide="monitor-check" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span>Monitoring Peserta</span>
+        </a>
+        <a href="#" title="Tersedia pada tahap integrasi berikutnya" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-on-surface-muted hover:bg-background-main hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+          <i data-lucide="bar-chart-3" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span>Rekap &amp; Analisis Hasil</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="pt-4 border-t border-border-subtle flex flex-col gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-secondary-tint text-on-secondary-tint flex items-center justify-center font-headline text-label-sm shrink-0">
+          {{ get_initials(user.nama) }}
+        </div>
+        <div class="min-w-0">
+          <p class="font-label text-label-md text-on-surface truncate">{{ user.nama }}</p>
+          <p class="font-body text-body-sm text-on-surface-muted truncate">Guru • NIP {{ user.nip or user.username }}</p>
+        </div>
+      </div>
+      <a href="{{ url_for('web.logout') }}" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted hover:text-on-warning-tint hover:bg-warning-tint font-label text-label-sm transition-colors duration-state-change">
+        <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Keluar Panel</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-6 flex flex-col gap-4 min-w-0">
+    <!-- Header Ringkas -->
+    <header class="flex items-center justify-between gap-4 shrink-0">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-surface">Bank Soal TKA</h1>
+        <p class="font-body text-body-sm text-on-surface-muted">Selamat datang, {{ user.nama }}. Seluruh paket soal sekolah dapat dilihat dan dikelola bersama oleh guru.</p>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-surface border border-border-subtle text-on-surface hover:bg-status-unanswered font-label text-label-sm transition-colors duration-state-change">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-status-answered" aria-hidden="true"></i>
+          <span>Download Template (.xlsx)</span>
+        </button>
+        <button type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-surface border border-border-subtle text-on-surface hover:bg-status-unanswered font-label text-label-sm transition-colors duration-state-change">
+          <i data-lucide="upload" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+          <span>Import Paket (.xlsx)</span>
+        </button>
+        <a href="#" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm transition-colors duration-state-change">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span>+ Buat Paket Soal Baru</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Filter Bar 1 Baris -->
+    <section class="bg-surface border border-border-subtle rounded-md p-3 shadow-sm grid grid-cols-12 gap-3 items-center shrink-0">
+      <div class="col-span-5 relative flex items-center">
+        <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true"></i>
+        <input type="search" placeholder="Cari nama paket soal TKA..." class="w-full pl-9 pr-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
+      </div>
+      <div class="col-span-2">
+        <select aria-label="Filter Tingkat Kelas" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
+          <option>Semua Kelas</option>
+          <option>Kelas 1</option>
+          <option>Kelas 2</option>
+          <option>Kelas 3</option>
+          <option>Kelas 4</option>
+          <option selected>Kelas 5</option>
+          <option>Kelas 6</option>
+        </select>
+      </div>
+      <div class="col-span-3">
+        <select aria-label="Filter Mata Pelajaran" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
+          <option>Semua Mapel</option>
+          <option>Literasi Membaca</option>
+          <option>Numerasi</option>
+          <option>IPAS</option>
+          <option>Pendidikan Pancasila</option>
+        </select>
+      </div>
+      <div class="col-span-2">
+        <select aria-label="Filter Pembuat" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
+          <option selected>Semua Guru</option>
+          <option>Paket Saya</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Grid 3 Kolom (Contoh Paket Soal) -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 flex-1">
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm flex flex-col justify-between gap-2.5">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">Literasi Membaca</span>
+              <span class="px-2 py-0.5 rounded bg-status-unanswered text-on-status-unanswered font-label text-label-sm">Kelas 5</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm tabular-nums">Token: TRM82K</span>
+          </div>
+          <div>
+            <h2 class="font-headline text-title-md text-on-surface leading-snug">TKA Literasi Membaca — Paket 1</h2>
+            <p class="font-body text-body-sm text-on-surface-muted mt-0.5">Pembuat: {{ user.nama }}</p>
+          </div>
+          <div class="bg-background-main border border-border-subtle rounded-md px-3 py-2 flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface">10 PG • 5 PGK • 5 B/S</span>
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums">100 Poin</span>
+          </div>
+        </div>
+        <a href="#" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm transition-colors duration-state-change">
+          <span>Buka &amp; Kelola Butir Soal</span>
+          <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+        </a>
+      </article>
+
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm flex flex-col justify-between gap-2.5">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-pg-complex-tint text-on-pg-complex-tint font-label text-label-sm">Numerasi</span>
+              <span class="px-2 py-0.5 rounded bg-status-unanswered text-on-status-unanswered font-label text-label-sm">Kelas 5</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm tabular-nums">Token: NMR45P</span>
+          </div>
+          <div>
+            <h2 class="font-headline text-title-md text-on-surface leading-snug">TKA Numerasi — Paket 1</h2>
+            <p class="font-body text-body-sm text-on-surface-muted mt-0.5">Pembuat: Siti Aminah, S.Pd.</p>
+          </div>
+          <div class="bg-background-main border border-border-subtle rounded-md px-3 py-2 flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface">10 PG • 5 PGK • 5 B/S</span>
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums">100 Poin</span>
+          </div>
+        </div>
+        <a href="#" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm transition-colors duration-state-change">
+          <span>Buka &amp; Kelola Butir Soal</span>
+          <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+        </a>
+      </article>
+
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm flex flex-col justify-between gap-2.5">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">IPAS</span>
+              <span class="px-2 py-0.5 rounded bg-status-unanswered text-on-status-unanswered font-label text-label-sm">Kelas 5</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm tabular-nums">Token: IPS91A</span>
+          </div>
+          <div>
+            <h2 class="font-headline text-title-md text-on-surface leading-snug">TKA IPAS Ekosistem — Paket 2</h2>
+            <p class="font-body text-body-sm text-on-surface-muted mt-0.5">Pembuat: Budi Santoso, S.Pd.</p>
+          </div>
+          <div class="bg-background-main border border-border-subtle rounded-md px-3 py-2 flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface">12 PG • 4 PGK • 4 B/S</span>
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums">100 Poin</span>
+          </div>
+        </div>
+        <a href="#" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm transition-colors duration-state-change">
+          <span>Buka &amp; Kelola Butir Soal</span>
+          <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+        </a>
+      </article>
+    </section>
+  </main>
+
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+</body></html>

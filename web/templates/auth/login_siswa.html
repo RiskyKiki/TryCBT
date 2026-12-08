@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Siswa — CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Main Content: Centered Login Card -->
+  <main class="flex-1 flex items-center justify-center p-page-margin">
+    <div class="w-full max-w-5xl bg-surface border border-border-subtle rounded-md shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Kolom Kiri: Identitas Sekolah & Ilustrasi Edukatif -->
+      <section class="lg:col-span-6 bg-primary-tint p-8 lg:p-10 flex flex-col justify-between gap-6 border-b lg:border-b-0 lg:border-r border-border-subtle">
+        <div class="flex items-center gap-3.5">
+          <!-- Monogram Logo Biru-Indigo -->
+          <div class="w-12 h-12 rounded-md bg-primary flex items-center justify-center shadow-sm shrink-0">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="3" y="5" width="10" height="18" rx="2.5" fill="#FFFFFF"></rect>
+              <rect x="15" y="5" width="10" height="18" rx="2.5" fill="#C7D2FE"></rect>
+              <path d="M6 10H10M6 14H10M18 10H22M18 14H22" stroke="#2563EB" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">CBT SD Modern Paramadina Kediri</h1>
+            <p class="font-body text-body-sm text-on-primary-tint" data-design-text-token="body-sm">Portal Ujian Berbasis Komputer — Tes Kemampuan Akademik (TKA)</p>
+          </div>
+        </div>
+
+        <div class="rounded-md overflow-hidden border border-border-subtle bg-surface shadow-sm">
+          <img src="{{ url_for('static', filename='images/login-ilustrasi.png') }}" alt="Ilustrasi siswa SD Modern Paramadina belajar dengan laptop" class="w-full h-64 object-cover">
+        </div>
+
+        <div class="flex items-start gap-3 bg-surface border border-border-subtle rounded-md p-4">
+          <div class="w-9 h-9 rounded bg-secondary-tint text-on-secondary-tint flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <div>
+            <p class="font-title text-label-lg text-on-surface" data-design-text-token="label-lg">Siap Mengerjakan TKA Hari Ini?</p>
+            <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Berdoa terlebih dahulu, baca setiap soal dengan teliti, dan periksa jawaban sebelum dikumpulkan.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kolom Kanan: Form Login Siswa -->
+      <section class="lg:col-span-6 p-8 lg:p-10 flex flex-col justify-center gap-6">
+        <header class="flex flex-col gap-1.5">
+          <span class="inline-flex self-start items-center gap-1.5 px-3 py-1 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm" data-design-text-token="label-sm">
+            <i data-lucide="graduation-cap" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Panel Siswa • Tahun Ajaran 2026/2027</span>
+          </span>
+          <h2 class="font-headline text-headline-lg text-on-surface mt-1" data-design-text-token="headline-lg">Masuk ke Ruang Ujian</h2>
+          <p class="font-body text-body-md text-on-surface-muted text-balance" data-design-text-token="body-md">Silakan masukkan akun siswa untuk melihat jadwal ujian aktif.</p>
+        </header>
+
+        {% if error_message %}
+        <div role="alert" class="flex items-start gap-2.5 px-4 py-3 rounded-md bg-warning-tint border border-status-warning text-on-warning-tint">
+          <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+          <p class="font-body text-body-sm">{{ error_message }}</p>
+        </div>
+        {% endif %}
+
+        <form id="login-form" method="post" action="{{ url_for('web.login_siswa') }}" class="flex flex-col gap-5">
+          <!-- Input Username -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Username Siswa</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-4 text-on-surface-muted pointer-events-none">
+                <i data-lucide="user" class="w-5 h-5"></i>
+              </span>
+              <input type="text" name="username" value="{{ username }}" placeholder="Contoh: 2026001" required autocomplete="username" class="w-full pl-12 pr-4 py-3.5 rounded-md bg-surface border border-border-subtle text-on-surface font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary-tint">
+            </div>
+          </label>
+
+          <!-- Input Password dengan tombol intip/sembunyikan -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Password</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-4 text-on-surface-muted pointer-events-none">
+                <i data-lucide="lock" class="w-5 h-5"></i>
+              </span>
+              <input id="password-input" type="password" name="password" placeholder="Masukkan password" required autocomplete="current-password" class="w-full pl-12 pr-12 py-3.5 rounded-md bg-surface border border-border-subtle text-on-surface font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary-tint">
+              <button type="button" id="toggle-password" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-3 p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-status-unanswered transition-colors duration-state-change">
+                <i id="eye-icon" data-lucide="eye" class="w-5 h-5" aria-hidden="true"></i>
+              </button>
+            </div>
+          </label>
+
+          <!-- Pesan Bantuan Ramah -->
+          <div class="flex items-center gap-2.5 px-4 py-3 rounded-md bg-primary-tint border border-border-subtle">
+            <i data-lucide="info" class="w-5 h-5 text-primary shrink-0" aria-hidden="true"></i>
+            <p class="font-body text-body-sm text-on-primary-tint" data-design-text-token="body-sm">
+              Gunakan username dan password yang dibagikan wali kelas
+            </p>
+          </div>
+
+          <!-- Tombol Utama -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded bg-primary text-on-primary font-label text-label-lg shadow-sm hover:bg-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Masuk ke Dashboard</span>
+            <i data-lucide="arrow-right" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <footer class="pt-2 border-t border-border-subtle flex items-center justify-between text-on-surface-muted gap-2">
+          <a href="{{ url_for('web.login_staf') }}" class="inline-flex items-center gap-1.5 font-label text-label-sm text-primary hover:text-secondary transition-colors duration-state-change">
+            <i data-lucide="shield-check" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Portal Guru &amp; Admin</span>
+          </a>
+          <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-answered-tint">
+            <i data-lucide="wifi" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Server Siap</span>
+          </span>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      const pwdInput = document.getElementById('password-input');
+      const togglePwd = document.getElementById('toggle-password');
+      togglePwd.addEventListener('click', () => {
+        const isPwd = pwdInput.type === 'password';
+        pwdInput.type = isPwd ? 'text' : 'password';
+        togglePwd.innerHTML = isPwd
+          ? '<i data-lucide="eye-off" class="w-5 h-5" aria-hidden="true"></i>'
+          : '<i data-lucide="eye" class="w-5 h-5" aria-hidden="true"></i>';
+        lucide.createIcons();
+      });
+    });
+  </script>
+
+</body></html>
