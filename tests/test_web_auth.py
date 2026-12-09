@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import unittest
 
 import bcrypt
@@ -213,6 +214,15 @@ class WebAuthTests(unittest.TestCase):
         resp = client.post("/login/siswa", data={"username": "2026001", "password": "siswa123"})
         self.assertEqual(resp.status_code, 200)
         self.assertIn("MySQL", resp.get_data(as_text=True))
+
+    def test_login_pages_title_and_no_tka_references(self) -> None:
+        for path in ("/login/siswa", "/login/staf"):
+            resp = self.client.get(path)
+            self.assertEqual(resp.status_code, 200)
+            body = resp.get_data(as_text=True)
+            self.assertIn("Computer Based Test (CBT)", body)
+            self.assertNotIn("Tes Kemampuan Akademik", body)
+            self.assertIsNone(re.search(r"\btka\b", body, re.IGNORECASE))
 
 
 if __name__ == "__main__":

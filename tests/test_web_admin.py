@@ -173,8 +173,8 @@ class _FakeMapelDAO:
         self._guru_dao = guru_dao
         self._jadwal_dao = jadwal_dao
         self._mapel: dict[int, MataPelajaran] = {
-            1: MataPelajaran(1, "LIT-5", "TKA Literasi Membaca", 75.0),
-            2: MataPelajaran(2, "NUM-5", "TKA Numerasi", 75.0),
+            1: MataPelajaran(1, "LIT-5", "Literasi Membaca", 75.0),
+            2: MataPelajaran(2, "NUM-5", "Numerasi", 75.0),
         }
 
     def find_all(self) -> list[MataPelajaran]:
@@ -413,7 +413,7 @@ class WebAdminTests(unittest.TestCase):
         self.assertIn("2 Siswa", html)
         self.assertIn("1 Akun", html)
         self.assertIn("2 Mapel", html)
-        self.assertIn("TKA Literasi Membaca", html)
+        self.assertIn("Literasi Membaca", html)
         self.assertIn("Siap Ujian", html)
         self.assertIn("Soal Kosong", html)
 
