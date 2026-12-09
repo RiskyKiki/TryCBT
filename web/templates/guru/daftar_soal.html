@@ -60,19 +60,34 @@
         <p class="font-body text-body-sm text-on-surface-muted">Kelola pertanyaan, kunci jawaban, bobot poin, dan lampiran gambar soal/opsi.</p>
       </div>
 
-      <a href="{{ url_for('web.guru_tambah_soal') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm transition-colors duration-state-change">
-        <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
-        <span>+ Tambah Butir Soal</span>
-      </a>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a href="{{ url_for('web.guru_import_soal', id_jadwal=filter_jadwal if filter_jadwal and filter_jadwal != 'umum' else None) }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-secondary-tint text-on-secondary-tint hover:bg-secondary hover:text-on-secondary font-label text-label-sm transition-colors duration-state-change">
+          <i data-lucide="file-up" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Import Soal (.docx)</span>
+        </a>
+        <a href="{{ url_for('web.guru_tambah_soal', id_jadwal=filter_jadwal if filter_jadwal and filter_jadwal != 'umum' else None) }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm transition-colors duration-state-change">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span>+ Tambah Butir Soal</span>
+        </a>
+      </div>
     </section>
 
     <!-- Filter Bar -->
     <form method="get" action="{{ url_for('web.guru_daftar_soal') }}" class="bg-surface border border-border-subtle rounded-md p-3 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-      <div class="md:col-span-6 relative flex items-center">
+      <div class="md:col-span-4 relative flex items-center">
         <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true"></i>
         <input type="search" name="q" value="{{ kata_kunci }}" placeholder="Cari teks pertanyaan atau pembahasan..." class="w-full pl-9 pr-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
       </div>
-      <div class="md:col-span-4">
+      <div class="md:col-span-3">
+        <select name="id_jadwal" aria-label="Filter Ujian" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
+          <option value="" {{ 'selected' if not filter_jadwal }}>Semua Ujian</option>
+          <option value="umum" {{ 'selected' if filter_jadwal == 'umum' }}>Soal Umum (Tanpa Jadwal Khusus)</option>
+          {% for j in jadwal_mapel %}
+            <option value="{{ j.id_jadwal }}" {{ 'selected' if filter_jadwal == (j.id_jadwal|string) }}>{{ j.nama_ujian }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="md:col-span-3">
         <select name="jenis" aria-label="Filter Tipe Soal" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle text-on-surface font-body text-body-sm focus:border-primary">
           <option value="" {{ 'selected' if not filter_jenis }}>Semua Tipe Soal</option>
           <option value="PG" {{ 'selected' if filter_jenis == 'PG' }}>Pilihan Ganda (PG)</option>
@@ -82,7 +97,7 @@
       </div>
       <div class="md:col-span-2 flex gap-2">
         <button type="submit" class="flex-1 px-3 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm">Filter</button>
-        {% if kata_kunci or filter_jenis %}
+        {% if kata_kunci or filter_jenis or filter_jadwal %}
           <a href="{{ url_for('web.guru_daftar_soal') }}" class="px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted hover:text-on-surface font-label text-label-sm">Reset</a>
         {% endif %}
       </div>
@@ -115,6 +130,11 @@
                 <td class="px-4 py-3">
                   <p class="text-on-surface font-medium">{{ soal.pertanyaan or '(Pertanyaan berupa gambar)' }}</p>
                   <div class="flex flex-wrap items-center gap-2 mt-1">
+                    {% set ujian_terkait = jadwal_map.get(soal.id_jadwal) if soal.id_jadwal else None %}
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded {{ 'bg-answered-tint text-on-answered-tint' if ujian_terkait else 'bg-status-unanswered text-on-status-unanswered' }} font-label text-xs">
+                      <i data-lucide="calendar" class="w-3 h-3" aria-hidden="true"></i>
+                      <span>{{ ujian_terkait.nama_ujian if ujian_terkait else 'Soal Umum Mapel' }}</span>
+                    </span>
                     <span class="text-xs text-on-surface-muted">{{ soal.opsi_jawaban|length }} Opsi</span>
                     {% if soal.gambar_soal %}
                       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-xs">

@@ -54,62 +54,91 @@
     {% endwith %}
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-      <!-- Form Tambah / Edit Siswa -->
-      <section class="xl:col-span-4 bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
-        <div class="pb-3 border-b border-border-subtle">
-          <h2 class="font-headline text-title-md text-on-surface">
-            {{ 'Edit Siswa: ' ~ siswa_edit.nama if siswa_edit else 'Tambah Akun Siswa Baru' }}
-          </h2>
-          <p class="font-body text-body-sm text-on-surface-muted">
-            {{ 'Kosongkan password jika tidak ingin mengganti kata sandi.' if siswa_edit else 'Jika username dikosongkan, sistem otomatis memakai NIS.' }}
-          </p>
-        </div>
-
-        <form method="post" action="{{ url_for('web.admin_edit_siswa', id_siswa=siswa_edit.id_user) if siswa_edit else url_for('web.admin_tambah_siswa') }}" class="flex flex-col gap-3.5">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-on-surface">Nama Lengkap</span>
-            <input type="text" name="nama" required value="{{ siswa_edit.nama if siswa_edit else '' }}" placeholder="Contoh: Andi Pratama" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
-          </label>
-
-          <div class="grid grid-cols-2 gap-3">
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm text-on-surface">NIS / NISN</span>
-              <input type="text" name="nis" required value="{{ siswa_edit.nis if siswa_edit else '' }}" placeholder="2026003" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm text-on-surface">Kelas</span>
-              <input type="text" name="kelas" required value="{{ siswa_edit.kelas if siswa_edit else '' }}" placeholder="Contoh: 5A" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
-            </label>
+      <!-- Kolom Kiri: Form Tambah / Edit & Import Massal (.docx) -->
+      <div class="xl:col-span-4 flex flex-col gap-5">
+        <section class="bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+          <div class="pb-3 border-b border-border-subtle">
+            <h2 class="font-headline text-title-md text-on-surface">
+              {{ 'Edit Siswa: ' ~ siswa_edit.nama if siswa_edit else 'Tambah Akun Siswa Baru' }}
+            </h2>
+            <p class="font-body text-body-sm text-on-surface-muted">
+              {{ 'Kosongkan password jika tidak ingin mengganti kata sandi.' if siswa_edit else 'Jika username dikosongkan, sistem otomatis memakai NIS.' }}
+            </p>
           </div>
 
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-on-surface">Username Login (Opsional)</span>
-            <input type="text" name="username" value="{{ siswa_edit.username if siswa_edit else '' }}" placeholder="Default mengikuti NIS" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
-          </label>
+          <form method="post" action="{{ url_for('web.admin_edit_siswa', id_siswa=siswa_edit.id_user) if siswa_edit else url_for('web.admin_tambah_siswa') }}" class="flex flex-col gap-3.5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-on-surface">{{ 'Password Baru (Opsional)' if siswa_edit else 'Password Awal' }}</span>
-            <input type="password" name="password" {{ '' if siswa_edit else 'required' }} placeholder="{{ 'Biarkan kosong jika tetap' if siswa_edit else 'Minimal 6 karakter' }}" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
-          </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface">Nama Lengkap</span>
+              <input type="text" name="nama" required value="{{ siswa_edit.nama if siswa_edit else '' }}" placeholder="Contoh: Andi Pratama" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+            </label>
 
-          <label class="inline-flex items-center gap-2.5 pt-1 cursor-pointer">
-            <input type="checkbox" name="is_active" value="1" {{ 'checked' if (not siswa_edit or siswa_edit.is_active) }} class="w-4 h-4 rounded-sm text-primary border-border-subtle focus:ring-primary">
-            <span class="font-label text-label-sm text-on-surface">Akun Siswa Aktif (diizinkan login)</span>
-          </label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface">NIS / NISN</span>
+                <input type="text" name="nis" required value="{{ siswa_edit.nis if siswa_edit else '' }}" placeholder="2026003" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface">Kelas</span>
+                <input type="text" name="kelas" required value="{{ siswa_edit.kelas if siswa_edit else '' }}" placeholder="Contoh: 5A" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+              </label>
+            </div>
 
-          <div class="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
-            {% if siswa_edit %}
-              <a href="{{ url_for('web.admin_siswa') }}" class="px-4 py-2 rounded bg-background-main border border-border-subtle text-on-surface font-label text-label-sm">Batal</a>
-            {% endif %}
-            <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
-              <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
-              <span>{{ 'Simpan Perubahan' if siswa_edit else 'Tambah Siswa' }}</span>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface">Username Login (Opsional)</span>
+              <input type="text" name="username" value="{{ siswa_edit.username if siswa_edit else '' }}" placeholder="Default mengikuti NIS" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface">{{ 'Password Baru (Opsional)' if siswa_edit else 'Password Awal' }}</span>
+              <input type="password" name="password" {{ '' if siswa_edit else 'required' }} placeholder="{{ 'Biarkan kosong jika tetap' if siswa_edit else 'Minimal 6 karakter' }}" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+            </label>
+
+            <label class="inline-flex items-center gap-2.5 pt-1 cursor-pointer">
+              <input type="checkbox" name="is_active" value="1" {{ 'checked' if (not siswa_edit or siswa_edit.is_active) }} class="w-4 h-4 rounded-sm text-primary border-border-subtle focus:ring-primary">
+              <span class="font-label text-label-sm text-on-surface">Akun Siswa Aktif (diizinkan login)</span>
+            </label>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
+              {% if siswa_edit %}
+                <a href="{{ url_for('web.admin_siswa') }}" class="px-4 py-2 rounded bg-background-main border border-border-subtle text-on-surface font-label text-label-sm">Batal</a>
+              {% endif %}
+              <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
+                <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+                <span>{{ 'Simpan Perubahan' if siswa_edit else 'Tambah Siswa' }}</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Import Massal Siswa via .docx -->
+        <section class="bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-3.5">
+          <div class="pb-2.5 border-b border-border-subtle flex items-start justify-between gap-2">
+            <div>
+              <h2 class="font-headline text-title-md text-on-surface">Import Massal Siswa (.docx)</h2>
+              <p class="font-body text-body-sm text-on-surface-muted">Unggah file Word berisi tabel siswa untuk ditinjau (preview) sebelum disimpan.</p>
+            </div>
+          </div>
+
+          <a href="{{ url_for('web.admin_template_siswa_docx') }}" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-secondary-tint text-on-secondary-tint hover:bg-secondary hover:text-on-secondary font-label text-label-sm transition-colors duration-state-change">
+            <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Unduh Template Siswa (.docx)</span>
+          </a>
+
+          <form method="post" action="{{ url_for('web.admin_import_siswa') }}" enctype="multipart/form-data" class="flex flex-col gap-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface">Pilih File Word (.docx)</span>
+              <input type="file" name="file_docx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required class="block w-full text-xs text-on-surface-muted file:mr-2.5 file:py-2 file:px-3 file:rounded file:border file:border-border-subtle file:bg-background-main file:text-on-surface file:font-label">
+            </label>
+            <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
+              <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Pratinjau (Preview)</span>
             </button>
-          </div>
-        </form>
-      </section>
+          </form>
+        </section>
+      </div>
 
       <!-- Daftar Data Siswa -->
       <section class="xl:col-span-8 flex flex-col gap-4">

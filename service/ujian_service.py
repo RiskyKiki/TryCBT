@@ -9,7 +9,9 @@ from dao.mapel_dao import MapelDAO
 from dao.siswa_dao import SiswaDAO
 from dao.soal_dao import SoalDAO
 from model.hasil_ujian import HasilUjian
+from model.jadwal_ujian import JadwalUjian
 from model.jawaban_siswa import JawabanSiswa
+from model.soal import Soal
 from service.exceptions import (
     AuthorizationError,
     ExamSessionError,
@@ -68,6 +70,22 @@ class UjianService:
             )
         return daftar
 
+    def _muat_soal_untuk_jadwal(self, jadwal: JadwalUjian) -> list[Soal]:
+        """Memuat soal khusus milik jadwal terkait, atau soal umum mapel jika belum ada soal khusus."""
+        if jadwal.id_jadwal is not None and hasattr(self._soal_dao, "find_by_jadwal"):
+            khusus = [
+                s for s in self._soal_dao.find_by_jadwal(jadwal.id_jadwal)
+                if s.id_mapel == jadwal.id_mapel
+            ]
+            if khusus:
+                return khusus
+            if hasattr(self._soal_dao, "find_by_mapel_unassigned"):
+                return self._soal_dao.find_by_mapel_unassigned(jadwal.id_mapel)
+
+        semua = self._soal_dao.find_by_mapel(jadwal.id_mapel)
+        khusus = [s for s in semua if s.id_jadwal == jadwal.id_jadwal]
+        return khusus if khusus else [s for s in semua if s.id_jadwal is None]
+
     def _validasi_sesi_dan_muat_soal(
         self,
         id_jadwal: int,
@@ -99,7 +117,7 @@ class UjianService:
         if mapel is None:
             raise NotFoundError(f"Mata pelajaran untuk jadwal {id_jadwal} tidak ditemukan.")
 
-        daftar_soal = self._soal_dao.find_by_mapel(jadwal.id_mapel)
+        daftar_soal = self._muat_soal_untuk_jadwal(jadwal)
         if not daftar_soal:
             raise ExamSessionError("Belum ada butir soal untuk ujian ini.")
 
@@ -157,7 +175,7 @@ class UjianService:
         if mapel is None:
             raise NotFoundError(f"Mata pelajaran untuk jadwal {id_jadwal} tidak ditemukan.")
 
-        daftar_soal = self._soal_dao.find_by_mapel(jadwal.id_mapel)
+        daftar_soal = self._muat_soal_untuk_jadwal(jadwal)
         if not daftar_soal:
             raise ExamSessionError("Soal ujian tidak ditemukan saat proses penilaian.")
         hasil = HasilUjian(

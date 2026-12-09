@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from datetime import datetime
 from flask import Blueprint, current_app, url_for
 
 from dao.user_dao import UserDAO
+from service.docx_import_service import DocxImportService
+from service.exceptions import ValidationError
 from service.jadwal_service import JadwalService
 from service.laporan_service import LaporanService
 from service.master_data_service import MasterDataService
@@ -48,6 +51,11 @@ def current_app_media_storage() -> MediaStorage:
     return current_app.extensions["media_storage"]
 
 
+def current_app_docx_import_service() -> DocxImportService:
+    """Mengambil instance DocxImportService yang terdaftar pada aplikasi Flask aktif."""
+    return current_app.extensions["docx_import_service"]
+
+
 def media_url(path_gambar: str | None) -> str | None:
     """Mengubah path gambar tersimpan menjadi URL web yang dapat diakses browser."""
     bersih = (path_gambar or "").strip().replace("\\", "/")
@@ -60,3 +68,27 @@ def media_url(path_gambar: str | None) -> str | None:
         if rel:
             return url_for("web.serve_upload", filename=rel)
     return None
+
+
+def parse_datetime_local(raw: str | None, nama_field: str) -> datetime:
+    """Mengubah nilai input HTML datetime-local menjadi objek datetime."""
+    bersih = (raw or "").strip()
+    if not bersih:
+        raise ValidationError(f"{nama_field} wajib diisi.")
+    for fmt in ("%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime(bersih, fmt)
+        except ValueError:
+            continue
+    raise ValidationError(f"Format {nama_field} tidak valid.")
+
+
+def parse_positive_int(raw: str | None, nama_field: str) -> int:
+    """Memvalidasi input angka bulat positif dari form web."""
+    bersih = (raw or "").strip()
+    if not bersih or not bersih.isdigit():
+        raise ValidationError(f"{nama_field} harus berupa bilangan bulat positif.")
+    nilai = int(bersih)
+    if nilai <= 0:
+        raise ValidationError(f"{nama_field} harus lebih besar dari 0.")
+    return nilai

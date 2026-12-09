@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+from dao.jadwal_dao import JadwalDAO
 from dao.mapel_dao import MapelDAO
 from dao.soal_dao import SoalDAO
 from model.guru import Guru
@@ -26,10 +27,12 @@ class SoalService:
         soal_dao: Optional[SoalDAO] = None,
         mapel_dao: Optional[MapelDAO] = None,
         media_storage: Optional[MediaStorage] = None,
+        jadwal_dao: Optional[JadwalDAO] = None,
     ) -> None:
         self._soal_dao = soal_dao or SoalDAO()
         self._mapel_dao = mapel_dao or MapelDAO()
         self._media_storage = media_storage or MediaStorage()
+        self._jadwal_dao = jadwal_dao
 
     @staticmethod
     def _cek_hak_mapel(id_mapel: int, guru: Optional[Guru]) -> None:
@@ -97,9 +100,19 @@ class SoalService:
         pembahasan: Optional[str],
         id_soal: Optional[int] = None,
         gambar_soal: Optional[str] = None,
+        id_jadwal: Optional[int] = None,
     ) -> Soal:
         if self._mapel_dao.find_by_id(id_mapel) is None:
             raise NotFoundError(f"Mata pelajaran dengan ID {id_mapel} tidak ditemukan.")
+
+        if id_jadwal is not None and self._jadwal_dao is not None:
+            jadwal = self._jadwal_dao.find_by_id(id_jadwal)
+            if jadwal is None:
+                raise NotFoundError(f"Jadwal ujian dengan ID {id_jadwal} tidak ditemukan.")
+            if jadwal.id_mapel != id_mapel:
+                raise ValidationError(
+                    "Jadwal ujian yang dipilih tidak sesuai dengan mata pelajaran soal."
+                )
 
         jenis = (jenis_soal or "").strip().upper()
         if jenis not in self.JENIS_VALID:
@@ -153,8 +166,8 @@ class SoalService:
 
         if jenis in {"PG", "BENAR_SALAH"} and jumlah_kunci != 1:
             raise ValidationError(f"Soal {jenis} wajib memiliki tepat 1 kunci jawaban.")
-        if jenis == "PG_KOMPLEKS" and jumlah_kunci < 1:
-            raise ValidationError("Soal PG_KOMPLEKS wajib memiliki minimal 1 kunci jawaban.")
+        if jenis == "PG_KOMPLEKS" and jumlah_kunci < 2:
+            raise ValidationError("Soal PG_KOMPLEKS wajib memiliki minimal 2 kunci jawaban.")
 
         return Soal(
             id_soal=id_soal,
@@ -165,12 +178,26 @@ class SoalService:
             pembahasan=(pembahasan.strip() if pembahasan else None),
             opsi_jawaban=opsi_bersih,
             gambar_soal=gambar_soal_bersih,
+            id_jadwal=id_jadwal,
         )
 
     def daftar_soal_by_mapel(self, id_mapel: int, guru: Optional[Guru] = None) -> list[Soal]:
         """Mengambil seluruh butir soal beserta opsi pada suatu mata pelajaran."""
         self._cek_hak_mapel(id_mapel, guru)
         return self._soal_dao.find_by_mapel(id_mapel)
+
+    def daftar_soal_by_jadwal(
+        self, id_jadwal: int, id_mapel: int, guru: Optional[Guru] = None
+    ) -> list[Soal]:
+        """Mengambil butir soal khusus milik satu jadwal ujian pada mata pelajaran terkait."""
+        self._cek_hak_mapel(id_mapel, guru)
+        if hasattr(self._soal_dao, "find_by_jadwal"):
+            return [
+                s for s in self._soal_dao.find_by_jadwal(id_jadwal) if s.id_mapel == id_mapel
+            ]
+        return [
+            s for s in self._soal_dao.find_by_mapel(id_mapel) if s.id_jadwal == id_jadwal
+        ]
 
     def cari_soal(self, id_soal: int) -> Soal:
         """Mengambil satu butir soal berdasarkan ID atau melempar NotFoundError."""
@@ -191,6 +218,7 @@ class SoalService:
         gambar_soal: Optional[str] = None,
         file_gambar_soal: Optional[ImageSource] = None,
         nama_file_gambar: Optional[str] = None,
+        id_jadwal: Optional[int] = None,
     ) -> Soal:
         """Memvalidasi dan menyimpan butir soal baru beserta gambar dan opsinya."""
         self._cek_hak_mapel(id_mapel, guru)
@@ -211,6 +239,7 @@ class SoalService:
                 opsi_list=opsi_list,
                 pembahasan=pembahasan,
                 gambar_soal=gambar_final,
+                id_jadwal=id_jadwal,
             )
             with tangani_integrity_error(
                 "Terjadi duplikasi data soal.",
@@ -237,6 +266,7 @@ class SoalService:
         file_gambar_soal: Optional[ImageSource] = None,
         nama_file_gambar: Optional[str] = None,
         hapus_gambar_soal: bool = False,
+        id_jadwal: Optional[int] = None,
     ) -> Soal:
         """Memperbarui butir soal beserta gambar dan opsi jawabannya."""
         soal_lama = self.cari_soal(id_soal)
@@ -266,6 +296,7 @@ class SoalService:
                 pembahasan=pembahasan,
                 id_soal=id_soal,
                 gambar_soal=gambar_final,
+                id_jadwal=id_jadwal,
             )
             with tangani_integrity_error(
                 "Terjadi duplikasi data soal.",

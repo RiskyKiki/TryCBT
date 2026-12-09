@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% set is_siswa = (preview.import_type == 'siswa') %}
+  <title>Preview Import Data {{ 'Siswa' if is_siswa else 'Guru' }} — Panel Admin CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex">
+
+  {% with active_menu=('siswa' if is_siswa else 'guru') %}{% include 'admin/_sidebar.html' %}{% endwith %}
+
+  <main class="flex-1 p-6 flex flex-col gap-5 min-w-0">
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-surface">Preview Import Data {{ 'Siswa' if is_siswa else 'Guru' }} (.docx)</h1>
+        <p class="font-body text-body-sm text-on-surface-muted">
+          Berkas: <strong>{{ preview.filename }}</strong> — Periksa hasil pembacaan tabel sebelum menyimpan akun ke database.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <form method="post" action="{{ url_for('web.admin_import_siswa_cancel', token=preview.token) if is_siswa else url_for('web.admin_import_guru_cancel', token=preview.token) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-surface border border-border-subtle text-on-surface hover:bg-warning-tint hover:text-on-warning-tint font-label text-label-sm">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Batal / Kembali</span>
+          </button>
+        </form>
+
+        <form method="post" action="{{ url_for('web.admin_import_siswa_confirm', token=preview.token) if is_siswa else url_for('web.admin_import_guru_confirm', token=preview.token) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" {{ 'disabled' if preview.valid_count == 0 }} class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded {{ 'bg-primary text-on-primary hover:bg-secondary shadow-sm' if preview.valid_count > 0 else 'bg-status-unanswered text-on-status-unanswered cursor-not-allowed' }} font-label text-label-sm">
+            <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Simpan {{ preview.valid_count }} Data Valid</span>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <!-- Ringkasan Validasi -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm">
+        <span class="font-label text-label-sm text-on-surface-muted block">Total Baris</span>
+        <span class="font-headline text-headline-md text-on-surface tabular-nums mt-1 block">{{ preview.total }} Baris</span>
+      </article>
+      <article class="bg-surface border border-status-answered rounded-md p-4 shadow-sm">
+        <span class="font-label text-label-sm text-on-answered-tint block">Siap Disimpan</span>
+        <span class="font-headline text-headline-md text-on-answered-tint tabular-nums mt-1 block">{{ preview.valid_count }} Akun</span>
+      </article>
+      <article class="bg-surface border {{ 'border-status-warning' if preview.invalid_count > 0 else 'border-border-subtle' }} rounded-md p-4 shadow-sm">
+        <span class="font-label text-label-sm {{ 'text-on-warning-tint' if preview.invalid_count > 0 else 'text-on-surface-muted' }} block">Error (Dilewati)</span>
+        <span class="font-headline text-headline-md {{ 'text-on-warning-tint' if preview.invalid_count > 0 else 'text-on-surface' }} tabular-nums mt-1 block">{{ preview.invalid_count }} Baris</span>
+      </article>
+    </section>
+
+    <!-- Tabel Preview -->
+    <section class="bg-surface border border-border-subtle rounded-md shadow-sm overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-background-main border-b border-border-subtle">
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted w-14 text-center">Baris</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Nama Lengkap</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">{{ 'NIS' if is_siswa else 'NIP' }}</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">{{ 'Kelas' if is_siswa else 'Mata Pelajaran' }}</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Username</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Password</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Akun</th>
+            <th class="px-4 py-3 font-label text-label-sm text-on-surface-muted">Validasi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border-subtle font-body text-body-sm">
+          {% for row in preview['items'] %}
+            <tr class="{{ 'hover:bg-background-main' if row.valid else 'bg-warning-tint/30' }}">
+              <td class="px-4 py-3 text-center font-headline text-label-md tabular-nums">{{ row.baris }}</td>
+              <td class="px-4 py-3 font-title text-label-md text-on-surface">{{ row.nama or '-' }}</td>
+              <td class="px-4 py-3 tabular-nums text-on-surface-muted">{{ (row.nis if is_siswa else row.nip) or '-' }}</td>
+              <td class="px-4 py-3">
+                {% if is_siswa %}
+                  <span class="px-2.5 py-0.5 rounded bg-primary-tint text-on-primary-tint font-label text-xs">{{ row.kelas or '-' }}</span>
+                {% else %}
+                  <span class="px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-xs">{{ row.mapel_label or '-' }}</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 text-on-surface-muted">@{{ row.username or '-' }}</td>
+              <td class="px-4 py-3 text-on-surface-muted font-mono text-xs">{{ '••••••' if row.password else '(kosong)' }}</td>
+              <td class="px-4 py-3">
+                {% if row.is_active %}
+                  <span class="px-2 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label text-xs">Aktif</span>
+                {% else %}
+                  <span class="px-2 py-0.5 rounded bg-status-unanswered text-on-status-unanswered font-label text-xs">Nonaktif</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3">
+                {% if row.valid %}
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label text-xs">
+                    <i data-lucide="check" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span>Siap Disimpan</span>
+                  </span>
+                {% else %}
+                  <div class="flex flex-col gap-1">
+                    <span class="inline-flex self-start items-center gap-1 px-2 py-0.5 rounded bg-warning-tint text-on-warning-tint font-label text-xs">
+                      <i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                      <span>Error</span>
+                    </span>
+                    <ul class="list-disc pl-4 text-xs text-on-warning-tint">
+                      {% for err in row.errors %}
+                        <li>{{ err }}</li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+</body></html>

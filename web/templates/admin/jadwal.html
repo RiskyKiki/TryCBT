@@ -159,6 +159,15 @@
                       <p class="text-xs text-on-surface-muted">
                         {{ row.mapel.nama_mapel if row.mapel else ('Mapel #' ~ j.id_mapel) }} • {{ j.durasi_menit }} Menit
                       </p>
+                      <p class="text-xs mt-1">
+                        {% if row.jumlah_soal_khusus %}
+                          <span class="px-2 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label">{{ row.jumlah_soal_khusus }} Soal Khusus</span>
+                        {% elif row.jumlah_soal_umum %}
+                          <span class="px-2 py-0.5 rounded bg-primary-tint text-on-primary-tint font-label">{{ row.jumlah_soal_umum }} Soal Umum Mapel</span>
+                        {% else %}
+                          <span class="px-2 py-0.5 rounded bg-doubt-tint text-on-doubt-tint font-label">Belum Ada Soal</span>
+                        {% endif %}
+                      </p>
                     </td>
                     <td class="px-4 py-3 text-on-surface-muted tabular-nums text-xs">
                       {% if j.waktu_mulai and j.waktu_selesai %}

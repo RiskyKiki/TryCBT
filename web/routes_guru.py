@@ -18,11 +18,14 @@ from service.exceptions import (
 )
 from web.auth import role_required, url_for_role_home
 from web.blueprint import (
+    current_app_docx_import_service,
     current_app_jadwal_service,
     current_app_laporan_service,
     current_app_master_service,
     current_app_soal_service,
     current_app_ujian_service,
+    parse_datetime_local,
+    parse_positive_int,
     web_bp,
 )
 
@@ -82,10 +85,25 @@ def _build_opsi_slots(soal: Soal | None = None) -> list[dict]:
     return slots
 
 
+def _resolve_guru_jadwal(jadwal_service, user, raw_id_jadwal: str | None):
+    """Memvalidasi dan mengambil jadwal milik mata pelajaran yang diampu Guru (opsional)."""
+    bersih = (raw_id_jadwal or "").strip()
+    if not bersih or bersih.lower() == "umum":
+        return None, None
+    if not bersih.isdigit():
+        raise ValidationError("Jadwal ujian tujuan tidak valid.")
+    id_jadwal = int(bersih)
+    jadwal = jadwal_service.cari_jadwal(id_jadwal)
+    if jadwal.id_mapel != user.id_mapel:
+        raise AuthorizationError("Anda tidak memiliki akses ke jadwal ujian mata pelajaran lain.")
+    return id_jadwal, jadwal
+
+
 def _parse_soal_form(
     soal_service,
     user,
     fallback_gambar_soal: str | None = None,
+    fallback_id_jadwal: int | None = None,
 ) -> tuple[dict, list[OpsiJawaban], list[str], object | None, str | None, bool, object]:
     """Membaca payload editor soal, mengunggah gambar opsi baru, dan mengembalikan komponen terstruktur."""
     jenis_soal = (request.form.get("jenis_soal") or "PG").strip().upper()
@@ -158,11 +176,15 @@ def _parse_soal_form(
     file_soal_stream = file_soal.stream if (file_soal is not None and file_soal.filename) else None
     file_soal_name = file_soal.filename if (file_soal is not None and file_soal.filename) else None
 
+    raw_id_jadwal = (request.form.get("id_jadwal") or "").strip()
+    id_jadwal_draft = int(raw_id_jadwal) if raw_id_jadwal.isdigit() else None
+
     draft_soal = SimpleNamespace(
         jenis_soal=jenis_soal,
         pertanyaan=pertanyaan,
         bobot=bobot if raw_bobot else 10.0,
         pembahasan=pembahasan,
+        id_jadwal=id_jadwal_draft if "id_jadwal" in request.form else fallback_id_jadwal,
         gambar_soal=None if hapus_gambar_soal else fallback_gambar_soal,
         opsi_jawaban=[
             OpsiJawaban(
@@ -189,6 +211,7 @@ def _parse_soal_form(
             "pertanyaan": pertanyaan,
             "bobot": bobot,
             "pembahasan": pembahasan,
+            "raw_id_jadwal": raw_id_jadwal,
         },
         opsi_list,
         uploaded_opsi_paths,
@@ -263,6 +286,18 @@ def guru_bank_soal():
         ringkasan["total_soal"] > 0 and abs(ringkasan["total_bobot"] - 100.0) > 1e-6
     )
 
+    jadwal_rows: list[dict] = []
+    for jd in jadwal_mapel:
+        soal_jd = [s for s in daftar_soal if s.id_jadwal == jd.id_jadwal]
+        jadwal_rows.append(
+            {
+                "jadwal": jd,
+                "total_soal": len(soal_jd),
+                "total_bobot": sum(float(s.bobot) for s in soal_jd),
+            }
+        )
+    unassigned_count = sum(1 for s in daftar_soal if s.id_jadwal is None)
+
     return render_template(
         "guru/bank_soal.html",
         user=user,
@@ -270,8 +305,44 @@ def guru_bank_soal():
         ringkasan=ringkasan,
         peringatan_bobot=peringatan_bobot,
         jadwal_mapel=jadwal_mapel,
+        jadwal_rows=jadwal_rows,
+        unassigned_count=unassigned_count,
         db_error=db_error,
     )
+
+
+@web_bp.post("/guru/ujian/tambah")
+@role_required("Guru", login_endpoint="web.login_staf")
+def guru_tambah_ujian():
+    """Menambahkan jadwal ujian baru untuk mata pelajaran yang diampu Guru."""
+    user = g.current_user
+    jadwal_service = current_app_jadwal_service()
+    try:
+        nama_ujian = request.form.get("nama_ujian") or ""
+        waktu_mulai = parse_datetime_local(request.form.get("waktu_mulai"), "Waktu mulai")
+        waktu_selesai = parse_datetime_local(request.form.get("waktu_selesai"), "Waktu selesai")
+        durasi_menit = parse_positive_int(request.form.get("durasi_menit"), "Durasi ujian")
+        token = (request.form.get("token") or "").strip() or None
+
+        jadwal_baru = jadwal_service.tambah_jadwal(
+            id_mapel=user.id_mapel,
+            nama_ujian=nama_ujian,
+            waktu_mulai=waktu_mulai,
+            waktu_selesai=waktu_selesai,
+            durasi_menit=durasi_menit,
+            token=token,
+            guru=user,
+        )
+        flash(
+            f"Ujian '{jadwal_baru.nama_ujian}' berhasil dibuat dengan token {jadwal_baru.token}.",
+            "success",
+        )
+    except (ValidationError, AuthorizationError, NotFoundError, ServiceError) as exc:
+        flash(str(exc), "error")
+    except mysql.connector.Error:
+        flash("Tidak dapat menyimpan jadwal ujian ke database MySQL.", "error")
+
+    return redirect(url_for("web.guru_bank_soal"))
 
 
 @web_bp.get("/guru/soal")
@@ -281,19 +352,26 @@ def guru_daftar_soal():
     user = g.current_user
     soal_service = current_app_soal_service()
     master_service = current_app_master_service()
+    jadwal_service = current_app_jadwal_service()
 
     kata_kunci = (request.args.get("q") or "").strip()
     filter_jenis = (request.args.get("jenis") or "").strip().upper()
     if filter_jenis not in {"PG", "PG_KOMPLEKS", "BENAR_SALAH"}:
         filter_jenis = ""
+    raw_jadwal = (request.args.get("id_jadwal") or "").strip()
+    filter_jadwal = raw_jadwal if (raw_jadwal.isdigit() or raw_jadwal == "umum") else ""
 
     mapel = None
     daftar_soal: list[Soal] = []
+    jadwal_mapel = []
     db_error: str | None = None
 
     try:
         mapel = master_service.cari_mapel(user.id_mapel)
         daftar_soal = soal_service.daftar_soal_by_mapel(user.id_mapel, guru=user)
+        jadwal_mapel = [
+            j for j in jadwal_service.daftar_semua_jadwal() if j.id_mapel == user.id_mapel
+        ]
     except mysql.connector.Error:
         db_error = (
             "Tidak dapat terhubung ke server database MySQL. "
@@ -301,6 +379,14 @@ def guru_daftar_soal():
         )
     except (NotFoundError, AuthorizationError) as exc:
         db_error = str(exc)
+
+    jadwal_map = {j.id_jadwal: j for j in jadwal_mapel if j.id_jadwal is not None}
+
+    if filter_jadwal == "umum":
+        daftar_soal = [s for s in daftar_soal if s.id_jadwal is None]
+    elif filter_jadwal.isdigit():
+        target_jid = int(filter_jadwal)
+        daftar_soal = [s for s in daftar_soal if s.id_jadwal == target_jid]
 
     if filter_jenis:
         daftar_soal = [s for s in daftar_soal if s.jenis_soal == filter_jenis]
@@ -317,6 +403,9 @@ def guru_daftar_soal():
         user=user,
         mapel=mapel,
         daftar_soal=daftar_soal,
+        jadwal_mapel=jadwal_mapel,
+        jadwal_map=jadwal_map,
+        filter_jadwal=filter_jadwal,
         kata_kunci=kata_kunci,
         filter_jenis=filter_jenis,
         db_error=db_error,
@@ -330,10 +419,15 @@ def guru_tambah_soal():
     user = g.current_user
     soal_service = current_app_soal_service()
     master_service = current_app_master_service()
+    jadwal_service = current_app_jadwal_service()
 
     mapel = None
+    jadwal_mapel = []
     try:
         mapel = master_service.cari_mapel(user.id_mapel)
+        jadwal_mapel = [
+            j for j in jadwal_service.daftar_semua_jadwal() if j.id_mapel == user.id_mapel
+        ]
     except mysql.connector.Error:
         flash("Tidak dapat terhubung ke database MySQL.", "error")
         return redirect(url_for("web.guru_daftar_soal"))
@@ -341,12 +435,16 @@ def guru_tambah_soal():
         flash(str(exc), "error")
         return redirect(url_for("web.guru_daftar_soal"))
 
+    raw_prefill_jadwal = (request.args.get("id_jadwal") or "").strip()
+    prefill_jadwal_id = int(raw_prefill_jadwal) if raw_prefill_jadwal.isdigit() else None
+
     if request.method == "GET":
-        soal_default = Soal(jenis_soal="PG", bobot=10.0)
+        soal_default = Soal(jenis_soal="PG", bobot=10.0, id_jadwal=prefill_jadwal_id)
         return render_template(
             "guru/editor_soal.html",
             user=user,
             mapel=mapel,
+            jadwal_mapel=jadwal_mapel,
             mode="create",
             soal=soal_default,
             opsi_slots=_build_opsi_slots(None),
@@ -354,7 +452,7 @@ def guru_tambah_soal():
         )
 
     uploaded_opsi_paths: list[str] = []
-    draft_soal = Soal(jenis_soal="PG", bobot=10.0)
+    draft_soal = Soal(jenis_soal="PG", bobot=10.0, id_jadwal=prefill_jadwal_id)
     error_message: str | None = None
 
     try:
@@ -366,7 +464,9 @@ def guru_tambah_soal():
             file_soal_name,
             _,
             draft_soal,
-        ) = _parse_soal_form(soal_service, user)
+        ) = _parse_soal_form(soal_service, user, fallback_id_jadwal=prefill_jadwal_id)
+
+        id_jadwal, _ = _resolve_guru_jadwal(jadwal_service, user, meta.get("raw_id_jadwal"))
 
         soal_service.tambah_soal(
             id_mapel=user.id_mapel,
@@ -378,10 +478,19 @@ def guru_tambah_soal():
             guru=user,
             file_gambar_soal=file_soal_stream,
             nama_file_gambar=file_soal_name,
+            id_jadwal=id_jadwal,
         )
         flash("Butir soal baru berhasil ditambahkan.", "success")
-        return redirect(url_for("web.guru_daftar_soal"))
-    except (ValidationError, AuthorizationError, NotFoundError, ServiceError) as exc:
+        return redirect(
+            url_for("web.guru_daftar_soal", id_jadwal=id_jadwal)
+            if id_jadwal is not None
+            else url_for("web.guru_daftar_soal")
+        )
+    except AuthorizationError as exc:
+        for path in uploaded_opsi_paths:
+            soal_service.hapus_gambar(path)
+        return _forbidden_page(str(exc))
+    except (ValidationError, NotFoundError, ServiceError) as exc:
         for path in uploaded_opsi_paths:
             soal_service.hapus_gambar(path)
         error_message = str(exc)
@@ -394,6 +503,7 @@ def guru_tambah_soal():
         "guru/editor_soal.html",
         user=user,
         mapel=mapel,
+        jadwal_mapel=jadwal_mapel,
         mode="create",
         soal=draft_soal,
         opsi_slots=_build_opsi_slots(draft_soal),
@@ -408,11 +518,15 @@ def guru_edit_soal(id_soal: int):
     user = g.current_user
     soal_service = current_app_soal_service()
     master_service = current_app_master_service()
+    jadwal_service = current_app_jadwal_service()
 
     try:
         soal_lama = soal_service.cari_soal(id_soal)
         soal_service._cek_hak_mapel(soal_lama.id_mapel, user)
         mapel = master_service.cari_mapel(user.id_mapel)
+        jadwal_mapel = [
+            j for j in jadwal_service.daftar_semua_jadwal() if j.id_mapel == user.id_mapel
+        ]
     except AuthorizationError as exc:
         return _forbidden_page(str(exc))
     except NotFoundError as exc:
@@ -426,6 +540,7 @@ def guru_edit_soal(id_soal: int):
             "guru/editor_soal.html",
             user=user,
             mapel=mapel,
+            jadwal_mapel=jadwal_mapel,
             mode="edit",
             soal=soal_lama,
             opsi_slots=_build_opsi_slots(soal_lama),
@@ -449,8 +564,14 @@ def guru_edit_soal(id_soal: int):
             soal_service,
             user,
             fallback_gambar_soal=soal_lama.gambar_soal,
+            fallback_id_jadwal=soal_lama.id_jadwal,
         )
         draft_soal.id_soal = id_soal
+
+        if "id_jadwal" in request.form:
+            id_jadwal, _ = _resolve_guru_jadwal(jadwal_service, user, meta.get("raw_id_jadwal"))
+        else:
+            id_jadwal = soal_lama.id_jadwal
 
         soal_service.ubah_soal(
             id_soal=id_soal,
@@ -464,9 +585,14 @@ def guru_edit_soal(id_soal: int):
             file_gambar_soal=file_soal_stream,
             nama_file_gambar=file_soal_name,
             hapus_gambar_soal=hapus_gambar_soal,
+            id_jadwal=id_jadwal,
         )
         flash("Butir soal berhasil diperbarui.", "success")
-        return redirect(url_for("web.guru_daftar_soal"))
+        return redirect(
+            url_for("web.guru_daftar_soal", id_jadwal=id_jadwal)
+            if id_jadwal is not None
+            else url_for("web.guru_daftar_soal")
+        )
     except AuthorizationError as exc:
         for path in uploaded_opsi_paths:
             soal_service.hapus_gambar(path)
@@ -484,11 +610,214 @@ def guru_edit_soal(id_soal: int):
         "guru/editor_soal.html",
         user=user,
         mapel=mapel,
+        jadwal_mapel=jadwal_mapel,
         mode="edit",
         soal=draft_soal,
         opsi_slots=_build_opsi_slots(draft_soal),
         error_message=error_message,
     )
+
+
+@web_bp.get("/guru/soal/template-docx")
+@role_required("Guru", login_endpoint="web.login_staf")
+def guru_template_soal_docx():
+    """Mengunduh template dokumen Word (.docx) untuk impor bank soal."""
+    import_service = current_app_docx_import_service()
+    docx_bytes = import_service.generate_template_soal()
+    return send_file(
+        io.BytesIO(docx_bytes),
+        mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        as_attachment=True,
+        download_name="template_bank_soal_trycbt.docx",
+    )
+
+
+@web_bp.route("/guru/soal/import", methods=["GET", "POST"])
+@role_required("Guru", login_endpoint="web.login_staf")
+def guru_import_soal():
+    """Halaman unggah file .docx bank soal beserta pemilihan ujian tujuan sebelum preview."""
+    user = g.current_user
+    master_service = current_app_master_service()
+    jadwal_service = current_app_jadwal_service()
+    import_service = current_app_docx_import_service()
+
+    raw_prefill = (request.values.get("id_jadwal") or "").strip()
+    selected_jadwal_id = int(raw_prefill) if raw_prefill.isdigit() else None
+
+    mapel = None
+    jadwal_mapel = []
+    db_error: str | None = None
+    try:
+        mapel = master_service.cari_mapel(user.id_mapel)
+        jadwal_mapel = [
+            j for j in jadwal_service.daftar_semua_jadwal() if j.id_mapel == user.id_mapel
+        ]
+    except mysql.connector.Error:
+        db_error = "Tidak dapat terhubung ke server database MySQL."
+    except NotFoundError as exc:
+        db_error = str(exc)
+
+    if request.method == "GET":
+        return render_template(
+            "guru/import_soal.html",
+            user=user,
+            mapel=mapel,
+            jadwal_mapel=jadwal_mapel,
+            selected_jadwal_id=selected_jadwal_id,
+            db_error=db_error,
+        )
+
+    file_docx = request.files.get("file_docx")
+    if file_docx is None or not file_docx.filename:
+        flash("Pilih file Word (.docx) yang berisi bank soal terlebih dahulu.", "error")
+        return render_template(
+            "guru/import_soal.html",
+            user=user,
+            mapel=mapel,
+            jadwal_mapel=jadwal_mapel,
+            selected_jadwal_id=selected_jadwal_id,
+            db_error=db_error,
+        )
+
+    try:
+        id_jadwal, jadwal_obj = _resolve_guru_jadwal(
+            jadwal_service, user, request.form.get("id_jadwal")
+        )
+        raw_bytes = file_docx.read()
+        preview = import_service.preview_soal(
+            file_bytes=raw_bytes,
+            filename=file_docx.filename,
+            guru=user,
+            id_jadwal=id_jadwal,
+            jadwal_nama=jadwal_obj.nama_ujian if jadwal_obj else None,
+        )
+        return redirect(url_for("web.guru_import_soal_preview", token=preview["token"]))
+    except AuthorizationError as exc:
+        return _forbidden_page(str(exc))
+    except (ValidationError, NotFoundError, ServiceError) as exc:
+        flash(str(exc), "error")
+    except mysql.connector.Error:
+        flash("Tidak dapat memverifikasi jadwal ujian pada database MySQL.", "error")
+
+    return render_template(
+        "guru/import_soal.html",
+        user=user,
+        mapel=mapel,
+        jadwal_mapel=jadwal_mapel,
+        selected_jadwal_id=selected_jadwal_id,
+        db_error=db_error,
+    )
+
+
+@web_bp.get("/guru/soal/import/preview/<token>")
+@role_required("Guru", login_endpoint="web.login_staf")
+def guru_import_soal_preview(token: str):
+    """Menampilkan preview hasil parsing file .docx sebelum soal disimpan ke database."""
+    user = g.current_user
+    import_service = current_app_docx_import_service()
+    master_service = current_app_master_service()
+
+    try:
+        preview = import_service.load_preview(
+            token=token,
+            owner_user_id=user.id_user or 0,
+            owner_role=user.role,
+            import_type="soal",
+        )
+        mapel = master_service.cari_mapel(user.id_mapel)
+    except AuthorizationError as exc:
+        return _forbidden_page(str(exc))
+    except NotFoundError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("web.guru_import_soal"))
+    except mysql.connector.Error:
+        mapel = None
+
+    return render_template(
+        "guru/import_soal_preview.html",
+        user=user,
+        mapel=mapel,
+        preview=preview,
+    )
+
+
+@web_bp.get("/guru/soal/import/preview/<token>/media/<path:filename>")
+@role_required("Guru", login_endpoint="web.login_staf")
+def guru_import_soal_media(token: str, filename: str):
+    """Menyajikan gambar staging sementara untuk halaman preview import soal."""
+    user = g.current_user
+    import_service = current_app_docx_import_service()
+    try:
+        img_path = import_service.get_preview_image_path(
+            token=token,
+            filename=filename,
+            owner_user_id=user.id_user or 0,
+            owner_role=user.role,
+        )
+        return send_file(img_path)
+    except AuthorizationError as exc:
+        return _forbidden_page(str(exc))
+    except NotFoundError as exc:
+        return _not_found_page(str(exc))
+
+
+@web_bp.post("/guru/soal/import/confirm/<token>")
+@role_required("Guru", login_endpoint="web.login_staf")
+def guru_import_soal_confirm(token: str):
+    """Menyimpan butir soal valid hasil preview .docx ke bank soal."""
+    user = g.current_user
+    import_service = current_app_docx_import_service()
+    soal_service = current_app_soal_service()
+
+    try:
+        hasil = import_service.confirm_soal(token=token, guru=user, soal_service=soal_service)
+        saved = hasil["saved_count"]
+        skipped = hasil["skipped_count"]
+        if saved > 0:
+            pesan = f"{saved} butir soal berhasil diimpor ke bank soal."
+            if skipped > 0:
+                pesan += f" ({skipped} soal dilewati karena tidak valid)."
+            flash(pesan, "success")
+        else:
+            flash("Tidak ada soal yang berhasil disimpan.", "error")
+        for err in hasil.get("runtime_errors", []):
+            flash(err, "error")
+
+        id_jadwal = hasil.get("id_jadwal")
+        return redirect(
+            url_for("web.guru_daftar_soal", id_jadwal=id_jadwal)
+            if id_jadwal is not None
+            else url_for("web.guru_daftar_soal")
+        )
+    except AuthorizationError as exc:
+        return _forbidden_page(str(exc))
+    except NotFoundError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("web.guru_import_soal"))
+    except mysql.connector.Error:
+        flash("Terjadi kesalahan koneksi database MySQL saat menyimpan soal impor.", "error")
+        return redirect(url_for("web.guru_import_soal"))
+
+
+@web_bp.post("/guru/soal/import/cancel/<token>")
+@role_required("Guru", login_endpoint="web.login_staf")
+def guru_import_soal_cancel(token: str):
+    """Membatalkan proses preview import soal dan menghapus file staging sementara."""
+    user = g.current_user
+    import_service = current_app_docx_import_service()
+    try:
+        import_service.cancel_preview(
+            token=token,
+            owner_user_id=user.id_user or 0,
+            owner_role=user.role,
+            import_type="soal",
+        )
+        flash("Sesi preview impor soal dibatalkan.", "warning")
+    except AuthorizationError as exc:
+        return _forbidden_page(str(exc))
+    except NotFoundError:
+        pass
+    return redirect(url_for("web.guru_import_soal"))
 
 
 @web_bp.post("/guru/soal/<int:id_soal>/hapus")

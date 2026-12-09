@@ -48,6 +48,7 @@ class SoalDAO(BaseDAO):
                     bobot=float(row["bobot"]),
                     pembahasan=row.get("pembahasan"),
                     gambar_soal=row.get("gambar_soal"),
+                    id_jadwal=row.get("id_jadwal"),
                 )
 
             if row.get("id_opsi") is not None:
@@ -69,11 +70,12 @@ class SoalDAO(BaseDAO):
         with self._get_cursor(dictionary=True, commit=True) as cursor:
             cursor.execute(
                 """
-                INSERT INTO soal (id_mapel, jenis_soal, pertanyaan, gambar_soal, bobot, pembahasan)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                INSERT INTO soal (id_mapel, id_jadwal, jenis_soal, pertanyaan, gambar_soal, bobot, pembahasan)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     s.id_mapel,
+                    s.id_jadwal,
                     s.jenis_soal,
                     (s.pertanyaan or "").strip(),
                     gambar_soal,
@@ -96,11 +98,12 @@ class SoalDAO(BaseDAO):
             cursor.execute(
                 """
                 UPDATE soal
-                SET id_mapel = %s, jenis_soal = %s, pertanyaan = %s, gambar_soal = %s, bobot = %s, pembahasan = %s
+                SET id_mapel = %s, id_jadwal = %s, jenis_soal = %s, pertanyaan = %s, gambar_soal = %s, bobot = %s, pembahasan = %s
                 WHERE id_soal = %s
                 """,
                 (
                     s.id_mapel,
+                    s.id_jadwal,
                     s.jenis_soal,
                     (s.pertanyaan or "").strip(),
                     gambar_soal,
@@ -133,6 +136,36 @@ class SoalDAO(BaseDAO):
                 FROM soal s
                 LEFT JOIN opsi_jawaban o ON s.id_soal = o.id_soal
                 WHERE s.id_mapel = %s
+                ORDER BY s.id_soal ASC, o.label_opsi ASC
+                """,
+                (id_mapel,),
+            )
+            return self._rows_to_soal_list(cursor.fetchall())
+
+    def find_by_jadwal(self, id_jadwal: int) -> list[Soal]:
+        """Mengambil semua soal beserta opsi jawabannya untuk satu jadwal ujian tertentu."""
+        with self._get_cursor(dictionary=True) as cursor:
+            cursor.execute(
+                """
+                SELECT s.*, o.id_opsi, o.label_opsi, o.teks_opsi, o.gambar_opsi, o.is_kunci
+                FROM soal s
+                LEFT JOIN opsi_jawaban o ON s.id_soal = o.id_soal
+                WHERE s.id_jadwal = %s
+                ORDER BY s.id_soal ASC, o.label_opsi ASC
+                """,
+                (id_jadwal,),
+            )
+            return self._rows_to_soal_list(cursor.fetchall())
+
+    def find_by_mapel_unassigned(self, id_mapel: int) -> list[Soal]:
+        """Mengambil soal umum pada mapel yang belum dikaitkan ke jadwal ujian tertentu."""
+        with self._get_cursor(dictionary=True) as cursor:
+            cursor.execute(
+                """
+                SELECT s.*, o.id_opsi, o.label_opsi, o.teks_opsi, o.gambar_opsi, o.is_kunci
+                FROM soal s
+                LEFT JOIN opsi_jawaban o ON s.id_soal = o.id_soal
+                WHERE s.id_mapel = %s AND s.id_jadwal IS NULL
                 ORDER BY s.id_soal ASC, o.label_opsi ASC
                 """,
                 (id_mapel,),

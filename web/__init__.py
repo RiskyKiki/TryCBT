@@ -5,6 +5,7 @@ import os
 from flask import Flask
 
 from dao.user_dao import UserDAO
+from service.docx_import_service import DocxImportService
 from service.jadwal_service import JadwalService
 from service.laporan_service import LaporanService
 from service.master_data_service import MasterDataService
@@ -28,6 +29,7 @@ def create_app(
     master_data_service: MasterDataService | None = None,
     laporan_service: LaporanService | None = None,
     media_storage: MediaStorage | None = None,
+    docx_import_service: DocxImportService | None = None,
     secret_key: str | None = None,
 ) -> Flask:
     """Factory untuk membuat instance aplikasi web Flask TryCBT."""
@@ -42,12 +44,19 @@ def create_app(
         or "trycbt-dev-secret-key-change-in-production"
     )
     storage = media_storage or MediaStorage()
+    resolved_jadwal_service = jadwal_service or JadwalService()
     app.extensions["user_dao"] = user_dao or UserDAO()
     app.extensions["media_storage"] = storage
     app.extensions["ujian_service"] = ujian_service or UjianService()
-    app.extensions["soal_service"] = soal_service or SoalService(media_storage=storage)
-    app.extensions["jadwal_service"] = jadwal_service or JadwalService()
+    app.extensions["soal_service"] = soal_service or SoalService(
+        media_storage=storage,
+        jadwal_dao=resolved_jadwal_service._jadwal_dao,
+    )
+    app.extensions["jadwal_service"] = resolved_jadwal_service
     app.extensions["master_data_service"] = master_data_service or MasterDataService()
     app.extensions["laporan_service"] = laporan_service or LaporanService()
+    app.extensions["docx_import_service"] = docx_import_service or DocxImportService(
+        media_storage=storage
+    )
     app.register_blueprint(web_bp)
     return app

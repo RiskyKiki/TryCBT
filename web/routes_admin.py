@@ -8,16 +8,33 @@ import tempfile
 import mysql.connector
 from flask import flash, g, redirect, render_template, request, send_file, url_for
 
-from service.exceptions import NotFoundError, ServiceError, ValidationError
+from service.exceptions import AuthorizationError, NotFoundError, ServiceError, ValidationError
 from web.auth import role_required, url_for_role_home
 from web.blueprint import (
+    current_app_docx_import_service,
     current_app_jadwal_service,
     current_app_laporan_service,
     current_app_master_service,
     current_app_soal_service,
     current_app_ujian_service,
+    parse_datetime_local,
+    parse_positive_int,
     web_bp,
 )
+
+
+def _forbidden_page(message: str):
+    user = g.current_user
+    return (
+        render_template(
+            "errors/403.html",
+            user=user,
+            allowed_roles=("Admin",),
+            error_message=message,
+            home_url=url_for_role_home(user.role),
+        ),
+        403,
+    )
 
 
 def _not_found_page(message: str):
@@ -31,29 +48,6 @@ def _not_found_page(message: str):
         ),
         404,
     )
-
-
-def _parse_datetime_local(raw: str | None, nama_field: str) -> datetime:
-    """Mengubah nilai input HTML datetime-local menjadi objek datetime."""
-    bersih = (raw or "").strip()
-    if not bersih:
-        raise ValidationError(f"{nama_field} wajib diisi.")
-    for fmt in ("%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S"):
-        try:
-            return datetime.strptime(bersih, fmt)
-        except ValueError:
-            continue
-    raise ValidationError(f"Format {nama_field} tidak valid.")
-
-
-def _parse_positive_int(raw: str | None, nama_field: str) -> int:
-    bersih = (raw or "").strip()
-    if not bersih or not bersih.isdigit():
-        raise ValidationError(f"{nama_field} harus berupa bilangan bulat positif.")
-    nilai = int(bersih)
-    if nilai <= 0:
-        raise ValidationError(f"{nama_field} harus lebih besar dari 0.")
-    return nilai
 
 
 def _hitung_statistik_rekap(data_nilai: list[dict]) -> dict:
@@ -88,14 +82,19 @@ def _load_jadwal_context(
 ) -> dict:
     master_service = current_app_master_service()
     jadwal_service = current_app_jadwal_service()
+    soal_service = current_app_soal_service()
 
     daftar_mapel = []
     daftar_jadwal = []
+    soal_by_mapel: dict[int, list] = {}
     db_error: str | None = None
 
     try:
         daftar_mapel = master_service.daftar_mapel()
         daftar_jadwal = jadwal_service.daftar_semua_jadwal()
+        for m in daftar_mapel:
+            if m.id_mapel is not None:
+                soal_by_mapel[m.id_mapel] = soal_service.daftar_soal_by_mapel(m.id_mapel)
     except mysql.connector.Error:
         db_error = (
             "Tidak dapat terhubung ke server database MySQL. "
@@ -120,7 +119,17 @@ def _load_jadwal_context(
             ).lower()
             if kw not in haystack:
                 continue
-        jadwal_rows.append({"jadwal": j, "mapel": mapel})
+        soal_mapel = soal_by_mapel.get(j.id_mapel, [])
+        jumlah_khusus = sum(1 for s in soal_mapel if s.id_jadwal == j.id_jadwal)
+        jumlah_umum = sum(1 for s in soal_mapel if s.id_jadwal is None)
+        jadwal_rows.append(
+            {
+                "jadwal": j,
+                "mapel": mapel,
+                "jumlah_soal_khusus": jumlah_khusus,
+                "jumlah_soal_umum": jumlah_umum,
+            }
+        )
 
     return {
         "daftar_mapel": daftar_mapel,
@@ -381,11 +390,11 @@ def admin_jadwal():
 def admin_tambah_jadwal():
     jadwal_service = current_app_jadwal_service()
     try:
-        id_mapel = _parse_positive_int(request.form.get("id_mapel"), "Mata pelajaran")
+        id_mapel = parse_positive_int(request.form.get("id_mapel"), "Mata pelajaran")
         nama_ujian = request.form.get("nama_ujian") or ""
-        waktu_mulai = _parse_datetime_local(request.form.get("waktu_mulai"), "Waktu mulai")
-        waktu_selesai = _parse_datetime_local(request.form.get("waktu_selesai"), "Waktu selesai")
-        durasi_menit = _parse_positive_int(request.form.get("durasi_menit"), "Durasi ujian")
+        waktu_mulai = parse_datetime_local(request.form.get("waktu_mulai"), "Waktu mulai")
+        waktu_selesai = parse_datetime_local(request.form.get("waktu_selesai"), "Waktu selesai")
+        durasi_menit = parse_positive_int(request.form.get("durasi_menit"), "Durasi ujian")
         token = (request.form.get("token") or "").strip() or None
 
         jadwal = jadwal_service.tambah_jadwal(
@@ -425,11 +434,11 @@ def admin_edit_jadwal(id_jadwal: int):
         return render_template("admin/jadwal.html", user=g.current_user, **ctx)
 
     try:
-        id_mapel = _parse_positive_int(request.form.get("id_mapel"), "Mata pelajaran")
+        id_mapel = parse_positive_int(request.form.get("id_mapel"), "Mata pelajaran")
         nama_ujian = request.form.get("nama_ujian") or ""
-        waktu_mulai = _parse_datetime_local(request.form.get("waktu_mulai"), "Waktu mulai")
-        waktu_selesai = _parse_datetime_local(request.form.get("waktu_selesai"), "Waktu selesai")
-        durasi_menit = _parse_positive_int(request.form.get("durasi_menit"), "Durasi ujian")
+        waktu_mulai = parse_datetime_local(request.form.get("waktu_mulai"), "Waktu mulai")
+        waktu_selesai = parse_datetime_local(request.form.get("waktu_selesai"), "Waktu selesai")
+        durasi_menit = parse_positive_int(request.form.get("durasi_menit"), "Durasi ujian")
         token = (request.form.get("token") or "").strip() or None
 
         jadwal_service.ubah_jadwal(
@@ -574,6 +583,122 @@ def admin_hapus_siswa(id_siswa: int):
     return redirect(url_for("web.admin_siswa"))
 
 
+@web_bp.get("/admin/siswa/template-docx")
+@role_required("Admin", login_endpoint="web.login_staf")
+def admin_template_siswa_docx():
+    """Mengunduh template Word (.docx) untuk impor massal data siswa."""
+    import_service = current_app_docx_import_service()
+    docx_bytes = import_service.generate_template_siswa()
+    return send_file(
+        io.BytesIO(docx_bytes),
+        mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        as_attachment=True,
+        download_name="template_data_siswa_trycbt.docx",
+    )
+
+
+@web_bp.post("/admin/siswa/import")
+@role_required("Admin", login_endpoint="web.login_staf")
+def admin_import_siswa():
+    """Memproses file .docx data siswa untuk halaman preview sebelum disimpan."""
+    user = g.current_user
+    import_service = current_app_docx_import_service()
+    master_service = current_app_master_service()
+
+    file_docx = request.files.get("file_docx")
+    if file_docx is None or not file_docx.filename:
+        flash("Pilih file Word (.docx) berisi data siswa terlebih dahulu.", "error")
+        return redirect(url_for("web.admin_siswa"))
+
+    try:
+        preview = import_service.preview_siswa(
+            file_bytes=file_docx.read(),
+            filename=file_docx.filename,
+            admin_user=user,
+            master_service=master_service,
+        )
+        return redirect(url_for("web.admin_import_siswa_preview", token=preview["token"]))
+    except (ValidationError, ServiceError) as exc:
+        flash(str(exc), "error")
+    except mysql.connector.Error:
+        flash("Tidak dapat memvalidasi data siswa ke database MySQL.", "error")
+    return redirect(url_for("web.admin_siswa"))
+
+
+@web_bp.get("/admin/siswa/import/preview/<token>")
+@role_required("Admin", login_endpoint="web.login_staf")
+def admin_import_siswa_preview(token: str):
+    """Menampilkan preview tabel data siswa hasil parsing .docx sebelum disimpan."""
+    user = g.current_user
+    import_service = current_app_docx_import_service()
+    try:
+        preview = import_service.load_preview(
+            token=token,
+            owner_user_id=user.id_user or 0,
+            owner_role=user.role,
+            import_type="siswa",
+        )
+    except AuthorizationError as exc:
+        return _forbidden_page(str(exc))
+    except NotFoundError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("web.admin_siswa"))
+
+    return render_template("admin/import_preview.html", user=user, preview=preview)
+
+
+@web_bp.post("/admin/siswa/import/confirm/<token>")
+@role_required("Admin", login_endpoint="web.login_staf")
+def admin_import_siswa_confirm(token: str):
+    """Menyimpan data siswa valid hasil preview .docx ke database."""
+    user = g.current_user
+    import_service = current_app_docx_import_service()
+    master_service = current_app_master_service()
+    try:
+        hasil = import_service.confirm_siswa(
+            token=token, admin_user=user, master_service=master_service
+        )
+        saved = hasil["saved_count"]
+        skipped = hasil["skipped_count"]
+        if saved > 0:
+            pesan = f"{saved} akun siswa berhasil diimpor."
+            if skipped > 0:
+                pesan += f" ({skipped} baris dilewati karena tidak valid)."
+            flash(pesan, "success")
+        else:
+            flash("Tidak ada akun siswa yang berhasil diimpor.", "error")
+        for err in hasil.get("runtime_errors", []):
+            flash(err, "error")
+    except AuthorizationError as exc:
+        return _forbidden_page(str(exc))
+    except NotFoundError as exc:
+        flash(str(exc), "error")
+    except mysql.connector.Error:
+        flash("Terjadi kesalahan koneksi MySQL saat menyimpan impor data siswa.", "error")
+    return redirect(url_for("web.admin_siswa"))
+
+
+@web_bp.post("/admin/siswa/import/cancel/<token>")
+@role_required("Admin", login_endpoint="web.login_staf")
+def admin_import_siswa_cancel(token: str):
+    """Membatalkan preview impor siswa dan membersihkan staging sementara."""
+    user = g.current_user
+    import_service = current_app_docx_import_service()
+    try:
+        import_service.cancel_preview(
+            token=token,
+            owner_user_id=user.id_user or 0,
+            owner_role=user.role,
+            import_type="siswa",
+        )
+        flash("Sesi preview impor data siswa dibatalkan.", "warning")
+    except AuthorizationError as exc:
+        return _forbidden_page(str(exc))
+    except NotFoundError:
+        pass
+    return redirect(url_for("web.admin_siswa"))
+
+
 # ------------------------------------------------------------------
 # Manajemen Data Guru
 # ------------------------------------------------------------------
@@ -592,7 +717,7 @@ def admin_guru():
 def admin_tambah_guru():
     master_service = current_app_master_service()
     try:
-        id_mapel = _parse_positive_int(request.form.get("id_mapel"), "Mata pelajaran")
+        id_mapel = parse_positive_int(request.form.get("id_mapel"), "Mata pelajaran")
         guru = master_service.tambah_guru(
             nama=request.form.get("nama") or "",
             nip=request.form.get("nip") or "",
@@ -627,7 +752,7 @@ def admin_edit_guru(id_guru: int):
         return render_template("admin/guru.html", user=g.current_user, **ctx)
 
     try:
-        id_mapel = _parse_positive_int(request.form.get("id_mapel"), "Mata pelajaran")
+        id_mapel = parse_positive_int(request.form.get("id_mapel"), "Mata pelajaran")
         master_service.ubah_guru(
             id_guru=id_guru,
             nama=request.form.get("nama") or "",
@@ -662,6 +787,127 @@ def admin_hapus_guru(id_guru: int):
     except mysql.connector.Error:
         flash("Tidak dapat menghapus data guru dari database MySQL.", "error")
 
+    return redirect(url_for("web.admin_guru"))
+
+
+@web_bp.get("/admin/guru/template-docx")
+@role_required("Admin", login_endpoint="web.login_staf")
+def admin_template_guru_docx():
+    """Mengunduh template Word (.docx) untuk impor massal data guru."""
+    import_service = current_app_docx_import_service()
+    master_service = current_app_master_service()
+    try:
+        daftar_mapel = master_service.daftar_mapel()
+    except mysql.connector.Error:
+        daftar_mapel = []
+    docx_bytes = import_service.generate_template_guru(daftar_mapel=daftar_mapel)
+    return send_file(
+        io.BytesIO(docx_bytes),
+        mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        as_attachment=True,
+        download_name="template_data_guru_trycbt.docx",
+    )
+
+
+@web_bp.post("/admin/guru/import")
+@role_required("Admin", login_endpoint="web.login_staf")
+def admin_import_guru():
+    """Memproses file .docx data guru untuk halaman preview sebelum disimpan."""
+    user = g.current_user
+    import_service = current_app_docx_import_service()
+    master_service = current_app_master_service()
+
+    file_docx = request.files.get("file_docx")
+    if file_docx is None or not file_docx.filename:
+        flash("Pilih file Word (.docx) berisi data guru terlebih dahulu.", "error")
+        return redirect(url_for("web.admin_guru"))
+
+    try:
+        preview = import_service.preview_guru(
+            file_bytes=file_docx.read(),
+            filename=file_docx.filename,
+            admin_user=user,
+            master_service=master_service,
+        )
+        return redirect(url_for("web.admin_import_guru_preview", token=preview["token"]))
+    except (ValidationError, ServiceError) as exc:
+        flash(str(exc), "error")
+    except mysql.connector.Error:
+        flash("Tidak dapat memvalidasi data guru ke database MySQL.", "error")
+    return redirect(url_for("web.admin_guru"))
+
+
+@web_bp.get("/admin/guru/import/preview/<token>")
+@role_required("Admin", login_endpoint="web.login_staf")
+def admin_import_guru_preview(token: str):
+    """Menampilkan preview tabel data guru hasil parsing .docx sebelum disimpan."""
+    user = g.current_user
+    import_service = current_app_docx_import_service()
+    try:
+        preview = import_service.load_preview(
+            token=token,
+            owner_user_id=user.id_user or 0,
+            owner_role=user.role,
+            import_type="guru",
+        )
+    except AuthorizationError as exc:
+        return _forbidden_page(str(exc))
+    except NotFoundError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("web.admin_guru"))
+
+    return render_template("admin/import_preview.html", user=user, preview=preview)
+
+
+@web_bp.post("/admin/guru/import/confirm/<token>")
+@role_required("Admin", login_endpoint="web.login_staf")
+def admin_import_guru_confirm(token: str):
+    """Menyimpan data guru valid hasil preview .docx ke database."""
+    user = g.current_user
+    import_service = current_app_docx_import_service()
+    master_service = current_app_master_service()
+    try:
+        hasil = import_service.confirm_guru(
+            token=token, admin_user=user, master_service=master_service
+        )
+        saved = hasil["saved_count"]
+        skipped = hasil["skipped_count"]
+        if saved > 0:
+            pesan = f"{saved} akun guru berhasil diimpor."
+            if skipped > 0:
+                pesan += f" ({skipped} baris dilewati karena tidak valid)."
+            flash(pesan, "success")
+        else:
+            flash("Tidak ada akun guru yang berhasil diimpor.", "error")
+        for err in hasil.get("runtime_errors", []):
+            flash(err, "error")
+    except AuthorizationError as exc:
+        return _forbidden_page(str(exc))
+    except NotFoundError as exc:
+        flash(str(exc), "error")
+    except mysql.connector.Error:
+        flash("Terjadi kesalahan koneksi MySQL saat menyimpan impor data guru.", "error")
+    return redirect(url_for("web.admin_guru"))
+
+
+@web_bp.post("/admin/guru/import/cancel/<token>")
+@role_required("Admin", login_endpoint="web.login_staf")
+def admin_import_guru_cancel(token: str):
+    """Membatalkan preview impor guru dan membersihkan staging sementara."""
+    user = g.current_user
+    import_service = current_app_docx_import_service()
+    try:
+        import_service.cancel_preview(
+            token=token,
+            owner_user_id=user.id_user or 0,
+            owner_role=user.role,
+            import_type="guru",
+        )
+        flash("Sesi preview impor data guru dibatalkan.", "warning")
+    except AuthorizationError as exc:
+        return _forbidden_page(str(exc))
+    except NotFoundError:
+        pass
     return redirect(url_for("web.admin_guru"))
 
 

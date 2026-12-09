@@ -54,66 +54,93 @@
     {% endwith %}
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-      <!-- Form Tambah / Edit Guru -->
-      <section class="xl:col-span-4 bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
-        <div class="pb-3 border-b border-border-subtle">
-          <h2 class="font-headline text-title-md text-on-surface">
-            {{ 'Edit Guru: ' ~ guru_edit.nama if guru_edit else 'Tambah Akun Guru Baru' }}
-          </h2>
-          <p class="font-body text-body-sm text-on-surface-muted">
-            {{ 'Kosongkan password jika tidak ingin mengganti kata sandi.' if guru_edit else 'Jika username dikosongkan, sistem otomatis memakai NIP.' }}
-          </p>
-        </div>
-
-        <form method="post" action="{{ url_for('web.admin_edit_guru', id_guru=guru_edit.id_user) if guru_edit else url_for('web.admin_tambah_guru') }}" class="flex flex-col gap-3.5">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-on-surface">Nama Lengkap &amp; Gelar</span>
-            <input type="text" name="nama" required value="{{ guru_edit.nama if guru_edit else '' }}" placeholder="Contoh: Budi Santoso, S.Kom" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
-          </label>
-
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-on-surface">NIP / NUPTK</span>
-            <input type="text" name="nip" required value="{{ guru_edit.nip if guru_edit else '' }}" placeholder="198501012010011001" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
-          </label>
-
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-on-surface">Mata Pelajaran Ampuan</span>
-            <select name="id_mapel" required class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
-              <option value="">-- Pilih Mata Pelajaran --</option>
-              {% for m in daftar_mapel %}
-                <option value="{{ m.id_mapel }}" {{ 'selected' if guru_edit and guru_edit.id_mapel == m.id_mapel }}>{{ m.kode_mapel }} — {{ m.nama_mapel }}</option>
-              {% endfor %}
-            </select>
-          </label>
-
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-on-surface">Username Login (Opsional)</span>
-            <input type="text" name="username" value="{{ guru_edit.username if guru_edit else '' }}" placeholder="Default mengikuti NIP" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
-          </label>
-
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-on-surface">{{ 'Password Baru (Opsional)' if guru_edit else 'Password Awal' }}</span>
-            <input type="password" name="password" {{ '' if guru_edit else 'required' }} placeholder="{{ 'Biarkan kosong jika tetap' if guru_edit else 'Minimal 6 karakter' }}" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
-          </label>
-
-          <label class="inline-flex items-center gap-2.5 pt-1 cursor-pointer">
-            <input type="checkbox" name="is_active" value="1" {{ 'checked' if (not guru_edit or guru_edit.is_active) }} class="w-4 h-4 rounded-sm text-primary border-border-subtle focus:ring-primary">
-            <span class="font-label text-label-sm text-on-surface">Akun Guru Aktif (diizinkan login)</span>
-          </label>
-
-          <div class="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
-            {% if guru_edit %}
-              <a href="{{ url_for('web.admin_guru') }}" class="px-4 py-2 rounded bg-background-main border border-border-subtle text-on-surface font-label text-label-sm">Batal</a>
-            {% endif %}
-            <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
-              <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
-              <span>{{ 'Simpan Perubahan' if guru_edit else 'Tambah Guru' }}</span>
-            </button>
+      <!-- Kolom Kiri: Form Tambah / Edit & Import Massal (.docx) -->
+      <div class="xl:col-span-4 flex flex-col gap-5">
+        <section class="bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+          <div class="pb-3 border-b border-border-subtle">
+            <h2 class="font-headline text-title-md text-on-surface">
+              {{ 'Edit Guru: ' ~ guru_edit.nama if guru_edit else 'Tambah Akun Guru Baru' }}
+            </h2>
+            <p class="font-body text-body-sm text-on-surface-muted">
+              {{ 'Kosongkan password jika tidak ingin mengganti kata sandi.' if guru_edit else 'Jika username dikosongkan, sistem otomatis memakai NIP.' }}
+            </p>
           </div>
-        </form>
-      </section>
+
+          <form method="post" action="{{ url_for('web.admin_edit_guru', id_guru=guru_edit.id_user) if guru_edit else url_for('web.admin_tambah_guru') }}" class="flex flex-col gap-3.5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface">Nama Lengkap &amp; Gelar</span>
+              <input type="text" name="nama" required value="{{ guru_edit.nama if guru_edit else '' }}" placeholder="Contoh: Budi Santoso, S.Kom" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface">NIP / NUPTK</span>
+              <input type="text" name="nip" required value="{{ guru_edit.nip if guru_edit else '' }}" placeholder="198501012010011001" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface">Mata Pelajaran Ampuan</span>
+              <select name="id_mapel" required class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+                <option value="">-- Pilih Mata Pelajaran --</option>
+                {% for m in daftar_mapel %}
+                  <option value="{{ m.id_mapel }}" {{ 'selected' if guru_edit and guru_edit.id_mapel == m.id_mapel }}>{{ m.kode_mapel }} — {{ m.nama_mapel }}</option>
+                {% endfor %}
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface">Username Login (Opsional)</span>
+              <input type="text" name="username" value="{{ guru_edit.username if guru_edit else '' }}" placeholder="Default mengikuti NIP" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface">{{ 'Password Baru (Opsional)' if guru_edit else 'Password Awal' }}</span>
+              <input type="password" name="password" {{ '' if guru_edit else 'required' }} placeholder="{{ 'Biarkan kosong jika tetap' if guru_edit else 'Minimal 6 karakter' }}" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+            </label>
+
+            <label class="inline-flex items-center gap-2.5 pt-1 cursor-pointer">
+              <input type="checkbox" name="is_active" value="1" {{ 'checked' if (not guru_edit or guru_edit.is_active) }} class="w-4 h-4 rounded-sm text-primary border-border-subtle focus:ring-primary">
+              <span class="font-label text-label-sm text-on-surface">Akun Guru Aktif (diizinkan login)</span>
+            </label>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
+              {% if guru_edit %}
+                <a href="{{ url_for('web.admin_guru') }}" class="px-4 py-2 rounded bg-background-main border border-border-subtle text-on-surface font-label text-label-sm">Batal</a>
+              {% endif %}
+              <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
+                <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+                <span>{{ 'Simpan Perubahan' if guru_edit else 'Tambah Guru' }}</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Import Massal Guru via .docx -->
+        <section class="bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-3.5">
+          <div class="pb-2.5 border-b border-border-subtle">
+            <h2 class="font-headline text-title-md text-on-surface">Import Massal Guru (.docx)</h2>
+            <p class="font-body text-body-sm text-on-surface-muted">Unggah file Word berisi tabel guru untuk ditinjau (preview) sebelum disimpan.</p>
+          </div>
+
+          <a href="{{ url_for('web.admin_template_guru_docx') }}" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-secondary-tint text-on-secondary-tint hover:bg-secondary hover:text-on-secondary font-label text-label-sm transition-colors duration-state-change">
+            <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Unduh Template Guru (.docx)</span>
+          </a>
+
+          <form method="post" action="{{ url_for('web.admin_import_guru') }}" enctype="multipart/form-data" class="flex flex-col gap-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface">Pilih File Word (.docx)</span>
+              <input type="file" name="file_docx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required class="block w-full text-xs text-on-surface-muted file:mr-2.5 file:py-2 file:px-3 file:rounded file:border file:border-border-subtle file:bg-background-main file:text-on-surface file:font-label">
+            </label>
+            <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
+              <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Pratinjau (Preview)</span>
+            </button>
+          </form>
+        </section>
+      </div>
 
       <!-- Daftar Data Guru -->
       <section class="xl:col-span-8 flex flex-col gap-4">

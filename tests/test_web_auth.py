@@ -202,7 +202,12 @@ class WebAuthTests(unittest.TestCase):
         self.assertEqual(self.client.get("/admin/dashboard").status_code, 302)
 
     def test_static_assets_served_properly(self) -> None:
-        for path in ("/static/palette.css", "/static/tailwind-config.js", "/static/images/login-ilustrasi.png"):
+        for path in (
+            "/static/palette.css",
+            "/static/tailwind-config.js",
+            "/static/images/login-siswa-ilustrasi.png",
+            "/static/images/login-staf-ilustrasi.png",
+        ):
             resp = self.client.get(path)
             self.assertEqual(resp.status_code, 200, f"Gagal memuat {path}")
             resp.close()

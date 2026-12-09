@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview Import Bank Soal — Panel Guru CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex">
+
+  {% with active_menu='daftar_soal' %}{% include 'guru/_sidebar.html' %}{% endwith %}
+
+  <main class="flex-1 p-6 flex flex-col gap-5 min-w-0">
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-surface">Preview Import Bank Soal (.docx)</h1>
+        <p class="font-body text-body-sm text-on-surface-muted">
+          Berkas: <strong>{{ preview.filename }}</strong> •
+          Tujuan: <strong>{{ preview.jadwal_nama if preview.jadwal_nama else 'Soal Umum Mapel (' ~ (mapel.nama_mapel if mapel else 'Mapel') ~ ')' }}</strong>
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <form method="post" action="{{ url_for('web.guru_import_soal_cancel', token=preview.token) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-surface border border-border-subtle text-on-surface hover:bg-warning-tint hover:text-on-warning-tint font-label text-label-sm">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Batal / Unggah Ulang</span>
+          </button>
+        </form>
+
+        <form method="post" action="{{ url_for('web.guru_import_soal_confirm', token=preview.token) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" {{ 'disabled' if preview.valid_count == 0 }} class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded {{ 'bg-primary text-on-primary hover:bg-secondary shadow-sm' if preview.valid_count > 0 else 'bg-status-unanswered text-on-status-unanswered cursor-not-allowed' }} font-label text-label-sm">
+            <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Simpan {{ preview.valid_count }} Soal Valid ke Database</span>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <!-- Ringkasan Validasi -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <article class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm">
+        <span class="font-label text-label-sm text-on-surface-muted block">Total Terbaca</span>
+        <span class="font-headline text-headline-md text-on-surface tabular-nums mt-1 block">{{ preview.total }} Soal</span>
+      </article>
+      <article class="bg-surface border border-status-answered rounded-md p-4 shadow-sm">
+        <span class="font-label text-label-sm text-on-answered-tint block">Siap Disimpan (Valid)</span>
+        <span class="font-headline text-headline-md text-on-answered-tint tabular-nums mt-1 block">{{ preview.valid_count }} Soal</span>
+      </article>
+      <article class="bg-surface border {{ 'border-status-warning' if preview.invalid_count > 0 else 'border-border-subtle' }} rounded-md p-4 shadow-sm">
+        <span class="font-label text-label-sm {{ 'text-on-warning-tint' if preview.invalid_count > 0 else 'text-on-surface-muted' }} block">Bermasalah (Dilewati)</span>
+        <span class="font-headline text-headline-md {{ 'text-on-warning-tint' if preview.invalid_count > 0 else 'text-on-surface' }} tabular-nums mt-1 block">{{ preview.invalid_count }} Soal</span>
+      </article>
+    </section>
+
+    <!-- Daftar Card Preview Soal -->
+    <section class="flex flex-col gap-4">
+      {% for item in preview['items'] %}
+        <article class="bg-surface border {{ 'border-border-subtle' if item.valid else 'border-status-warning' }} rounded-md p-5 shadow-sm flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-border-subtle">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-headline text-title-md text-on-surface">Soal #{{ item.nomor }}</span>
+              <span class="px-2.5 py-0.5 rounded bg-primary-tint text-on-primary-tint font-label text-xs">{{ item.jenis_soal }}</span>
+              <span class="px-2.5 py-0.5 rounded bg-background-main border border-border-subtle font-label text-xs tabular-nums">Bobot: {{ item.bobot }}</span>
+            </div>
+            {% if item.valid %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-xs">
+                <i data-lucide="check" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span>Valid • Siap Disimpan</span>
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-warning-tint text-on-warning-tint font-label text-xs">
+                <i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span>Tidak Valid (Akan Dilewati)</span>
+              </span>
+            {% endif %}
+          </div>
+
+          {% if item.errors %}
+            <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-3 text-on-warning-tint">
+              <ul class="list-disc pl-5 text-body-sm space-y-0.5">
+                {% for err in item.errors %}
+                  <li>{{ err }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <div class="flex flex-col gap-2">
+            <p class="font-body text-body-md text-on-surface whitespace-pre-line">{{ item.pertanyaan or '(Pertanyaan berupa gambar)' }}</p>
+            {% if item.gambar_staged %}
+              <div>
+                <img src="{{ url_for('web.guru_import_soal_media', token=preview.token, filename=item.gambar_staged) }}" alt="Preview gambar soal #{{ item.nomor }}" class="max-h-56 rounded border border-border-subtle bg-background-main object-contain">
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+            {% for opsi in item.opsi %}
+              <div class="p-3 rounded-md border {{ 'bg-answered-tint border-status-answered' if opsi.is_kunci else 'bg-background-main border-border-subtle' }} flex flex-col gap-2">
+                <div class="flex items-start gap-2">
+                  <span class="font-headline text-label-md {{ 'text-on-answered-tint' if opsi.is_kunci else 'text-on-surface' }}">{{ opsi.label_opsi }}.</span>
+                  <span class="font-body text-body-sm flex-1">{{ opsi.teks_opsi or '(Gambar opsi)' }}</span>
+                  {% if opsi.is_kunci %}
+                    <span class="px-2 py-0.5 rounded bg-surface text-on-answered-tint font-label text-xs">Kunci</span>
+                  {% endif %}
+                </div>
+                {% if opsi.gambar_staged %}
+                  <img src="{{ url_for('web.guru_import_soal_media', token=preview.token, filename=opsi.gambar_staged) }}" alt="Preview gambar opsi {{ opsi.label_opsi }}" class="max-h-32 rounded border border-border-subtle bg-surface object-contain self-start">
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          {% if item.pembahasan %}
+            <div class="bg-background-main border border-border-subtle rounded-md px-3.5 py-2.5 text-body-sm text-on-surface-muted">
+              <strong class="text-on-surface">Pembahasan:</strong> {{ item.pembahasan }}
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </section>
+  </main>
+
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+</body></html>

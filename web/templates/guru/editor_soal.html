@@ -37,7 +37,7 @@
       <section class="bg-surface border border-border-subtle rounded-md p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="font-headline text-title-lg text-on-surface">{{ 'Edit Butir Soal' if mode == 'edit' else 'Buat Butir Soal Baru' }}</h1>
-          <p class="font-body text-body-sm text-on-surface-muted">Pilih jenis soal: PG Tunggal (1 kunci), PG Kompleks (&ge; 1 kunci), atau Benar/Salah (2 opsi, 1 kunci).</p>
+          <p class="font-body text-body-sm text-on-surface-muted">Pilih jenis soal: PG Tunggal (1 kunci), PG Kompleks (minimal 2 kunci), atau Benar/Salah (2 opsi, 1 kunci).</p>
         </div>
 
         <div class="inline-flex flex-wrap items-center gap-1.5 bg-background-main border border-border-subtle rounded-md p-1" role="radiogroup" aria-label="Tipe Soal">
@@ -85,6 +85,15 @@
               <span class="font-label text-label-md text-on-surface">Bobot Skor:</span>
               <input type="number" name="bobot" step="0.5" min="0.5" required value="{{ soal.bobot }}" class="w-24 px-2.5 py-1.5 rounded-md bg-surface border border-border-subtle font-headline text-label-lg text-on-surface tabular-nums focus:border-primary">
               <span class="font-label text-label-sm text-on-surface-muted">Poin</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <span class="font-label text-label-sm text-on-surface">Ujian Tujuan:</span>
+              <select name="id_jadwal" class="px-3 py-1.5 rounded-md bg-surface border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+                <option value="">Umum (Semua Ujian Mapel)</option>
+                {% for j in jadwal_mapel %}
+                  <option value="{{ j.id_jadwal }}" {{ 'selected' if soal.id_jadwal == j.id_jadwal }}>{{ j.nama_ujian }}</option>
+                {% endfor %}
+              </select>
             </label>
             <span id="key-rule-badge" class="px-3 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">
               Pilih tepat 1 kunci jawaban benar
@@ -208,7 +217,7 @@
           bsHint.classList.add('hidden');
           opsiRows.forEach((row) => row.classList.remove('hidden'));
           if (jenis === 'PG_KOMPLEKS') {
-            keyRuleBadge.textContent = 'PG Kompleks: boleh memilih lebih dari 1 kunci benar';
+            keyRuleBadge.textContent = 'PG Kompleks: pilih minimal 2 kunci jawaban benar';
           } else {
             keyRuleBadge.textContent = 'Pilihan Ganda: pilih tepat 1 kunci jawaban benar';
           }

@@ -29,6 +29,10 @@
           <i data-lucide="list" class="w-4 h-4 text-primary" aria-hidden="true"></i>
           <span>Kelola Butir Soal</span>
         </a>
+        <a href="{{ url_for('web.guru_import_soal') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-secondary-tint text-on-secondary-tint hover:bg-secondary hover:text-on-secondary font-label text-label-sm transition-colors duration-state-change">
+          <i data-lucide="file-up" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Import Soal (.docx)</span>
+        </a>
         <a href="{{ url_for('web.guru_tambah_soal') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm transition-colors duration-state-change">
           <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
           <span>+ Tambah Butir Soal</span>
@@ -147,12 +151,21 @@
             </span>
             <span class="font-body text-body-sm text-on-surface-muted tabular-nums">{{ '%.0f'|format(ringkasan.total_bobot) }} Poin</span>
           </div>
+          {% if unassigned_count %}
+            <p class="font-body text-body-sm text-on-surface-muted">
+              Terdapat <strong>{{ unassigned_count }} soal umum</strong> (cadangan bila jadwal belum memiliki soal khusus).
+            </p>
+          {% endif %}
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2.5">
           <a href="{{ url_for('web.guru_daftar_soal') }}" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm transition-colors duration-state-change">
             <span>Buka &amp; Kelola Butir Soal</span>
             <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+          <a href="{{ url_for('web.guru_import_soal') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-secondary-tint text-on-secondary-tint hover:bg-secondary hover:text-on-secondary font-label text-label-sm transition-colors duration-state-change">
+            <i data-lucide="file-up" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Import .docx</span>
           </a>
           <a href="{{ url_for('web.guru_rekap_nilai') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-sm transition-colors duration-state-change">
             <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i>
@@ -164,8 +177,8 @@
       <article class="lg:col-span-7 bg-surface border border-border-subtle rounded-md shadow-sm overflow-hidden flex flex-col">
         <div class="px-5 py-3.5 border-b border-border-subtle flex items-center justify-between gap-2">
           <div>
-            <h2 class="font-headline text-title-md text-on-surface">Jadwal Ujian Mata Pelajaran Ini</h2>
-            <p class="font-body text-body-sm text-on-surface-muted">Token ujian bersifat hanya-lihat untuk pengawas; pengelolaan jadwal dilakukan oleh Admin.</p>
+            <h2 class="font-headline text-title-md text-on-surface">Daftar Ujian Mata Pelajaran Ini</h2>
+            <p class="font-body text-body-sm text-on-surface-muted">Satu mata pelajaran dapat memiliki beberapa ujian dengan bank soal masing-masing.</p>
           </div>
         </div>
         <div class="overflow-x-auto flex-1">
@@ -173,38 +186,43 @@
             <thead>
               <tr class="bg-background-main border-b border-border-subtle">
                 <th class="px-4 py-2.5 font-label text-label-sm text-on-surface-muted">Nama Ujian</th>
-                <th class="px-4 py-2.5 font-label text-label-sm text-on-surface-muted">Waktu</th>
-                <th class="px-4 py-2.5 font-label text-label-sm text-on-surface-muted">Durasi</th>
+                <th class="px-4 py-2.5 font-label text-label-sm text-on-surface-muted">Waktu &amp; Durasi</th>
+                <th class="px-4 py-2.5 font-label text-label-sm text-on-surface-muted">Soal</th>
                 <th class="px-4 py-2.5 font-label text-label-sm text-on-surface-muted">Token</th>
-                <th class="px-4 py-2.5 font-label text-label-sm text-on-surface-muted text-right">Status</th>
+                <th class="px-4 py-2.5 font-label text-label-sm text-on-surface-muted text-right">Aksi</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-border-subtle font-body text-body-sm">
-              {% if jadwal_mapel %}
-                {% for j in jadwal_mapel %}
+              {% if jadwal_rows %}
+                {% for row in jadwal_rows %}
+                  {% set j = row.jadwal %}
                   <tr class="hover:bg-background-main">
-                    <td class="px-4 py-3 font-title text-label-md text-on-surface">{{ j.nama_ujian }}</td>
-                    <td class="px-4 py-3 text-on-surface-muted tabular-nums">
+                    <td class="px-4 py-3">
+                      <p class="font-title text-label-md text-on-surface">{{ j.nama_ujian }}</p>
+                      {% set st_kode, st_label = status_jadwal_label(j) %}
+                      <span class="inline-block mt-1 px-2 py-0.5 rounded font-label text-xs {{ 'bg-answered-tint text-on-answered-tint' if st_kode == 'active' else ('bg-primary-tint text-on-primary-tint' if st_kode == 'upcoming' else 'bg-status-unanswered text-on-status-unanswered') }}">{{ st_label }}</span>
+                    </td>
+                    <td class="px-4 py-3 text-on-surface-muted tabular-nums text-xs">
                       {% if j.waktu_mulai and j.waktu_selesai %}
                         {{ j.waktu_mulai.strftime('%d %b %Y %H:%M') }}<br>
-                        <span class="text-xs">s/d {{ j.waktu_selesai.strftime('%d %b %Y %H:%M') }}</span>
+                        s/d {{ j.waktu_selesai.strftime('%d %b %Y %H:%M') }}
                       {% else %}
                         -
                       {% endif %}
+                      <div class="text-on-surface font-medium mt-0.5">{{ j.durasi_menit }} Menit</div>
                     </td>
-                    <td class="px-4 py-3 tabular-nums">{{ j.durasi_menit }} Menit</td>
+                    <td class="px-4 py-3 tabular-nums">
+                      <span class="font-headline text-label-md text-on-surface">{{ row.total_soal }} Soal</span>
+                      <span class="block text-xs text-on-surface-muted">{{ '%.0f'|format(row.total_bobot) }} Poin</span>
+                    </td>
                     <td class="px-4 py-3">
                       <span class="px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-headline text-label-sm tabular-nums">{{ j.token }}</span>
                     </td>
-                    <td class="px-4 py-3 text-right">
-                      {% set st_kode, st_label = status_jadwal_label(j) %}
-                      {% if st_kode == 'active' %}
-                        <span class="px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">{{ st_label }}</span>
-                      {% elif st_kode == 'upcoming' %}
-                        <span class="px-2.5 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">{{ st_label }}</span>
-                      {% else %}
-                        <span class="px-2.5 py-1 rounded bg-status-unanswered text-on-status-unanswered font-label text-label-sm">{{ st_label }}</span>
-                      {% endif %}
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-1.5">
+                        <a href="{{ url_for('web.guru_daftar_soal', id_jadwal=j.id_jadwal) }}" class="px-2.5 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-xs">Kelola Soal</a>
+                        <a href="{{ url_for('web.guru_import_soal', id_jadwal=j.id_jadwal) }}" class="px-2.5 py-1.5 rounded bg-secondary-tint text-on-secondary-tint hover:bg-secondary hover:text-on-secondary font-label text-xs">Import .docx</a>
+                      </div>
                     </td>
                   </tr>
                 {% endfor %}
@@ -219,6 +237,52 @@
           </table>
         </div>
       </article>
+    </section>
+
+    <!-- Form Buat Ujian Baru untuk Mapel Ini -->
+    <section class="bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border-subtle">
+        <div>
+          <h2 class="font-headline text-title-md text-on-surface">+ Buat Ujian Baru ({{ mapel.nama_mapel if mapel else 'Mapel Anda' }})</h2>
+          <p class="font-body text-body-sm text-on-surface-muted">Tambahkan ujian baru (misal: Ujian Harian, UTS, UAS, atau Tryout) dengan bank soal terpisah.</p>
+        </div>
+      </div>
+
+      <form method="post" action="{{ url_for('web.guru_tambah_ujian') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label class="md:col-span-4 flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">Nama Ujian</span>
+          <input type="text" name="nama_ujian" required placeholder="Contoh: Ujian Harian 2" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+        </label>
+
+        <label class="md:col-span-3 flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">Waktu Mulai</span>
+          <input type="datetime-local" name="waktu_mulai" required class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+        </label>
+
+        <label class="md:col-span-3 flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">Waktu Selesai</span>
+          <input type="datetime-local" name="waktu_selesai" required class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+        </label>
+
+        <label class="md:col-span-1 flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">Durasi (m)</span>
+          <input type="number" name="durasi_menit" min="1" value="60" required class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-headline text-label-md text-on-surface tabular-nums focus:border-primary">
+        </label>
+
+        <label class="md:col-span-1 flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">Token</span>
+          <input type="text" name="token" maxlength="10" placeholder="AUTO" class="w-full px-3 py-2 rounded-md bg-background-main border border-border-subtle font-headline text-label-sm uppercase text-on-surface focus:border-primary">
+        </label>
+
+        <div class="md:col-span-12 flex justify-end">
+          <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
+            <i data-lucide="calendar-plus" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Buat Ujian Baru</span>
+          </button>
+        </div>
+      </form>
     </section>
   </main>
 

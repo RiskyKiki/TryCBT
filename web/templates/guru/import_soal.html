@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Import Bank Soal (.docx) — Panel Guru CBT SD Modern Paramadina Kediri</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{{ url_for('static', filename='tailwind-config.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='palette.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background-main text-on-surface font-body min-h-screen flex">
+
+  {% with active_menu='daftar_soal' %}{% include 'guru/_sidebar.html' %}{% endwith %}
+
+  <main class="flex-1 p-6 flex flex-col gap-5 min-w-0">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label text-label-md text-on-surface-muted">
+      <a href="{{ url_for('web.guru_bank_soal') }}" class="hover:text-primary">Ringkasan Bank Soal</a>
+      <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
+      <a href="{{ url_for('web.guru_daftar_soal') }}" class="hover:text-primary">{{ mapel.nama_mapel if mapel else 'Daftar Butir Soal' }}</a>
+      <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
+      <span class="text-on-surface">Import Soal (.docx)</span>
+    </nav>
+
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-headline-md text-on-surface">Import Bank Soal via Word (.docx)</h1>
+        <p class="font-body text-body-sm text-on-surface-muted">Unggah dokumen Word berisi tabel soal (teks atau gambar) untuk diperiksa pada halaman preview sebelum disimpan.</p>
+      </div>
+      <a href="{{ url_for('web.guru_template_soal_docx') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-secondary-tint text-on-secondary-tint hover:bg-secondary hover:text-on-secondary font-label text-label-sm transition-colors duration-state-change">
+        <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Unduh Template Word (.docx)</span>
+      </a>
+    </header>
+
+    {% if db_error %}
+      <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+        <i data-lucide="database-zap" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p class="font-body text-body-md">{{ db_error }}</p>
+      </div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flex flex-col gap-2">
+          {% for category, message in messages %}
+            {% if category == 'success' %}
+              <div role="status" class="bg-answered-tint border border-status-answered rounded-md p-4 flex items-start gap-3 text-on-answered-tint">
+                <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% elif category == 'warning' %}
+              <div role="alert" class="bg-doubt-tint border border-status-doubt rounded-md p-4 flex items-start gap-3 text-on-doubt-tint">
+                <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% else %}
+              <div role="alert" class="bg-warning-tint border border-status-warning rounded-md p-4 flex items-start gap-3 text-on-warning-tint">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+                <p class="font-body text-body-md">{{ message }}</p>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <section class="lg:col-span-6 bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+        <div class="pb-3 border-b border-border-subtle">
+          <h2 class="font-headline text-title-md text-on-surface">1. Pilih Ujian &amp; Unggah File .docx</h2>
+          <p class="font-body text-body-sm text-on-surface-muted">Soal belum langsung masuk ke database sampai Anda menyetujuinya di halaman preview.</p>
+        </div>
+
+        <form method="post" action="{{ url_for('web.guru_import_soal') }}" enctype="multipart/form-data" class="flex flex-col gap-4">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-sm text-on-surface">Ujian Tujuan ({{ mapel.nama_mapel if mapel else 'Mapel' }})</span>
+            <select name="id_jadwal" class="w-full px-3 py-2.5 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface focus:border-primary">
+              <option value="">Soal Umum Mapel (Berlaku bila ujian tidak punya soal khusus)</option>
+              {% for j in jadwal_mapel %}
+                <option value="{{ j.id_jadwal }}" {{ 'selected' if selected_jadwal_id == j.id_jadwal }}>{{ j.nama_ujian }} (Token: {{ j.token }})</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-sm text-on-surface">File Dokumen Word (.docx)</span>
+            <input type="file" name="file_docx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required class="block w-full text-sm text-on-surface-muted file:mr-3 file:py-2.5 file:px-4 file:rounded file:border file:border-border-subtle file:bg-background-main file:text-on-surface file:font-label file:text-label-sm hover:file:bg-primary-tint">
+          </label>
+
+          <div class="pt-2 border-t border-border-subtle flex items-center justify-end gap-2.5">
+            <a href="{{ url_for('web.guru_daftar_soal') }}" class="px-4 py-2.5 rounded bg-background-main border border-border-subtle text-on-surface font-label text-label-sm">Kembali</a>
+            <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
+              <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Pratinjau Soal (Preview)</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="lg:col-span-6 bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-3">
+        <h2 class="font-headline text-title-md text-on-surface">2. Panduan Format Template Word (.docx)</h2>
+        <ul class="list-disc pl-5 flex flex-col gap-2 font-body text-body-sm text-on-surface-muted">
+          <li>Gunakan tombol <strong>Unduh Template Word (.docx)</strong> di kanan atas agar struktur tabel sesuai.</li>
+          <li><strong>1 Tabel = 1 Butir Soal</strong>. Salin tabel contoh sebanyak jumlah soal yang diinginkan.</li>
+          <li><strong>Jenis Soal:</strong>
+            <ul class="list-circle pl-5 mt-1 space-y-1">
+              <li><code>PG</code> — Pilihan Ganda tunggal (tepat 1 kunci benar, misal: <code>B</code>).</li>
+              <li><code>PGK</code> — Pilihan Ganda Kompleks (minimal 2 kunci benar, misal: <code>A, C, D</code>).</li>
+              <li><code>BENAR_SALAH</code> / <code>BS</code> — Benar/Salah (2 opsi A &amp; B, 1 kunci benar).</li>
+            </ul>
+          </li>
+          <li><strong>Soal &amp; Jawaban Bergambar:</strong> tempelkan/sisipkan gambar langsung ke dalam sel kolom kanan pada baris <code>Pertanyaan</code> maupun <code>Opsi A</code>–<code>Opsi E</code> (boleh teks saja, gambar saja, atau keduanya).</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+
+</body></html>

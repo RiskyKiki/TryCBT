@@ -21,8 +21,8 @@ SET time_zone = "+00:00";
 -- Database: `db_trycbt`
 --
 
-CREATE DATABASE IF NOT EXISTS db_TryCBT;
-USE db_TryCBT;
+CREATE DATABASE IF NOT EXISTS db_trycbt;
+USE db_trycbt;
 
 -- --------------------------------------------------------
 
@@ -146,6 +146,7 @@ CREATE TABLE `siswa` (
 CREATE TABLE `soal` (
   `id_soal` int(11) NOT NULL,
   `id_mapel` int(11) NOT NULL,
+  `id_jadwal` int(11) DEFAULT NULL,
   `jenis_soal` enum('PG','PG_KOMPLEKS','BENAR_SALAH') NOT NULL DEFAULT 'PG',
   `pertanyaan` text NOT NULL,
   `gambar_soal` varchar(255) DEFAULT NULL,
@@ -237,7 +238,8 @@ ALTER TABLE `siswa`
 --
 ALTER TABLE `soal`
   ADD PRIMARY KEY (`id_soal`),
-  ADD KEY `fk_soal_mapel` (`id_mapel`);
+  ADD KEY `fk_soal_mapel` (`id_mapel`),
+  ADD KEY `fk_soal_jadwal` (`id_jadwal`);
 
 --
 -- Indexes for table `user`
@@ -345,6 +347,7 @@ ALTER TABLE `siswa`
 -- Constraints for table `soal`
 --
 ALTER TABLE `soal`
+  ADD CONSTRAINT `fk_soal_jadwal` FOREIGN KEY (`id_jadwal`) REFERENCES `jadwal_ujian` (`id_jadwal`) ON DELETE SET NULL ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_soal_mapel` FOREIGN KEY (`id_mapel`) REFERENCES `mapel` (`id_mapel`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
