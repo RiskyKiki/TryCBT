@@ -12,3 +12,4 @@ if __name__ == "__main__":
     port = int(os.environ.get("TRYCBT_PORT", "5000"))
     debug = os.environ.get("TRYCBT_DEBUG", "1") == "1"
     app.run(host=host, port=port, debug=debug)
+    

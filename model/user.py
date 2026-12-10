@@ -27,6 +27,10 @@ class User:
         """Mengembalikan peran pengguna."""
         return self.role
 
+    def get_identitas(self) -> str:
+        """Mengembalikan ringkasan identitas pengguna (dapat di-override subclass)."""
+        return f"{self.nama} ({self.role})" if self.role else self.nama
+
     def verifikasi_password(self, plain_pw: str) -> bool:
         """Memverifikasi password teks biasa terhadap password_hash bcrypt."""
         if not plain_pw or not self.password_hash:

@@ -20,3 +20,7 @@ class Siswa(User):
     def get_kelas(self) -> str:
         """Mengembalikan kelas siswa."""
         return self.kelas
+
+    def get_identitas(self) -> str:
+        """Mengembalikan ringkasan identitas khusus Siswa."""
+        return f"Siswa: {self.nama} | NIS: {self.nis} | Kelas: {self.kelas}"
