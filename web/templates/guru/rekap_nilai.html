@@ -23,7 +23,7 @@
           <strong>{{ mapel.nama_mapel if mapel else 'Anda' }}</strong>.
         </p>
       </div>
-      <a href="{{ url_for('web.guru_ekspor_pdf', id_jadwal=selected_jadwal_id, kelas=filter_kelas or None) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-status-answered text-on-status-answered hover:opacity-90 font-label text-label-sm shadow-sm transition-opacity duration-state-change">
+      <a href="{{ url_for('web.guru_ekspor_pdf', id_jadwal=selected_jadwal_id, kelas=filter_kelas or None) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-status-answered text-on-status-answered hover:opacity-90 font-label text-label-sm shadow-sm transition-opacity duration-state-change whitespace-nowrap">
         <i data-lucide="file-down" class="w-4 h-4" aria-hidden="true"></i>
         <span>Unduh Laporan PDF</span>
       </a>
@@ -106,7 +106,7 @@
       <div class="md:col-span-2 flex gap-2">
         <button type="submit" class="flex-1 px-3 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm">Terapkan</button>
         {% if selected_jadwal_id or filter_kelas or kata_kunci %}
-          <a href="{{ url_for('web.guru_rekap_nilai') }}" class="px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted hover:text-on-surface font-label text-label-sm">Reset</a>
+          <a href="{{ url_for('web.guru_rekap_nilai') }}" class="inline-block whitespace-nowrap px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted hover:text-on-surface font-label text-label-sm">Reset</a>
         {% endif %}
       </div>
     </form>
@@ -140,13 +140,13 @@
                 <td class="px-4 py-3 font-headline text-label-lg text-primary tabular-nums">{{ '%.2f'|format(row.nilai_akhir) }}</td>
                 <td class="px-4 py-3">
                   {% if row.status_kelulusan == 'LULUS' %}
-                    <span class="px-2.5 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">LULUS</span>
+                    <span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">LULUS</span>
                   {% else %}
-                    <span class="px-2.5 py-0.5 rounded bg-warning-tint text-on-warning-tint font-label text-label-sm">TIDAK LULUS</span>
+                    <span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded bg-warning-tint text-on-warning-tint font-label text-label-sm">TIDAK LULUS</span>
                   {% endif %}
                 </td>
                 <td class="px-4 py-3 text-right">
-                  <a href="{{ url_for('web.guru_detail_hasil', id_hasil=row.id_hasil) }}" class="px-3 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-sm transition-colors duration-state-change">Detail Jawaban</a>
+                  <a href="{{ url_for('web.guru_detail_hasil', id_hasil=row.id_hasil) }}" class="inline-block whitespace-nowrap px-3 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-sm transition-colors duration-state-change">Detail Jawaban</a>
                 </td>
               </tr>
             {% endfor %}

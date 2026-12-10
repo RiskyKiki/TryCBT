@@ -510,6 +510,8 @@ class DocxImportDanMultiUjianTests(unittest.TestCase):
         self.assertIn("3 Soal", prev_html)
         self.assertIn("1 Soal", prev_html)
         self.assertIn("wajib memiliki minimal 2 kunci jawaban", prev_html)
+        self.assertIn('id="scroll-to-top-btn"', prev_html)
+        self.assertIn("Kembali ke Atas", prev_html)
 
         img_match = re.search(
             rf"/guru/soal/import/preview/{token}/media/([a-zA-Z0-9_.-]+)",
@@ -615,6 +617,8 @@ class DocxImportDanMultiUjianTests(unittest.TestCase):
         self.assertIn("Bima Sakti", prev_s_html)
         self.assertIn("2026001", prev_s_html)
         self.assertIn("sudah terdaftar di database", prev_s_html)
+        self.assertIn('id="scroll-to-top-btn"', prev_s_html)
+        self.assertIn("Kembali ke Atas", prev_s_html)
 
         conf_s = self.client.post(f"/admin/siswa/import/confirm/{token_s}", follow_redirects=True)
         self.assertEqual(conf_s.status_code, 200)

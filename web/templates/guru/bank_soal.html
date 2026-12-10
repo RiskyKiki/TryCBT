@@ -130,10 +130,10 @@
       <article class="lg:col-span-5 bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col justify-between gap-4">
         <div class="flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="px-2.5 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">
+            <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">
               {{ mapel.kode_mapel if mapel else 'MAPEL' }}
             </span>
-            <span class="px-2.5 py-1 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm">
+            <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm">
               KKM: {{ '%.0f'|format(mapel.kkm if mapel else 75) }}
             </span>
           </div>
@@ -200,7 +200,7 @@
                     <td class="px-4 py-3">
                       <p class="font-title text-label-md text-on-surface">{{ j.nama_ujian }}</p>
                       {% set st_kode, st_label = status_jadwal_label(j) %}
-                      <span class="inline-block mt-1 px-2 py-0.5 rounded font-label text-xs {{ 'bg-answered-tint text-on-answered-tint' if st_kode == 'active' else ('bg-primary-tint text-on-primary-tint' if st_kode == 'upcoming' else 'bg-status-unanswered text-on-status-unanswered') }}">{{ st_label }}</span>
+                      <span class="inline-block whitespace-nowrap mt-1 px-2 py-0.5 rounded font-label text-xs {{ 'bg-answered-tint text-on-answered-tint' if st_kode == 'active' else ('bg-primary-tint text-on-primary-tint' if st_kode == 'upcoming' else 'bg-status-unanswered text-on-status-unanswered') }}">{{ st_label }}</span>
                     </td>
                     <td class="px-4 py-3 text-on-surface-muted tabular-nums text-xs">
                       {% if j.waktu_mulai and j.waktu_selesai %}
@@ -216,12 +216,12 @@
                       <span class="block text-xs text-on-surface-muted">{{ '%.0f'|format(row.total_bobot) }} Poin</span>
                     </td>
                     <td class="px-4 py-3">
-                      <span class="px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-headline text-label-sm tabular-nums">{{ j.token }}</span>
+                      <span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-headline text-label-sm tabular-nums">{{ j.token }}</span>
                     </td>
                     <td class="px-4 py-3 text-right whitespace-nowrap">
                       <div class="inline-flex items-center gap-1.5">
-                        <a href="{{ url_for('web.guru_daftar_soal', id_jadwal=j.id_jadwal) }}" class="px-2.5 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-xs">Kelola Soal</a>
-                        <a href="{{ url_for('web.guru_import_soal', id_jadwal=j.id_jadwal) }}" class="px-2.5 py-1.5 rounded bg-secondary-tint text-on-secondary-tint hover:bg-secondary hover:text-on-secondary font-label text-xs">Import .docx</a>
+                        <a href="{{ url_for('web.guru_daftar_soal', id_jadwal=j.id_jadwal) }}" class="inline-block whitespace-nowrap px-2.5 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-xs">Kelola Soal</a>
+                        <a href="{{ url_for('web.guru_import_soal', id_jadwal=j.id_jadwal) }}" class="inline-block whitespace-nowrap px-2.5 py-1.5 rounded bg-secondary-tint text-on-secondary-tint hover:bg-secondary hover:text-on-secondary font-label text-xs">Import .docx</a>
                       </div>
                     </td>
                   </tr>

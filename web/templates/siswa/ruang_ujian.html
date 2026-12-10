@@ -39,9 +39,9 @@
         <!-- Pengatur Ukuran Font Interaktif -->
         <div class="inline-flex items-center gap-1 bg-background-main border border-border-subtle rounded p-1" role="group" aria-label="Pengatur Ukuran Font Soal">
           <span class="px-2 font-label text-label-sm text-on-surface-muted hidden md:inline">Ukuran Teks:</span>
-          <button type="button" data-font-size="15px" class="font-btn px-2.5 py-1 rounded font-label text-label-sm text-on-surface hover:bg-surface">A-</button>
-          <button type="button" data-font-size="17px" class="font-btn px-2.5 py-1 rounded font-label text-label-sm bg-primary text-on-primary">A</button>
-          <button type="button" data-font-size="20px" class="font-btn px-2.5 py-1 rounded font-label text-label-sm text-on-surface hover:bg-surface">A+</button>
+          <button type="button" data-font-size="15px" class="font-btn inline-block whitespace-nowrap px-2.5 py-1 rounded font-label text-label-sm text-on-surface hover:bg-surface">A-</button>
+          <button type="button" data-font-size="17px" class="font-btn inline-block whitespace-nowrap px-2.5 py-1 rounded font-label text-label-sm bg-primary text-on-primary">A</button>
+          <button type="button" data-font-size="20px" class="font-btn inline-block whitespace-nowrap px-2.5 py-1 rounded font-label text-label-sm text-on-surface hover:bg-surface">A+</button>
         </div>
 
         <!-- Timer Hitung Mundur -->
@@ -81,29 +81,29 @@
             <!-- Header Nomor & Tipe Soal -->
             <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border-subtle">
               <div class="flex items-center gap-3 flex-wrap">
-                <span class="px-3.5 py-1.5 rounded bg-primary text-on-primary font-headline text-title-md tabular-nums">
+                <span class="inline-block whitespace-nowrap px-3.5 py-1.5 rounded bg-primary text-on-primary font-headline text-title-md tabular-nums">
                   Soal No. {{ loop.index }}
                 </span>
 
                 {% if soal.jenis_soal == 'PG_KOMPLEKS' %}
-                  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-pg-complex-tint text-on-pg-complex-tint font-label text-label-md">
+                  <span class="inline-flex whitespace-nowrap items-center gap-1.5 px-3.5 py-1.5 rounded bg-pg-complex-tint text-on-pg-complex-tint font-label text-label-md">
                     <i data-lucide="check-square" class="w-4 h-4" aria-hidden="true"></i>
                     <span>PG Kompleks • Pilih Lebih dari 1 Jawaban</span>
                   </span>
                 {% elif soal.jenis_soal == 'BENAR_SALAH' %}
-                  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-true-false-tint text-on-true-false-tint font-label text-label-md">
+                  <span class="inline-flex whitespace-nowrap items-center gap-1.5 px-3.5 py-1.5 rounded bg-true-false-tint text-on-true-false-tint font-label text-label-md">
                     <i data-lucide="scale" class="w-4 h-4" aria-hidden="true"></i>
                     <span>Benar / Salah • Pilih 1 Jawaban</span>
                   </span>
                 {% else %}
-                  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-primary-tint text-on-primary-tint font-label text-label-md">
+                  <span class="inline-flex whitespace-nowrap items-center gap-1.5 px-3.5 py-1.5 rounded bg-primary-tint text-on-primary-tint font-label text-label-md">
                     <i data-lucide="circle-dot" class="w-4 h-4" aria-hidden="true"></i>
                     <span>Pilihan Ganda • Pilih 1 Jawaban</span>
                   </span>
                 {% endif %}
               </div>
 
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm tabular-nums">
+              <span class="inline-flex whitespace-nowrap items-center gap-1.5 px-3 py-1.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm tabular-nums">
                 <i data-lucide="award" class="w-4 h-4" aria-hidden="true"></i>
                 <span>Bobot: {{ '%.0f'|format(soal.bobot) }} Poin</span>
               </span>
@@ -213,10 +213,13 @@
           </div>
         </div>
 
-        <button type="button" id="sidebar-finish-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded bg-status-answered text-on-status-answered font-label text-label-lg shadow-sm hover:opacity-90 transition-opacity duration-state-change">
+        <button type="button" id="sidebar-finish-btn" class="hidden w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded bg-status-answered text-on-status-answered font-label text-label-lg shadow-sm hover:opacity-90 transition-opacity duration-state-change">
           <i data-lucide="check-circle-2" class="w-5 h-5" aria-hidden="true"></i>
           <span>Selesai Ujian</span>
         </button>
+        <p id="sidebar-finish-hint" class="font-body text-xs text-on-surface-muted text-center">
+          Jawab seluruh soal terlebih dahulu untuk menampilkan tombol Selesai Ujian.
+        </p>
       </aside>
 
     </main>
@@ -343,6 +346,7 @@
       const nextBtn = document.getElementById('next-btn');
       const finishBtn = document.getElementById('finish-btn');
       const sidebarFinishBtn = document.getElementById('sidebar-finish-btn');
+      const sidebarFinishHint = document.getElementById('sidebar-finish-hint');
       const doubtCheckbox = document.getElementById('doubt-checkbox');
       const autosaveText = document.getElementById('autosave-text');
 
@@ -459,6 +463,22 @@
         document.getElementById('count-answered').textContent = String(answeredCount);
         document.getElementById('count-doubt').textContent = String(doubtCount);
         document.getElementById('count-unanswered').textContent = String(unansweredCount);
+        syncFinishButtons();
+      }
+
+      function isAllQuestionsAnswered() {
+        return totalQuestions > 0 && panels.every((panel) => isQuestionAnswered(panel));
+      }
+
+      function syncFinishButtons() {
+        const allAnswered = isAllQuestionsAnswered();
+        sidebarFinishBtn.classList.toggle('hidden', !allAnswered);
+        if (sidebarFinishHint) {
+          sidebarFinishHint.classList.toggle('hidden', allAnswered);
+        }
+        const isLastQuestion = currentIndex === totalQuestions - 1;
+        nextBtn.classList.toggle('hidden', isLastQuestion);
+        finishBtn.classList.toggle('hidden', !(isLastQuestion && allAnswered));
       }
 
       function saveDraft() {
@@ -531,13 +551,6 @@
         });
         doubtCheckbox.checked = doubtSet.has(currentIndex);
         prevBtn.disabled = currentIndex === 0;
-        if (currentIndex === totalQuestions - 1) {
-          nextBtn.classList.add('hidden');
-          finishBtn.classList.remove('hidden');
-        } else {
-          nextBtn.classList.remove('hidden');
-          finishBtn.classList.add('hidden');
-        }
         updateNavAndCounts();
         saveDraft();
       }
@@ -614,6 +627,7 @@
       }
 
       function openConfirmModal() {
+        if (!isAllQuestionsAnswered()) return;
         doubleCheckCb.checked = false;
         submitExamBtn.disabled = true;
         submitExamBtn.className = 'inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-status-unanswered border border-border-subtle text-on-status-unanswered cursor-not-allowed font-label text-label-lg transition-colors duration-state-change';

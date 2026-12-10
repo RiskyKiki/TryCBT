@@ -130,7 +130,7 @@
                 {% for row in kesiapan_mapel %}
                   <tr class="hover:bg-background-main">
                     <td class="px-4 py-3">
-                      <span class="px-2 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-xs mr-1.5">{{ row.mapel.kode_mapel }}</span>
+                      <span class="inline-block whitespace-nowrap px-2 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-xs mr-1.5">{{ row.mapel.kode_mapel }}</span>
                       <span class="font-headline text-label-md text-on-surface">{{ row.mapel.nama_mapel }}</span>
                     </td>
                     <td class="px-4 py-3 text-center tabular-nums">{{ row.jumlah_guru }}</td>
@@ -141,9 +141,9 @@
                     <td class="px-4 py-3 text-center tabular-nums">{{ row.jumlah_jadwal }}</td>
                     <td class="px-4 py-3 text-right">
                       {% if row.siap %}
-                        <span class="px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">Siap Ujian</span>
+                        <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">Siap Ujian</span>
                       {% else %}
-                        <span class="px-2.5 py-1 rounded bg-doubt-tint text-on-doubt-tint font-label text-label-sm">Soal Kosong</span>
+                        <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded bg-doubt-tint text-on-doubt-tint font-label text-label-sm">Soal Kosong</span>
                       {% endif %}
                     </td>
                   </tr>

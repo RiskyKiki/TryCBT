@@ -19,6 +19,7 @@ from web.blueprint import (
     current_app_ujian_service,
     parse_datetime_local,
     parse_positive_int,
+    sanitize_filename_part,
     web_bp,
 )
 
@@ -1091,6 +1092,8 @@ def admin_rekap_nilai():
 @role_required("Admin", login_endpoint="web.login_staf")
 def admin_ekspor_pdf():
     laporan_service = current_app_laporan_service()
+    master_service = current_app_master_service()
+    jadwal_service = current_app_jadwal_service()
 
     raw_mapel = (request.args.get("id_mapel") or "").strip()
     raw_jadwal = (request.args.get("id_jadwal") or "").strip()
@@ -1098,16 +1101,37 @@ def admin_ekspor_pdf():
 
     selected_mapel_id = int(raw_mapel) if raw_mapel.isdigit() else None
     selected_jadwal_id = int(raw_jadwal) if raw_jadwal.isdigit() else None
+    mapel_target = None
+    jadwal_target = None
 
     tmp_fd, tmp_path = tempfile.mkstemp(prefix="laporan_admin_", suffix=".pdf")
     os.close(tmp_fd)
     try:
+        mapel_target = (
+            master_service.cari_mapel(selected_mapel_id)
+            if selected_mapel_id is not None
+            else None
+        )
+        jadwal_target = (
+            jadwal_service.cari_jadwal(selected_jadwal_id)
+            if selected_jadwal_id is not None
+            else None
+        )
+        judul_parts = ["Laporan Nilai Hasil Ujian Sekolah"]
+        if mapel_target is not None:
+            judul_parts.append(mapel_target.nama_mapel)
+        if jadwal_target is not None:
+            judul_parts.append(jadwal_target.nama_ujian)
+        if filter_kelas:
+            judul_parts.append(f"Kelas {filter_kelas}")
+        judul_pdf = " — ".join(judul_parts)
+
         laporan_service.cetak_laporan_pdf(
             path=tmp_path,
             id_jadwal=selected_jadwal_id,
             id_mapel=selected_mapel_id,
             kelas=filter_kelas,
-            judul="Laporan Nilai Hasil Ujian Sekolah",
+            judul=judul_pdf,
         )
         with open(tmp_path, "rb") as f:
             pdf_bytes = f.read()
@@ -1131,12 +1155,19 @@ def admin_ekspor_pdf():
             os.remove(tmp_path)
 
     bagian_nama = ["laporan_nilai_sekolah"]
-    if selected_mapel_id:
-        bagian_nama.append(f"mapel_{selected_mapel_id}")
-    if selected_jadwal_id:
-        bagian_nama.append(f"jadwal_{selected_jadwal_id}")
+    if mapel_target is not None:
+        bagian_nama.append(
+            sanitize_filename_part(
+                mapel_target.kode_mapel or mapel_target.nama_mapel,
+                f"mapel_{selected_mapel_id}",
+            )
+        )
+    if jadwal_target is not None:
+        bagian_nama.append(
+            sanitize_filename_part(jadwal_target.nama_ujian, f"jadwal_{selected_jadwal_id}")
+        )
     if filter_kelas:
-        bagian_nama.append(f"kelas_{filter_kelas.replace(' ', '_')}")
+        bagian_nama.append(f"kelas_{sanitize_filename_part(filter_kelas, 'kelas')}")
 
     return send_file(
         io.BytesIO(pdf_bytes),

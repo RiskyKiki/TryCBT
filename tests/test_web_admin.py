@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+import io
 import tempfile
 import unittest
 from pathlib import Path
 
 import bcrypt
 import mysql.connector
+from pypdf import PdfReader
 
 from model.admin import Admin
 from model.guru import Guru
@@ -622,11 +624,17 @@ class WebAdminTests(unittest.TestCase):
         self.assertIn("Ide pokok berada di kalimat utama.", detail_html)
         self.assertEqual(self.client.get("/admin/hasil/999").status_code, 404)
 
-        # Ekspor PDF Admin
-        pdf = self.client.get("/admin/rekap-nilai/pdf?id_mapel=1&kelas=5A")
+        # Ekspor PDF Admin (termasuk nama ujian & nama kelas saat difilter)
+        pdf = self.client.get("/admin/rekap-nilai/pdf?id_mapel=1&id_jadwal=1&kelas=5A")
         self.assertEqual(pdf.status_code, 200)
         self.assertEqual(pdf.mimetype, "application/pdf")
         self.assertTrue(pdf.data.startswith(b"%PDF-"))
+        cd_header = pdf.headers.get("Content-Disposition", "")
+        self.assertIn("Tryout_Literasi_1", cd_header)
+        self.assertIn("kelas_5A", cd_header)
+        pdf_text = "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(pdf.data)).pages)
+        self.assertIn("Tryout Literasi 1", pdf_text)
+        self.assertIn("Kelas 5A", pdf_text)
         pdf.close()
 
 

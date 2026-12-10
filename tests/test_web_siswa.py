@@ -282,6 +282,9 @@ class WebSiswaTests(unittest.TestCase):
         self.assertIn("Abstract class Python dapat langsung diinstansiasi.", room_html)
         self.assertIn(f"/uploads/{self.img_soal_rel}", room_html)
         self.assertIn(f"/uploads/{self.img_opsi_rel}", room_html)
+        self.assertIn('id="sidebar-finish-btn" class="hidden ', room_html)
+        self.assertIn('id="sidebar-finish-hint"', room_html)
+        self.assertIn("function isAllQuestionsAnswered()", room_html)
 
         # File upload dapat dimuat oleh user terautentikasi, dan traversal/gitkeep ditolak
         ok_img = self.client.get(f"/uploads/{self.img_soal_rel}")

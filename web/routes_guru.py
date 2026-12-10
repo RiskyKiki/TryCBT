@@ -26,6 +26,7 @@ from web.blueprint import (
     current_app_ujian_service,
     parse_datetime_local,
     parse_positive_int,
+    sanitize_filename_part,
     web_bp,
 )
 
@@ -936,6 +937,7 @@ def guru_ekspor_pdf():
     raw_jadwal = (request.args.get("id_jadwal") or "").strip()
     filter_kelas = (request.args.get("kelas") or "").strip() or None
     selected_jadwal_id: int | None = int(raw_jadwal) if raw_jadwal.isdigit() else None
+    jadwal_target = None
 
     try:
         mapel = master_service.cari_mapel(user.id_mapel)
@@ -951,6 +953,13 @@ def guru_ekspor_pdf():
         flash("Tidak dapat terhubung ke database MySQL untuk membuat laporan PDF.", "error")
         return redirect(url_for("web.guru_rekap_nilai"))
 
+    judul_parts = [f"Laporan Nilai Hasil Ujian — {mapel.nama_mapel}"]
+    if jadwal_target is not None:
+        judul_parts.append(jadwal_target.nama_ujian)
+    if filter_kelas:
+        judul_parts.append(f"Kelas {filter_kelas}")
+    judul_pdf = " — ".join(judul_parts)
+
     tmp_fd, tmp_path = tempfile.mkstemp(prefix="laporan_guru_", suffix=".pdf")
     os.close(tmp_fd)
     try:
@@ -959,7 +968,7 @@ def guru_ekspor_pdf():
             id_jadwal=selected_jadwal_id,
             id_mapel=user.id_mapel,
             kelas=filter_kelas,
-            judul=f"Laporan Nilai Hasil Ujian — {mapel.nama_mapel}",
+            judul=judul_pdf,
         )
         with open(tmp_path, "rb") as f:
             pdf_bytes = f.read()
@@ -976,13 +985,14 @@ def guru_ekspor_pdf():
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
 
-    kode_aman = (mapel.kode_mapel or "mapel").replace(" ", "_")
-    kelas_aman = filter_kelas.replace(" ", "_") if filter_kelas else None
+    kode_aman = sanitize_filename_part(mapel.kode_mapel, "mapel")
     bagian_nama = ["laporan_nilai", kode_aman]
-    if selected_jadwal_id:
-        bagian_nama.append(f"jadwal_{selected_jadwal_id}")
-    if kelas_aman:
-        bagian_nama.append(f"kelas_{kelas_aman}")
+    if jadwal_target is not None:
+        bagian_nama.append(
+            sanitize_filename_part(jadwal_target.nama_ujian, f"jadwal_{selected_jadwal_id}")
+        )
+    if filter_kelas:
+        bagian_nama.append(f"kelas_{sanitize_filename_part(filter_kelas, 'kelas')}")
     nama_file = f"{'_'.join(bagian_nama)}.pdf"
     return send_file(
         io.BytesIO(pdf_bytes),

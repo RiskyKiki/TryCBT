@@ -147,7 +147,7 @@
           {% endif %}
           <article class="bg-surface border border-border-subtle rounded-md p-6 shadow-sm flex flex-col gap-4">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded {{ badge_cls }} font-label text-label-sm">{{ kat.label }}</span>
+              <span class="inline-block whitespace-nowrap px-3 py-1 rounded {{ badge_cls }} font-label text-label-sm">{{ kat.label }}</span>
               <i data-lucide="{{ icon_name }}" class="w-5 h-5 {{ icon_cls }}" aria-hidden="true"></i>
             </div>
             <div>
@@ -184,15 +184,15 @@
           <article class="bg-surface border border-border-subtle rounded-md p-5 shadow-sm flex flex-col gap-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2.5 py-1 rounded bg-primary-tint text-on-primary-tint font-headline text-label-md tabular-nums">No. {{ loop.index }}</span>
-                <span class="px-2.5 py-1 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm">{{ label_jenis_soal(item.jenis_soal) }}</span>
+                <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded bg-primary-tint text-on-primary-tint font-headline text-label-md tabular-nums">No. {{ loop.index }}</span>
+                <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm">{{ label_jenis_soal(item.jenis_soal) }}</span>
                 {% if item.is_benar %}
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">
+                  <span class="inline-flex whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">
                     <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
                     <span>Benar (+{{ '%.1f'|format(item.skor_diperoleh) }} poin)</span>
                   </span>
                 {% else %}
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-warning-tint text-on-warning-tint font-label text-label-sm">
+                  <span class="inline-flex whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded bg-warning-tint text-on-warning-tint font-label text-label-sm">
                     <i data-lucide="x-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
                     <span>Salah (0.0 poin)</span>
                   </span>

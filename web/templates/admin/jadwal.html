@@ -104,7 +104,7 @@
 
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
             {% if jadwal_edit %}
-              <a href="{{ url_for('web.admin_jadwal') }}" class="px-4 py-2 rounded bg-background-main border border-border-subtle text-on-surface font-label text-label-sm">Batal</a>
+              <a href="{{ url_for('web.admin_jadwal') }}" class="inline-block whitespace-nowrap px-4 py-2 rounded bg-background-main border border-border-subtle text-on-surface font-label text-label-sm">Batal</a>
             {% endif %}
             <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
               <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
@@ -132,7 +132,7 @@
           <div class="md:col-span-3 flex gap-2">
             <button type="submit" class="flex-1 px-3 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm">Filter</button>
             {% if filter_mapel_id or kata_kunci %}
-              <a href="{{ url_for('web.admin_jadwal') }}" class="px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted font-label text-label-sm">Reset</a>
+              <a href="{{ url_for('web.admin_jadwal') }}" class="inline-block whitespace-nowrap px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted font-label text-label-sm">Reset</a>
             {% endif %}
           </div>
         </form>
@@ -161,11 +161,11 @@
                       </p>
                       <p class="text-xs mt-1">
                         {% if row.jumlah_soal_khusus %}
-                          <span class="px-2 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label">{{ row.jumlah_soal_khusus }} Soal Khusus</span>
+                          <span class="inline-block whitespace-nowrap px-2 py-0.5 rounded bg-answered-tint text-on-answered-tint font-label">{{ row.jumlah_soal_khusus }} Soal Khusus</span>
                         {% elif row.jumlah_soal_umum %}
-                          <span class="px-2 py-0.5 rounded bg-primary-tint text-on-primary-tint font-label">{{ row.jumlah_soal_umum }} Soal Umum Mapel</span>
+                          <span class="inline-block whitespace-nowrap px-2 py-0.5 rounded bg-primary-tint text-on-primary-tint font-label">{{ row.jumlah_soal_umum }} Soal Umum Mapel</span>
                         {% else %}
-                          <span class="px-2 py-0.5 rounded bg-doubt-tint text-on-doubt-tint font-label">Belum Ada Soal</span>
+                          <span class="inline-block whitespace-nowrap px-2 py-0.5 rounded bg-doubt-tint text-on-doubt-tint font-label">Belum Ada Soal</span>
                         {% endif %}
                       </p>
                     </td>
@@ -178,27 +178,27 @@
                       {% endif %}
                     </td>
                     <td class="px-4 py-3">
-                      <span class="px-2.5 py-1 rounded bg-secondary-tint text-on-secondary-tint font-headline text-label-sm tracking-wider">{{ j.token }}</span>
+                      <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded bg-secondary-tint text-on-secondary-tint font-headline text-label-sm tracking-wider">{{ j.token }}</span>
                     </td>
                     <td class="px-4 py-3">
                       {% if st_kode == 'active' %}
-                        <span class="px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">{{ st_label }}</span>
+                        <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">{{ st_label }}</span>
                       {% elif st_kode == 'upcoming' %}
-                        <span class="px-2.5 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">{{ st_label }}</span>
+                        <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">{{ st_label }}</span>
                       {% else %}
-                        <span class="px-2.5 py-1 rounded bg-status-unanswered text-on-status-unanswered font-label text-label-sm">{{ st_label }}</span>
+                        <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded bg-status-unanswered text-on-status-unanswered font-label text-label-sm">{{ st_label }}</span>
                       {% endif %}
                     </td>
                     <td class="px-4 py-3 text-right whitespace-nowrap">
                       <div class="inline-flex items-center gap-1.5">
                         <form method="post" action="{{ url_for('web.admin_regenerate_token', id_jadwal=j.id_jadwal) }}" class="inline">
                           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                          <button type="submit" class="px-2.5 py-1.5 rounded bg-secondary-tint text-on-secondary-tint hover:bg-secondary hover:text-on-secondary font-label text-xs">Acak Token</button>
+                          <button type="submit" class="inline-block whitespace-nowrap px-2.5 py-1.5 rounded bg-secondary-tint text-on-secondary-tint hover:bg-secondary hover:text-on-secondary font-label text-xs">Acak Token</button>
                         </form>
-                        <a href="{{ url_for('web.admin_edit_jadwal', id_jadwal=j.id_jadwal) }}" class="px-2.5 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-xs">Edit</a>
+                        <a href="{{ url_for('web.admin_edit_jadwal', id_jadwal=j.id_jadwal) }}" class="inline-block whitespace-nowrap px-2.5 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-xs">Edit</a>
                         <form method="post" action="{{ url_for('web.admin_hapus_jadwal', id_jadwal=j.id_jadwal) }}" onsubmit="return confirm('Hapus jadwal ujian ini?');" class="inline">
                           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                          <button type="submit" class="px-2.5 py-1.5 rounded bg-warning-tint text-on-warning-tint hover:bg-status-warning hover:text-on-status-warning font-label text-xs">Hapus</button>
+                          <button type="submit" class="inline-block whitespace-nowrap px-2.5 py-1.5 rounded bg-warning-tint text-on-warning-tint hover:bg-status-warning hover:text-on-status-warning font-label text-xs">Hapus</button>
                         </form>
                       </div>
                     </td>

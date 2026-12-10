@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+import re
 from flask import Blueprint, current_app, url_for
 
 from dao.user_dao import UserDAO
@@ -92,3 +93,9 @@ def parse_positive_int(raw: str | None, nama_field: str) -> int:
     if nilai <= 0:
         raise ValidationError(f"{nama_field} harus lebih besar dari 0.")
     return nilai
+
+
+def sanitize_filename_part(teks: str | None, fallback: str = "") -> str:
+    """Menyaring string agar aman dipakai sebagai bagian nama file unduhan."""
+    bersih = re.sub(r"[^A-Za-z0-9-]+", "_", (teks or "").strip()).strip("_")
+    return bersih or fallback

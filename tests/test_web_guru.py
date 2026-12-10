@@ -9,6 +9,7 @@ from pathlib import Path
 
 import bcrypt
 from PIL import Image
+from pypdf import PdfReader
 
 from model.guru import Guru
 from model.hasil_ujian import HasilUjian
@@ -378,11 +379,17 @@ class WebGuruTests(unittest.TestCase):
         self.assertIn("UTS PBO", rekap_html)
         self.assertNotIn("UTS Basis Data", rekap_html)
 
-        # Ekspor PDF menghasilkan berkas PDF valid (beserta filter kelas)
+        # Ekspor PDF menghasilkan berkas PDF valid (beserta filter nama ujian & kelas)
         pdf_resp = self.client.get("/guru/rekap-nilai/pdf?id_jadwal=1&kelas=XI+RPL+1")
         self.assertEqual(pdf_resp.status_code, 200)
         self.assertEqual(pdf_resp.mimetype, "application/pdf")
         self.assertTrue(pdf_resp.data.startswith(b"%PDF-"))
+        cd_header = pdf_resp.headers.get("Content-Disposition", "")
+        self.assertIn("UTS_PBO", cd_header)
+        self.assertIn("kelas_XI_RPL_1", cd_header)
+        pdf_text = "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(pdf_resp.data)).pages)
+        self.assertIn("UTS PBO", pdf_text)
+        self.assertIn("Kelas XI RPL 1", pdf_text)
         pdf_resp.close()
 
         pdf_empty_kelas = self.client.get("/guru/rekap-nilai/pdf?id_jadwal=1&kelas=XII+RPL+9")

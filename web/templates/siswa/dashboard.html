@@ -158,7 +158,7 @@
                 <div class="bg-background-main border border-border-subtle rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
                   <p class="font-body text-body-sm text-on-surface-muted">Jawaban untuk jadwal ini sudah dikumpulkan.</p>
                   {% if id_hasil_terkait %}
-                    <a href="{{ url_for('web.siswa_detail_hasil', id_hasil=id_hasil_terkait) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+                    <a href="{{ url_for('web.siswa_detail_hasil', id_hasil=id_hasil_terkait) }}" class="inline-flex whitespace-nowrap items-center gap-1.5 px-4 py-2 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
                       <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i>
                       <span>Lihat Nilai Saya</span>
                     </a>
@@ -167,7 +167,7 @@
               {% elif sedang_berlangsung %}
                 <div class="bg-doubt-tint border border-status-doubt rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
                   <p class="font-body text-body-sm text-on-doubt-tint">Token sudah terverifikasi. Lanjutkan pengerjaan ujian Anda.</p>
-                  <a href="{{ url_for('web.siswa_ruang_ujian', id_jadwal=ujian.id_jadwal) }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-md shadow-sm transition-colors duration-state-change">
+                  <a href="{{ url_for('web.siswa_ruang_ujian', id_jadwal=ujian.id_jadwal) }}" class="inline-flex whitespace-nowrap items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-md shadow-sm transition-colors duration-state-change">
                     <i data-lucide="play-circle" class="w-5 h-5" aria-hidden="true"></i>
                     <span>Lanjutkan Ujian</span>
                   </a>
@@ -244,19 +244,19 @@
                   </td>
                   <td class="px-6 py-4">
                     {% if row.status_kelulusan == 'LULUS' %}
-                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">
+                      <span class="inline-flex whitespace-nowrap items-center gap-1.5 px-3 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-label-sm">
                         <i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i>
                         <span>LULUS (KKM {{ '%.0f'|format(row.kkm) }})</span>
                       </span>
                     {% else %}
-                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-warning-tint text-on-warning-tint font-label text-label-sm">
+                      <span class="inline-flex whitespace-nowrap items-center gap-1.5 px-3 py-1 rounded bg-warning-tint text-on-warning-tint font-label text-label-sm">
                         <i data-lucide="x-circle" class="w-4 h-4" aria-hidden="true"></i>
                         <span>TIDAK LULUS (KKM {{ '%.0f'|format(row.kkm) }})</span>
                       </span>
                     {% endif %}
                   </td>
                   <td class="px-6 py-4 text-right">
-                    <a href="{{ url_for('web.siswa_detail_hasil', id_hasil=row.id_hasil) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+                    <a href="{{ url_for('web.siswa_detail_hasil', id_hasil=row.id_hasil) }}" class="inline-flex whitespace-nowrap items-center gap-1.5 px-4 py-2 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
                       <i data-lucide="bar-chart-3" class="w-4 h-4" aria-hidden="true"></i>
                       <span>Lihat Rincian Nilai</span>
                     </a>

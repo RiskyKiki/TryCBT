@@ -64,16 +64,16 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-border-subtle">
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-headline text-title-md text-on-surface">Soal #{{ item.nomor }}</span>
-              <span class="px-2.5 py-0.5 rounded bg-primary-tint text-on-primary-tint font-label text-xs">{{ item.jenis_soal }}</span>
-              <span class="px-2.5 py-0.5 rounded bg-background-main border border-border-subtle font-label text-xs tabular-nums">Bobot: {{ item.bobot }}</span>
+              <span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded bg-primary-tint text-on-primary-tint font-label text-xs">{{ item.jenis_soal }}</span>
+              <span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded bg-background-main border border-border-subtle font-label text-xs tabular-nums">Bobot: {{ item.bobot }}</span>
             </div>
             {% if item.valid %}
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-xs">
+              <span class="inline-flex whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded bg-answered-tint text-on-answered-tint font-label text-xs">
                 <i data-lucide="check" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 <span>Valid • Siap Disimpan</span>
               </span>
             {% else %}
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-warning-tint text-on-warning-tint font-label text-xs">
+              <span class="inline-flex whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded bg-warning-tint text-on-warning-tint font-label text-xs">
                 <i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 <span>Tidak Valid (Akan Dilewati)</span>
               </span>
@@ -106,7 +106,7 @@
                   <span class="font-headline text-label-md {{ 'text-on-answered-tint' if opsi.is_kunci else 'text-on-surface' }}">{{ opsi.label_opsi }}.</span>
                   <span class="font-body text-body-sm flex-1">{{ opsi.teks_opsi or '(Gambar opsi)' }}</span>
                   {% if opsi.is_kunci %}
-                    <span class="px-2 py-0.5 rounded bg-surface text-on-answered-tint font-label text-xs">Kunci</span>
+                    <span class="inline-block whitespace-nowrap px-2 py-0.5 rounded bg-surface text-on-answered-tint font-label text-xs">Kunci</span>
                   {% endif %}
                 </div>
                 {% if opsi.gambar_staged %}
@@ -124,8 +124,28 @@
         </article>
       {% endfor %}
     </section>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border-subtle">
+      <p class="font-body text-body-sm text-on-surface-muted">
+        Sudah selesai memeriksa seluruh soal? Kembali ke atas untuk menekan tombol konfirmasi.
+      </p>
+      <button type="button" id="scroll-to-top-btn" class="inline-flex whitespace-nowrap items-center gap-2 px-4 py-2.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-label-sm shadow-sm transition-colors duration-state-change">
+        <i data-lucide="arrow-up" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Kembali ke Atas</span>
+      </button>
+    </div>
   </main>
 
-  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      const scrollTopBtn = document.getElementById('scroll-to-top-btn');
+      if (scrollTopBtn) {
+        scrollTopBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+    });
+  </script>
 
 </body></html>

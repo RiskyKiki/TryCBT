@@ -95,7 +95,7 @@
                 {% endfor %}
               </select>
             </label>
-            <span id="key-rule-badge" class="px-3 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">
+            <span id="key-rule-badge" class="inline-block whitespace-nowrap px-3 py-1 rounded bg-primary-tint text-on-primary-tint font-label text-label-sm">
               Pilih tepat 1 kunci jawaban benar
             </span>
           </div>
@@ -141,7 +141,7 @@
           </div>
 
           <footer class="pt-3 border-t border-border-subtle flex items-center justify-end gap-2.5">
-            <a href="{{ url_for('web.guru_daftar_soal') }}" class="px-4 py-2 rounded bg-surface border border-border-subtle text-on-surface hover:bg-status-unanswered font-label text-label-sm transition-colors duration-state-change">
+            <a href="{{ url_for('web.guru_daftar_soal') }}" class="inline-block whitespace-nowrap px-4 py-2 rounded bg-surface border border-border-subtle text-on-surface hover:bg-status-unanswered font-label text-label-sm transition-colors duration-state-change">
               Batal
             </a>
             <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm transition-colors duration-state-change">

@@ -83,7 +83,7 @@
 
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
             {% if mapel_edit %}
-              <a href="{{ url_for('web.admin_mapel') }}" class="px-4 py-2 rounded bg-background-main border border-border-subtle text-on-surface font-label text-label-sm">Batal</a>
+              <a href="{{ url_for('web.admin_mapel') }}" class="inline-block whitespace-nowrap px-4 py-2 rounded bg-background-main border border-border-subtle text-on-surface font-label text-label-sm">Batal</a>
             {% endif %}
             <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm shadow-sm">
               <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
@@ -100,9 +100,9 @@
             <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true"></i>
             <input type="search" name="q" value="{{ kata_kunci }}" placeholder="Cari kode atau nama mata pelajaran..." class="w-full pl-9 pr-3 py-2 rounded-md bg-background-main border border-border-subtle font-body text-body-sm text-on-surface">
           </div>
-          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm">Cari</button>
+          <button type="submit" class="inline-block whitespace-nowrap px-4 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-sm">Cari</button>
           {% if kata_kunci %}
-            <a href="{{ url_for('web.admin_mapel') }}" class="px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted font-label text-label-sm">Reset</a>
+            <a href="{{ url_for('web.admin_mapel') }}" class="inline-block whitespace-nowrap px-3 py-2 rounded bg-background-main border border-border-subtle text-on-surface-muted font-label text-label-sm">Reset</a>
           {% endif %}
         </form>
 
@@ -125,7 +125,7 @@
                   <tr class="hover:bg-background-main">
                     <td class="px-4 py-3 text-center font-headline text-label-md tabular-nums">{{ loop.index }}</td>
                     <td class="px-4 py-3">
-                      <span class="px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm">{{ m.kode_mapel }}</span>
+                      <span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded bg-secondary-tint text-on-secondary-tint font-label text-label-sm">{{ m.kode_mapel }}</span>
                     </td>
                     <td class="px-4 py-3 font-title text-label-md text-on-surface">{{ m.nama_mapel }}</td>
                     <td class="px-4 py-3 text-center font-headline text-label-md text-primary tabular-nums">{{ '%.0f'|format(m.kkm) }}</td>
@@ -134,10 +134,10 @@
                     </td>
                     <td class="px-4 py-3 text-right whitespace-nowrap">
                       <div class="inline-flex items-center gap-1.5">
-                        <a href="{{ url_for('web.admin_edit_mapel', id_mapel=m.id_mapel) }}" class="px-2.5 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-xs">Edit</a>
+                        <a href="{{ url_for('web.admin_edit_mapel', id_mapel=m.id_mapel) }}" class="inline-block whitespace-nowrap px-2.5 py-1.5 rounded bg-primary-tint text-on-primary-tint hover:bg-primary hover:text-on-primary font-label text-xs">Edit</a>
                         <form method="post" action="{{ url_for('web.admin_hapus_mapel', id_mapel=m.id_mapel) }}" onsubmit="return confirm('Hapus mata pelajaran ini?');" class="inline">
                           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                          <button type="submit" class="px-2.5 py-1.5 rounded bg-warning-tint text-on-warning-tint hover:bg-status-warning hover:text-on-status-warning font-label text-xs">Hapus</button>
+                          <button type="submit" class="inline-block whitespace-nowrap px-2.5 py-1.5 rounded bg-warning-tint text-on-warning-tint hover:bg-status-warning hover:text-on-status-warning font-label text-xs">Hapus</button>
                         </form>
                       </div>
                     </td>
