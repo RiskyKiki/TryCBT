@@ -1,6 +1,6 @@
 # Ringkasan Progres Proyek TryCBT
 
-Dokumen ini merangkum seluruh progres pengembangan **TryCBT** hingga tahap **Multi-Ujian per Mata Pelajaran, Impor Massal Word (`.docx`) dengan Preview, serta Penyempurnaan Tampilan & Skema SQL**.
+Dokumen ini merangkum seluruh progres pengembangan **TryCBT** hingga tahap **Multi-Ujian per Mata Pelajaran, Impor Massal Word (`.docx`) dengan Preview, Penguatan 4 Pilar OOP, Konfigurasi Database Berbasis Environment Variable, Sinkronisasi Penuh 4 Diagram UML + 19 Ekspor SVG, serta 42 Unit Test Lulus**.
 
 ---
 
@@ -8,7 +8,11 @@ Dokumen ini merangkum seluruh progres pengembangan **TryCBT** hingga tahap **Mul
 
 1. **Database, Model, DAO, & Service (`sql/`, `model/`, `dao/`, `service/`, `report/`, `util/`)**:
    - Skema MySQL `db_trycbt` (`user`, `siswa`, `guru`, `admin`, `mapel`, `soal`, `opsi_jawaban`, `jadwal_ujian`, `hasil_ujian`, `jawaban_siswa`) beserta data seed awal ([sql/db_trycbt.sql](sql/db_trycbt.sql) & [sql/seed_db_trycbt.sql](sql/seed_db_trycbt.sql)). Skema `sql/db_trycbt.sql` sudah konsisten memakai nama database `db_trycbt`, menyertakan kolom `gambar_soal` serta `id_jadwal` + relasi `fk_soal_jadwal` pada tabel `soal` (skrip migrasi terpisah `alter_add_gambar_soal.sql` sudah dilebur dan dihapus), dan `sql/seed_db_trycbt.sql` menyediakan 3 jadwal ujian termasuk 2 jadwal aktif untuk mapel PBO (`UTS PBO` token `PBO123` dan `Ujian Harian 1 PBO` token `PBOUH1`) guna pengujian multi-ujian.
-   - Entitas domain (`model/`): `User`, `Siswa`, `Guru`, `Admin`, `MataPelajaran`, `Soal` (termasuk atribut `id_jadwal`), `OpsiJawaban`, `JadwalUjian`, `HasilUjian`, `JawabanSiswa`.
+   - Entitas domain (`model/`): `User`, `Siswa`, `Guru`, `Admin`, `MataPelajaran`, `Soal` (termasuk atribut `id_jadwal`), `OpsiJawaban`, `JadwalUjian`, `HasilUjian`, `JawabanSiswa`, dengan penguatan 4 pilar OOP:
+     - **Polimorfisme**: method `get_identitas()` di-override pada `User`, `Siswa`, `Guru`, dan `Admin`; `LaporanNilaiPDF.generate()` mengimplementasikan kontrak `LaporanGenerator`; serta `Soal.cek_jawaban()` menangani perilaku `PG`, `PG_KOMPLEKS`, dan `BENAR_SALAH`.
+     - **Enkapsulasi**: atribut internal `_kkm` pada `MataPelajaran` dilindungi `@property kkm` & `@kkm.setter` dengan validasi rentang `0..100` (`ValueError`), serta `User.verifikasi_password()` membungkus validasi `bcrypt`.
+     - **Abstraksi**: `LaporanGenerator(ABC)` (`@abstractmethod def generate(...)`) yang direalisasikan oleh `LaporanNilaiPDF`.
+   - Utilitas koneksi database (`util/database_connection.py` — `DatabaseConnection`): mendukung override konfigurasi melalui *environment variable* (`TRYCBT_DB_HOST`, `TRYCBT_DB_PORT`, `TRYCBT_DB_USER`, `TRYCBT_DB_PASSWORD`, `TRYCBT_DB_NAME`) dengan *fallback* ke pengaturan XAMPP lokal (`localhost:3306`, user `root`, database `db_trycbt`).
    - Lapisan akses data (`dao/`): `BaseDAO`, `UserDAO`, `SiswaDAO`, `GuruDAO`, `MapelDAO`, `SoalDAO` (termasuk `find_by_jadwal` & `find_by_mapel_unassigned`), `JadwalDAO`, `HasilUjianDAO`.
    - Lapisan layanan bisnis (`service/`):
      - `AuthService` (autentikasi `bcrypt` & verifikasi status aktif).
@@ -48,20 +52,20 @@ Dokumen ini merangkum seluruh progres pengembangan **TryCBT** hingga tahap **Mul
 
 ## 2. Hasil Audit & Penyelarasan Diagram UML (`draw.io/`)
 
-Seluruh file diagram sumber di folder `draw.io/` telah diaudit dan diselaraskan agar sesuai dengan implementasi aplikasi aktual:
+Seluruh file diagram sumber di folder `draw.io/` beserta ekspor `.svg` telah diselaraskan sepenuhnya dengan implementasi aplikasi aktual:
 
-1. **`draw.io/UsecaseDiagram.drawio`**:
-   - Menghapus relasi `Admin` → `Mengelola Bank Soal` karena pada aplikasi aktual pengelolaan bank soal (`/guru/soal/*`) khusus untuk `Guru` (Admin memantau kesiapan bank soal secara *read-only* di Dashboard Admin).
-   - Memperbarui label `Melakukan Login` menjadi `Melakukan Login & Logout`.
-2. **`draw.io/ClassDiagram.drawio`**:
-   - **Halaman 1 (`Domain Model`)**: menyelaraskan atribut dan method pada `Siswa`, `Guru`, `Admin`, `MataPelajaran` (`daftar_soal`), `Soal` (`opsi_jawaban`), `HasilUjian` (`daftar_jawaban`), `JawabanSiswa` (`soal`, menghapus `simpan_jawaban()` yang tidak ada di dataclass), `LaporanGenerator` (`format_laporan`), dan `LaporanNilaiPDF` (`_subjudul`, `_normalisasi_baris`).
-   - **Halaman 2 (`Layered Architecture`)**: memperbarui dari 3-layer menjadi arsitektur 5-layer lengkap (`Web Layer` → `Service Layer` → `DAO / Report / Utility Layer` → `Model Layer`) sesuai struktur `web/`, `service/`, `dao/`, `report/`, `util/`, dan `model/`.
-3. **`draw.io/ActivityDiagram.drawio`**:
-   - Menyelaraskan seluruh 10 diagram aktivitas dengan alur web Flask aktual (pemisahan Portal Siswa vs Staf, validasi CSRF, `UjianService`, `SoalService`, `JadwalService`, `MasterDataService`, `LaporanService`, penyempurnaan alur simpan hasil ujian `status_ujian='SELESAI'`, serta membatasi Diagram 5 khusus untuk `Guru`).
-4. **`draw.io/SequenceDiagram.drawio`**:
-   - Menyelaraskan 4 diagram sequence (`Login`, `Mengerjakan Ujian`, `Menyimpan Jawaban & Nilai`, `Mencetak Laporan PDF (Guru & Admin)`) dengan signature method service/DAO dan route web aktual.
+1. **`draw.io/UsecaseDiagram.drawio`** → [`UseCaseDiagram - TryCBT.svg`](draw.io/UseCaseDiagram%20-%20TryCBT.svg):
+   - Menambahkan use case `Impor Bank Soal Word (.docx)` (`«extend»` ke `Mengelola Bank Soal`), `Impor Massal Siswa & Guru (.docx)` (`«extend»` ke `Mengelola Data Siswa` dan `Mengelola Data Guru`), serta relasi `Guru` → `Mengelola Jadwal Ujian` (multi-ujian per mata pelajaran).
+   - Membatasi pengelolaan bank soal khusus untuk `Guru` (Admin memantau kesiapan bank soal secara *read-only* di Dashboard Admin) dan memperbarui label `Melakukan Login & Logout`.
+2. **`draw.io/ClassDiagram.drawio`** → [`ClassDiagram 1. Class Diagram - Domain Model.svg`](draw.io/ClassDiagram%201.%20Class%20Diagram%20-%20Domain%20Model.svg) & [`ClassDiagram 2. Class Diagram - Layered Architecture.svg`](draw.io/ClassDiagram%202.%20Class%20Diagram%20-%20Layered%20Architecture.svg):
+   - **Halaman 1 (`Domain Model`)**: menyelaraskan hierarki `User` (`Siswa`, `Guru`, `Admin`) dengan method `get_identitas()`, enkapsulasi `_kkm` / `@property kkm` pada `MataPelajaran`, atribut `id_jadwal` pada `Soal`, `HasilUjian` (`daftar_jawaban`), `JawabanSiswa` (`soal`), serta `LaporanGenerator` (`format_laporan`) → `LaporanNilaiPDF` (`_subjudul`, `_normalisasi_baris`).
+   - **Halaman 2 (`Layered Architecture`)**: memperbarui arsitektur 5-layer (`Web Layer` → `Service Layer` → `DAO / Report / Utility Layer` → `Model Layer`) sesuai struktur `web/`, `service/`, `dao/`, `report/`, `util/`, dan `model/`, termasuk komponen `DocxImportService` dan utilitas `util/docx_io.py` (`read_docx_tables`, `build_docx_document`).
+3. **`draw.io/ActivityDiagram.drawio`** → 11 file SVG (`ActivityDiagram 1..10` + [`11. Impor Massal Word (.docx) (Guru & Admin).svg`](draw.io/11.%20Impor%20Massal%20Word%20%28.docx%29%20%28Guru%20%26%20Admin%29.svg)):
+   - Menyelaraskan seluruh 11 diagram aktivitas dengan alur web Flask aktual: Diagram 5 khusus untuk `Guru`, Diagram 7 untuk `Guru & Admin` (multi-ujian per mapel), serta penambahan Diagram 11 khusus alur `Impor Massal Word (.docx)` (unduh template, upload, staging preview, dan konfirmasi/batal).
+4. **`draw.io/SequenceDiagram.drawio`** → 5 file SVG (`SequenceDiagram 1..5`):
+   - Menyelaraskan 4 diagram sequence utama (`Login`, `Mengerjakan Ujian`, `Menyimpan Jawaban & Nilai`, serta Diagram 4 `Mencetak Laporan PDF (Guru & Admin)`) dan menambahkan Diagram 5 (`5. Impor Massal Word (.docx) (Guru & Admin)`) lengkap dengan alur `DocxImportService`, `docx_io`, dan *staging* `MediaStorage`.
 
-> *Catatan:* File `.svg` di `draw.io/` merupakan ekspor visual dari versi sebelumnya. Karena tidak ada CLI Draw.io di lingkungan terminal, bila ingin memperbarui pratinjau `.svg`, buka file `.drawio` di VS Code (ekstensi Draw.io) atau diagrams.net lalu ekspor ulang ke SVG. Selain itu, penyelarasan UML terakhir dilakukan sebelum penambahan `soal.id_jadwal` dan fitur impor `.docx` (`DocxImportService`, `util/docx_io.py`), sehingga diagram perlu disinkronkan ulang setelah rancangan akhir fitur impor selesai.
+> *Catatan:* Seluruh **19 file `.svg`** di folder `draw.io/` telah diekspor ulang dan tersinkronisasi penuh dengan keempat file `.drawio` terbaru.
 
 ---
 
@@ -77,8 +81,9 @@ Seluruh file diagram sumber di folder `draw.io/` telah diaudit dan diselaraskan 
 ## 4. Status Pengujian
 
 - **Unit Test (`.\.venv\Scripts\python.exe -m unittest discover -s tests -v`):**
-  - **38 test lulus (`OK`)**:
+  - **42 test lulus (`OK`)**:
     - `tests/test_docx_import_dan_multi_ujian.py` (6 test)
+    - `tests/test_pbo_pilar.py` (4 test — polimorfisme `get_identitas()`, enkapsulasi `@property kkm` `MataPelajaran`, abstraksi `LaporanGenerator`, dan env fallback `DatabaseConnection`)
     - `tests/test_soal_gambar.py` (6 test — termasuk `test_drawio_xml_valid`)
     - `tests/test_web_auth.py` (10 test)
     - `tests/test_web_siswa.py` (5 test)
@@ -92,8 +97,7 @@ Seluruh file diagram sumber di folder `draw.io/` telah diaudit dan diselaraskan 
 
 1. **Penyempurnaan / Perubahan Logika Upload (Impor Soal, Guru, dan Siswa)** sesuai penyesuaian aturan parsing, duplikasi/update, atau format dokumen yang dibutuhkan.
 2. **Pengujian End-to-End (E2E) langsung dengan MySQL XAMPP aktif** untuk memverifikasi seluruh transaksi SQL nyata.
-3. **Penyelarasan Ulang Diagram UML (`draw.io/`)** pasca-perubahan fitur impor massal & multi-ujian (`soal.id_jadwal`, `DocxImportService`, `util/docx_io.py`).
-4. **Fitur Lanjutan Opsional** (berdasarkan mockup referensi UI):
+3. **Fitur Lanjutan Opsional** (berdasarkan mockup referensi UI):
    - *Live Monitoring* peserta ujian secara real-time dengan autosave jawaban ke database (`status_ujian='SEDANG_MENGERJAKAN'`).
    - *Analisis Butir Soal* (sebaran pemilih opsi A/B/C/D per soal pada panel Guru).
-5. **Penyempurnaan Operasional Lab Offline**: mengunduh aset Tailwind CSS/ikon/font ke `web/static/` agar aplikasi tampil penuh tanpa koneksi internet.
+4. **Penyempurnaan Operasional Lab Offline**: mengunduh aset Tailwind CSS/ikon/font ke `web/static/` agar aplikasi tampil penuh tanpa koneksi internet.
