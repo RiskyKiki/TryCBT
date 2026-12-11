@@ -13,7 +13,8 @@
 5. [Tutorial Instalasi & Menjalankan dari Awal](#tutorial-instalasi--menjalankan-dari-awal)
 6. [Panduan Penggunaan & Akun Uji Coba](#panduan-penggunaan--akun-uji-coba)
 7. [Menjalankan Pengujian Otomatis](#menjalankan-pengujian-otomatis)
-8. [Dokumentasi Diagram UML](#dokumentasi-diagram-uml)
+8. [Roadmap Pengembangan](#roadmap-pengembangan)
+9. [Dokumentasi Diagram UML](#dokumentasi-diagram-uml)
 
 ---
 
@@ -81,8 +82,18 @@ TryCBT/
 ├── uploads/                    # Direktori penyimpanan gambar soal, opsi, & staging preview impor (.docx)
 ├── output/                     # Direktori output PDF uji coba
 ├── tests/                      # Unit test (test_pbo_pilar, test_docx_import_dan_multi_ujian, test_soal_gambar, test_web_auth/siswa/guru/admin)
+├── presentasi/                 # Materi presentasi PPTX, aset diagram PNG, & cheat sheet
 └── draw.io/                    # Diagram UML resmi & ekspor SVG (Use Case, Class, Activity, Sequence)
 ```
+
+### Aliran Tanggung Jawab Antar Lapisan
+1. **Web Layer (`web/`)**: Menerima HTTP request, memeriksa sesi/RBAC (`@role_required`) & CSRF, memanggil Service, lalu merender template Jinja2. Tidak berisi query SQL.
+2. **Service Layer (`service/`)**: Menjalankan logika bisnis, validasi aturan ujian/impor/master data, dan menerjemahkan error integritas MySQL via `service/exceptions.py`.
+3. **DAO / Report / Utility Layer (`dao/`, `report/`, `util/`)**:
+   - `dao/`: Satu-satunya lapisan pengakses MySQL (`BaseDAO` mengelola transaksi `commit`/`rollback` & hashing `bcrypt`).
+   - `report/`: Mencetak laporan PDF melalui kontrak abstrak `LaporanGenerator(ABC)` → `LaporanNilaiPDF`.
+   - `util/`: Menyediakan koneksi DB (`DatabaseConnection`), penyimpanan gambar aman (`MediaStorage`), dan parser/builder `.docx` murni pustaka standar (`docx_io`).
+4. **Model Layer (`model/`)**: 10 entitas data murni (`dataclass`) yang independen dari Flask maupun MySQL (*low coupling*).
 
 ### Penerapan 4 Pilar OOP
 - **Encapsulation**: atribut internal `_kkm` pada `MataPelajaran` dibungkus dengan `@property kkm` & `@kkm.setter` (validasi rentang `0–100`), serta verifikasi password dienkapsulasi di `User.verifikasi_password()` menggunakan `bcrypt`.
@@ -235,108 +246,89 @@ Cakupan pengujian saat ini (**42 test**):
 
 ---
 
+## Roadmap Pengembangan
+
+### Tahap Selesai (v1.0 — Proyek Terintegrasi Sub-CPMK 8 PBO)
+- [x] **Fondasi Database & Entitas OOP**: 10 tabel relasional MySQL (`sql/db_trycbt.sql`), 10 entitas domain (`model/`), penerapan 4 pilar OOP (`Encapsulation`, `Inheritance`, `Polymorphism`, `Abstraction`), serta koneksi berbasis *environment variable* (`TRYCBT_DB_*`).
+- [x] **Autentikasi & 4 Lapis Keamanan Web**: pemisahan portal `/login/siswa` dan `/login/staf`, hashing `bcrypt` + status `is_active`, RBAC `@role_required` (`403`), proteksi CSRF pada form `POST`, serta penyajian media `/uploads/` khusus pengguna login + anti *path traversal*.
+- [x] **Alur Lengkap 3 Peran (57 Rute Web)**:
+  - **Siswa**: daftar ujian aktif, verifikasi token 6 karakter, Ruang Ujian 3 tipe soal bergambar (`PG`, `PG_KOMPLEKS`, `BENAR_SALAH`), *autosave* `sessionStorage`, *countdown timer*, dan Nilai Instan + pembahasan.
+  - **Guru**: ringkasan bank soal, multi-ujian per mapel (`id_jadwal`), CRUD soal bergambar, impor massal `.docx` dengan *staging preview*, serta rekap nilai & ekspor PDF.
+  - **Admin**: dashboard KPI & pantau kesiapan bank soal (*read-only*), CRUD mapel/guru/siswa + impor massal `.docx` berpratinjau, manajemen jadwal & *regenerate* token, serta rekap nilai sekolah PDF.
+- [x] **Verifikasi & Dokumentasi**: 42 unit test lulus (`OK`) tanpa ketergantungan MySQL aktif (menggunakan Fake DAO), serta sinkronisasi penuh 4 berkas `.drawio` dan 19 ekspor SVG.
+
+### Rencana Pengembangan Selanjutnya (v1.1+)
+- [ ] **Pengujian End-to-End (E2E) MySQL Penuh**: skenario verifikasi otomatis terintegrasi langsung ke server MySQL/MariaDB aktif untuk seluruh alur CRUD dan transaksi ujian.
+- [ ] **Live Monitoring Peserta Real-Time**: pemantauan status pengerjaan siswa secara langsung (`SEDANG_MENGERJAKAN` / `SELESAI`) beserta autosave jawaban periodik ke database.
+- [ ] **Analisis Butir Soal**: ringkasan statistik tingkat kesulitan dan distribusi pilihan jawaban (`A`/`B`/`C`/`D`) per butir soal di panel Guru.
+- [ ] **Mode Lab Offline Penuh**: membundel aset Tailwind CSS dan Lucide Icons ke `web/static/` agar tampilan berjalan penuh tanpa koneksi internet.
+
+---
+
 ## Dokumentasi Diagram UML
 
-Diagram perancangan sistem tersedia di folder [`draw.io/`](draw.io/) dalam format sumber `.drawio` beserta **19 ekspor SVG** yang telah diselaraskan dengan implementasi aplikasi web terbaru.
+Diagram perancangan sistem tersedia di folder [`draw.io/`](draw.io/) dalam format sumber `.drawio` beserta **19 ekspor SVG** yang telah diselaraskan dengan implementasi aplikasi terbaru. Di bawah ini ditampilkan **5 diagram inti** secara langsung, sementara 14 diagram pendukung lainnya dapat diakses lewat lipatan di bagian akhir.
 
-### 8.1 Use Case Diagram
-Sumber: [`draw.io/UsecaseDiagram.drawio`](draw.io/UsecaseDiagram.drawio)
+### 9.1 Diagram Inti Sistem
 
-Menjelaskan batasan fungsional sistem untuk aktor **User** (induk umum), **Siswa**, **Guru**, dan **Admin**, termasuk fitur impor massal `.docx` (`«extend»` pada manajemen soal, siswa, dan guru), pengelolaan jadwal ujian oleh Guru maupun Admin (multi-ujian per mapel), serta relasi `«include»` penyimpanan jawaban saat siswa mengerjakan ujian.
+#### 1. Use Case Diagram — Batasan Sistem & Aktor
+Sumber: [`draw.io/UsecaseDiagram.drawio`](draw.io/UsecaseDiagram.drawio) · Berkas: [`UseCaseDiagram - TryCBT.svg`](draw.io/UseCaseDiagram%20-%20TryCBT.svg)
 
-- Berkas: [`UseCaseDiagram - TryCBT.svg`](draw.io/UseCaseDiagram%20-%20TryCBT.svg)
+Menjelaskan pemisahan fungsionalitas untuk aktor **User**, **Siswa**, **Guru**, dan **Admin**, termasuk fitur impor massal `.docx` (`«extend»` pada manajemen soal, siswa, dan guru), multi-ujian per mapel, serta relasi `«include»` penyimpanan jawaban saat siswa mengerjakan ujian.
 
 ![Use Case Diagram - TryCBT](draw.io/UseCaseDiagram%20-%20TryCBT.svg)
 
----
+#### 2. Class Diagram (Halaman 1) — Domain Model
+Sumber: [`draw.io/ClassDiagram.drawio`](draw.io/ClassDiagram.drawio) · Berkas: [`ClassDiagram 1. Class Diagram - Domain Model.svg`](draw.io/ClassDiagram%201.%20Class%20Diagram%20-%20Domain%20Model.svg)
 
-### 8.2 Class Diagram (2 Diagram)
-Sumber: [`draw.io/ClassDiagram.drawio`](draw.io/ClassDiagram.drawio)
-
-#### 1. Domain Model
 Memodelkan 10 entitas data beserta relasi pewarisan (`User` → `Siswa`, `Guru`, `Admin`), komposisi (`Soal ◆── OpsiJawaban`, `HasilUjian ◆── JawabanSiswa`), agregasi (`MataPelajaran ◇── Soal`), asosiasi (`JadwalUjian`, `MataPelajaran`, `Guru`, `Siswa`), serta realisasi kelas abstrak `LaporanGenerator` oleh `LaporanNilaiPDF`.
-
-- Berkas: [`ClassDiagram 1. Class Diagram - Domain Model.svg`](draw.io/ClassDiagram%201.%20Class%20Diagram%20-%20Domain%20Model.svg)
 
 ![Class Diagram 1 - Domain Model](draw.io/ClassDiagram%201.%20Class%20Diagram%20-%20Domain%20Model.svg)
 
-#### 2. Layered Architecture
-Menggambarkan arsitektur 5-layer aplikasi (**Web Layer** → **Service Layer** → **DAO / Report / Utility Layer** → **Model Layer**), mencakup `DocxImportService`, `MediaStorage`, `docx_io` (`read_docx_tables`, `build_docx_document`), `BaseDAO` beserta turunannya, serta `LaporanNilaiPDF`.
+#### 3. Class Diagram (Halaman 2) — Layered Architecture
+Sumber: [`draw.io/ClassDiagram.drawio`](draw.io/ClassDiagram.drawio) · Berkas: [`ClassDiagram 2. Class Diagram - Layered Architecture.svg`](draw.io/ClassDiagram%202.%20Class%20Diagram%20-%20Layered%20Architecture.svg)
 
-- Berkas: [`ClassDiagram 2. Class Diagram - Layered Architecture.svg`](draw.io/ClassDiagram%202.%20Class%20Diagram%20-%20Layered%20Architecture.svg)
+Menggambarkan arsitektur 5-layer aplikasi satu arah (**Web Layer** → **Service Layer** → **DAO / Report / Utility Layer** → **Model Layer**), mencakup `DocxImportService`, `MediaStorage`, `docx_io` (`read_docx_tables`, `build_docx_document`), `BaseDAO` beserta 7 DAO turunannya, serta `LaporanNilaiPDF`.
 
 ![Class Diagram 2 - Layered Architecture](draw.io/ClassDiagram%202.%20Class%20Diagram%20-%20Layered%20Architecture.svg)
 
----
+#### 4. Sequence Diagram 3 — Menyimpan Jawaban & Nilai Ujian
+Sumber: [`draw.io/SequenceDiagram.drawio`](draw.io/SequenceDiagram.drawio) · Berkas: [`SequenceDiagram 3. Menyimpan Jawaban & Nilai Ujian.svg`](draw.io/SequenceDiagram%203.%20Menyimpan%20Jawaban%20%26%20Nilai%20Ujian.svg)
 
-### 8.3 Activity Diagram (11 Diagram)
-Sumber: [`draw.io/ActivityDiagram.drawio`](draw.io/ActivityDiagram.drawio)
+Alur end-to-end saat `submit_ujian()` dijalankan: validasi sesi & batas `waktu_selesai`, pemeriksaan kunci lewat `Soal.cek_jawaban()`, pembuatan `JawabanSiswa` dan penghitungan `HasilUjian.hitung_nilai(kkm)`, hingga penyimpanan transaksi atomik `HasilUjianDAO.insert()` via `BaseDAO`.
 
-1. **Melakukan Login (User)** — Alur autentikasi pada Portal Siswa (`/login/siswa`) dan Portal Staf (`/login/staf`), validasi CSRF, pencocokan password `bcrypt`, serta pengalihan ke dashboard sesuai peran.
-   - Berkas: [`ActivityDiagram 1. Melakukan Login (User).svg`](draw.io/ActivityDiagram%201.%20Melakukan%20Login%20%28User%29.svg)
-   ![Activity Diagram 1 - Melakukan Login (User)](draw.io/ActivityDiagram%201.%20Melakukan%20Login%20%28User%29.svg)
+![Sequence Diagram 3 - Menyimpan Jawaban & Nilai Ujian](draw.io/SequenceDiagram%203.%20Menyimpan%20Jawaban%20%26%20Nilai%20Ujian.svg)
 
-2. **Mengerjakan Ujian (Siswa)** — Alur siswa memilih jadwal aktif, verifikasi token 6 karakter, memuat butir soal bergambar (spesifik jadwal atau fallback mapel), pengerjaan soal (`PG`, `PG_KOMPLEKS`, `BENAR_SALAH`) dengan *timer* & penanda ragu-ragu, hingga pengumpulan ujian.
-   - Berkas: [`ActivityDiagram 2. Mengerjakan Ujian (Siswa).svg`](draw.io/ActivityDiagram%202.%20Mengerjakan%20Ujian%20%28Siswa%29.svg)
-   ![Activity Diagram 2 - Mengerjakan Ujian (Siswa)](draw.io/ActivityDiagram%202.%20Mengerjakan%20Ujian%20%28Siswa%29.svg)
+#### 5. Sequence Diagram 5 — Impor Massal Word (.docx) (Guru & Admin)
+Sumber: [`draw.io/SequenceDiagram.drawio`](draw.io/SequenceDiagram.drawio) · Berkas: [`SequenceDiagram 5. Impor Massal Word (.docx) (Guru & Admin).svg`](draw.io/SequenceDiagram%205.%20Impor%20Massal%20Word%20%28.docx%29%20%28Guru%20%26%20Admin%29.svg)
 
-3. **Menyimpan Jawaban & Nilai Ujian (Sistem)** — Alur evaluasi otomatis di server: validasi sesi & batas waktu (`waktu_selesai`), pemeriksaan kunci tiap soal, penghitungan nilai akhir & status kelulusan terhadap KKM, hingga penyimpanan atomik (`commit`/`rollback`) ke MySQL.
-   - Berkas: [`ActivityDiagram 3. Menyimpan Jawaban & Nilai Ujian (Sistem).svg`](draw.io/ActivityDiagram%203.%20Menyimpan%20Jawaban%20%26%20Nilai%20Ujian%20%28Sistem%29.svg)
-   ![Activity Diagram 3 - Menyimpan Jawaban & Nilai Ujian (Sistem)](draw.io/ActivityDiagram%203.%20Menyimpan%20Jawaban%20%26%20Nilai%20Ujian%20%28Sistem%29.svg)
+Interaksi lengkap `DocxImportService`, `docx_io` (`read_docx_tables()`), `Staging & MediaStorage` (`uploads/_import_staging/<token>`), dan `SoalService` / `MasterDataService` mulai dari unggah dokumen, halaman *preview*, konfirmasi simpan (atau batal), hingga pembersihan staging.
 
-4. **Melihat Nilai & Riwayat Ujian (Siswa, Guru, Admin)** — Alur peninjauan nilai instan/riwayat oleh Siswa (beserta kunci & pembahasan), rekap nilai mapel oleh Guru, serta rekap nilai lintas mapel/kelas oleh Admin.
-   - Berkas: [`ActivityDiagram 4. Melihat Nilai & Riwayat Ujian (Siswa, Guru, Admin).svg`](draw.io/ActivityDiagram%204.%20Melihat%20Nilai%20%26%20Riwayat%20Ujian%20%28Siswa%2C%20Guru%2C%20Admin%29.svg)
-   ![Activity Diagram 4 - Melihat Nilai & Riwayat Ujian (Siswa, Guru, Admin)](draw.io/ActivityDiagram%204.%20Melihat%20Nilai%20%26%20Riwayat%20Ujian%20%28Siswa%2C%20Guru%2C%20Admin%29.svg)
-
-5. **Mengelola Bank Soal (Guru)** — Alur Guru melihat ringkasan bank soal, memfilter/mencari butir soal, membuat/mengedit soal (`PG`, `PG_KOMPLEKS` min. 2 kunci, `BENAR_SALAH`) beserta lampiran gambar soal/opsi, serta menghapus soal.
-   - Berkas: [`ActivityDiagram 5. Mengelola Bank Soal (Guru).svg`](draw.io/ActivityDiagram%205.%20Mengelola%20Bank%20Soal%20%28Guru%29.svg)
-   ![Activity Diagram 5 - Mengelola Bank Soal (Guru)](draw.io/ActivityDiagram%205.%20Mengelola%20Bank%20Soal%20%28Guru%29.svg)
-
-6. **Mencetak Laporan Hasil Ujian (PDF) (Guru & Admin)** — Alur penyaringan data hasil ujian berdasarkan jadwal/mapel/kelas, normalisasi data, pembuatan dokumen PDF lewat `LaporanNilaiPDF`, hingga pengiriman berkas unduhan ke browser.
-   - Berkas: [`ActivityDiagram 6. Mencetak Laporan Hasil Ujian (PDF) (Guru & Admin).svg`](draw.io/ActivityDiagram%206.%20Mencetak%20Laporan%20Hasil%20Ujian%20%28PDF%29%20%28Guru%20%26%20Admin%29.svg)
-   ![Activity Diagram 6 - Mencetak Laporan Hasil Ujian (PDF) (Guru & Admin)](draw.io/ActivityDiagram%206.%20Mencetak%20Laporan%20Hasil%20Ujian%20%28PDF%29%20%28Guru%20%26%20Admin%29.svg)
-
-7. **Mengelola Jadwal Ujian (Guru & Admin)** — Alur pembuatan dan pengubahan jadwal ujian (termasuk multi-ujian pada satu mata pelajaran oleh Guru maupun Admin), pengacakan ulang (*regenerate*) token 6 karakter oleh Admin, dan penghapusan jadwal.
-   - Berkas: [`ActivityDiagram 7. Mengelola Jadwal Ujian (Guru & Admin).svg`](draw.io/ActivityDiagram%207.%20Mengelola%20Jadwal%20Ujian%20%28Guru%20%26%20Admin%29.svg)
-   ![Activity Diagram 7 - Mengelola Jadwal Ujian (Guru & Admin)](draw.io/ActivityDiagram%207.%20Mengelola%20Jadwal%20Ujian%20%28Guru%20%26%20Admin%29.svg)
-
-8. **Mengelola Mata Pelajaran (Admin)** — Alur Admin melihat daftar mata pelajaran, menambah/mengubah kode mapel, nama mapel, dan nilai KKM (validasi rentang `0–100`), serta proteksi penghapusan mapel yang masih terpakai.
-   - Berkas: [`ActivityDiagram 8. Mengelola Mata Pelajaran (Admin).svg`](draw.io/ActivityDiagram%208.%20Mengelola%20Mata%20Pelajaran%20%28Admin%29.svg)
-   ![Activity Diagram 8 - Mengelola Mata Pelajaran (Admin)](draw.io/ActivityDiagram%208.%20Mengelola%20Mata%20Pelajaran%20%28Admin%29.svg)
-
-9. **Mengelola Data Siswa (Admin)** — Alur Admin memfilter siswa per kelas, menambah/mengubah data akun siswa (NIS, nama, kelas, reset password opsional, status aktif), serta menghapus akun siswa.
-   - Berkas: [`ActivityDiagram 9. Mengelola Data Siswa (Admin).svg`](draw.io/ActivityDiagram%209.%20Mengelola%20Data%20Siswa%20%28Admin%29.svg)
-   ![Activity Diagram 9 - Mengelola Data Siswa (Admin)](draw.io/ActivityDiagram%209.%20Mengelola%20Data%20Siswa%20%28Admin%29.svg)
-
-10. **Mengelola Data Guru (Admin)** — Alur Admin memfilter guru per mata pelajaran, menambah/mengubah akun guru (NIP, mapel ampuan, reset password opsional, status aktif), serta menghapus akun guru.
-    - Berkas: [`ActivityDiagram 10. Mengelola Data Guru (Admin).svg`](draw.io/ActivityDiagram%2010.%20Mengelola%20Data%20Guru%20%28Admin%29.svg)
-    ![Activity Diagram 10 - Mengelola Data Guru (Admin)](draw.io/ActivityDiagram%2010.%20Mengelola%20Data%20Guru%20%28Admin%29.svg)
-
-11. **Impor Massal Word (.docx) (Guru & Admin)** — Alur terpadu impor dokumen Word (`.docx`) untuk bank soal (Guru) maupun data siswa/guru (Admin): unduh template resmi, unggah file `.docx`, parsing & validasi ke *staging preview*, lalu konfirmasi simpan ke database atau batalkan (*cleanup staging*).
-    - Berkas: [`11. Impor Massal Word (.docx) (Guru & Admin).svg`](draw.io/11.%20Impor%20Massal%20Word%20%28.docx%29%20%28Guru%20%26%20Admin%29.svg)
-    ![Activity Diagram 11 - Impor Massal Word (.docx) (Guru & Admin)](draw.io/11.%20Impor%20Massal%20Word%20%28.docx%29%20%28Guru%20%26%20Admin%29.svg)
+![Sequence Diagram 5 - Impor Massal Word (.docx) (Guru & Admin)](draw.io/SequenceDiagram%205.%20Impor%20Massal%20Word%20%28.docx%29%20%28Guru%20%26%20Admin%29.svg)
 
 ---
 
-### 8.4 Sequence Diagram (5 Diagram)
-Sumber: [`draw.io/SequenceDiagram.drawio`](draw.io/SequenceDiagram.drawio)
+### 9.2 Daftar Lengkap Diagram Pendukung (14 SVG Lainnya)
 
-1. **Melakukan Login (User)** — Interaksi berurutan antara `Pengguna`, `Sistem (Aplikasi CBT)`, `UserDAO`, `DatabaseConnection`, dan model `User` (`_hydrate_user()` + `verifikasi_password()` dengan `bcrypt`) hingga pengalihan ke dashboard.
-   - Berkas: [`SequenceDiagram 1. Melakukan Login (User).svg`](draw.io/SequenceDiagram%201.%20Melakukan%20Login%20%28User%29.svg)
-   ![Sequence Diagram 1 - Melakukan Login (User)](draw.io/SequenceDiagram%201.%20Melakukan%20Login%20%28User%29.svg)
+<details>
+<summary>Klik untuk membuka daftar tautan 11 Activity Diagram & 3 Sequence Diagram pendukung</summary>
 
-2. **Mengerjakan Ujian (Siswa)** — Interaksi `Siswa` dan `Sistem` bersama `JadwalDAO`, `JadwalUjian` (`validasi_token()`), `SoalDAO`, `DatabaseConnection`, dan `Soal` (`_muat_soal_untuk_jadwal()`) saat memulai sesi ruang ujian hingga pengiriman akhir.
-   - Berkas: [`SequenceDiagram 2. Mengerjakan Ujian (Siswa).svg`](draw.io/SequenceDiagram%202.%20Mengerjakan%20Ujian%20%28Siswa%29.svg)
-   ![Sequence Diagram 2 - Mengerjakan Ujian (Siswa)](draw.io/SequenceDiagram%202.%20Mengerjakan%20Ujian%20%28Siswa%29.svg)
+#### Activity Diagram ([`draw.io/ActivityDiagram.drawio`](draw.io/ActivityDiagram.drawio))
+1. [ActivityDiagram 1. Melakukan Login (User)](draw.io/ActivityDiagram%201.%20Melakukan%20Login%20%28User%29.svg) — Autentikasi Portal Siswa & Staf, CSRF, `bcrypt`, dan redirect peran.
+2. [ActivityDiagram 2. Mengerjakan Ujian (Siswa)](draw.io/ActivityDiagram%202.%20Mengerjakan%20Ujian%20%28Siswa%29.svg) — Pemilihan jadwal aktif, verifikasi token 6 karakter, pengerjaan soal bergambar, *timer*, hingga submit.
+3. [ActivityDiagram 3. Menyimpan Jawaban & Nilai Ujian (Sistem)](draw.io/ActivityDiagram%203.%20Menyimpan%20Jawaban%20%26%20Nilai%20Ujian%20%28Sistem%29.svg) — Validasi waktu server, evaluasi kunci, penghitungan KKM, dan transaksi atomik MySQL.
+4. [ActivityDiagram 4. Melihat Nilai & Riwayat Ujian (Siswa, Guru, Admin)](draw.io/ActivityDiagram%204.%20Melihat%20Nilai%20%26%20Riwayat%20Ujian%20%28Siswa%2C%20Guru%2C%20Admin%29.svg) — Nilai instan + pembahasan bagi Siswa, rekap mapel bagi Guru, dan rekap sekolah bagi Admin.
+5. [ActivityDiagram 5. Mengelola Bank Soal (Guru)](draw.io/ActivityDiagram%205.%20Mengelola%20Bank%20Soal%20%28Guru%29.svg) — Ringkasan bank soal, filter/cari, dan CRUD soal (`PG`, `PG_KOMPLEKS`, `BENAR_SALAH`) beserta gambar.
+6. [ActivityDiagram 6. Mencetak Laporan Hasil Ujian (PDF) (Guru & Admin)](draw.io/ActivityDiagram%206.%20Mencetak%20Laporan%20Hasil%20Ujian%20%28PDF%29%20%28Guru%20%26%20Admin%29.svg) — Penyaringan data, normalisasi baris, dan pembuatan PDF lewat `LaporanNilaiPDF`.
+7. [ActivityDiagram 7. Mengelola Jadwal Ujian (Guru & Admin)](draw.io/ActivityDiagram%207.%20Mengelola%20Jadwal%20Ujian%20%28Guru%20%26%20Admin%29.svg) — Pengelolaan jadwal multi-ujian per mapel dan *regenerate* token 6 karakter.
+8. [ActivityDiagram 8. Mengelola Mata Pelajaran (Admin)](draw.io/ActivityDiagram%208.%20Mengelola%20Mata%20Pelajaran%20%28Admin%29.svg) — CRUD kode mapel, nama mapel, nilai KKM (`0–100`), dan proteksi hapus mapel terpakai.
+9. [ActivityDiagram 9. Mengelola Data Siswa (Admin)](draw.io/ActivityDiagram%209.%20Mengelola%20Data%20Siswa%20%28Admin%29.svg) — Filter kelas, CRUD akun siswa, reset password opsional, dan status aktif.
+10. [ActivityDiagram 10. Mengelola Data Guru (Admin)](draw.io/ActivityDiagram%2010.%20Mengelola%20Data%20Guru%20%28Admin%29.svg) — Filter mapel, CRUD akun guru, reset password opsional, dan status aktif.
+11. [ActivityDiagram 11. Impor Massal Word (.docx) (Guru & Admin)](draw.io/ActivityDiagram%2011.%20Impor%20Massal%20Word%20%28.docx%29%20%28Guru%20%26%20Admin%29.svg) — Unduh template, unggah `.docx`, *staging preview*, dan konfirmasi/batal.
 
-3. **Menyimpan Jawaban & Nilai Ujian** — Interaksi saat `submit_ujian()` dijalankan: validasi batas waktu, pemanggilan `Soal.cek_jawaban()`, pembuatan `JawabanSiswa` dan `HasilUjian.hitung_nilai(kkm)`, serta penyimpanan transaksi `HasilUjianDAO.insert()` ke MySQL.
-   - Berkas: [`SequenceDiagram 3. Menyimpan Jawaban & Nilai Ujian.svg`](draw.io/SequenceDiagram%203.%20Menyimpan%20Jawaban%20%26%20Nilai%20Ujian.svg)
-   ![Sequence Diagram 3 - Menyimpan Jawaban & Nilai Ujian](draw.io/SequenceDiagram%203.%20Menyimpan%20Jawaban%20%26%20Nilai%20Ujian.svg)
+#### Sequence Diagram Pendukung ([`draw.io/SequenceDiagram.drawio`](draw.io/SequenceDiagram.drawio))
+1. [SequenceDiagram 1. Melakukan Login (User)](draw.io/SequenceDiagram%201.%20Melakukan%20Login%20%28User%29.svg) — Interaksi `UserDAO`, `DatabaseConnection`, dan `User.verifikasi_password()` (`bcrypt`).
+2. [SequenceDiagram 2. Mengerjakan Ujian (Siswa)](draw.io/SequenceDiagram%202.%20Mengerjakan%20Ujian%20%28Siswa%29.svg) — Validasi token di `JadwalUjian` serta pemuatan soal per jadwal oleh `UjianService`.
+3. [SequenceDiagram 4. Mencetak Laporan PDF (Guru & Admin)](draw.io/SequenceDiagram%204.%20Mencetak%20Laporan%20PDF%20%28Guru%20%26%20Admin%29.svg) — Pengambilan rekap `HasilUjianDAO` hingga `LaporanNilaiPDF.generate()`.
 
-4. **Mencetak Laporan PDF (Guru & Admin)** — Interaksi dari permintaan `unduh_pdf()` hingga `HasilUjianDAO`, `HasilUjian.get_ringkasan()`, kelas abstrak `LaporanGenerator`, dan implementasinya `LaporanNilaiPDF.generate()` (`_buat_tabel()`, `_ringkasan_statistik()`) lalu mengirim PDF ke browser.
-   - Berkas: [`SequenceDiagram 4. Mencetak Laporan PDF (Guru & Admin).svg`](draw.io/SequenceDiagram%204.%20Mencetak%20Laporan%20PDF%20%28Guru%20%26%20Admin%29.svg)
-   ![Sequence Diagram 4 - Mencetak Laporan PDF (Guru & Admin)](draw.io/SequenceDiagram%204.%20Mencetak%20Laporan%20PDF%20%28Guru%20%26%20Admin%29.svg)
-
-5. **Impor Massal Word (.docx) (Guru & Admin)** — Interaksi lengkap `DocxImportService`, `docx_io` (`read_docx_tables()`), `Staging & MediaStorage` (`uploads/_import_staging/<token>`), dan `SoalService` / `MasterDataService` mulai dari unggah dokumen, halaman *preview*, konfirmasi simpan (atau batal), hingga pembersihan staging.
-   - Berkas: [`SequenceDiagram 5. Impor Massal Word (.docx) (Guru & Admin).svg`](draw.io/SequenceDiagram%205.%20Impor%20Massal%20Word%20%28.docx%29%20%28Guru%20%26%20Admin%29.svg)
-   ![Sequence Diagram 5 - Impor Massal Word (.docx) (Guru & Admin)](draw.io/SequenceDiagram%205.%20Impor%20Massal%20Word%20%28.docx%29%20%28Guru%20%26%20Admin%29.svg)
+</details>
